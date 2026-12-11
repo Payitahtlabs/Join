@@ -8,8 +8,6 @@
    1. GLOBAL VARIABLES & CACHE
    ========================================================================== */
 
-/** All valid board status columns in display order. @type {string[]} */
-const BOARD_STATUSES = ['todo', 'in-progress', 'await-feedback', 'done'];
 const BOARD_CACHE_KEY = 'join_board_cache_v1';
 
 /** Cache for all loaded contact objects from Firebase. @type {Object|null} */
@@ -25,7 +23,7 @@ let currentEditSubtasks = [];
 let currentEditContacts = [];
 
 /** Status of the column from which the Add Task modal was opened. @type {string} */
-let currentSelectedStatus = 'todo';
+let currentSelectedStatus = DEFAULT_BOARD_STATUS;
 
 /* ==========================================================================
    2. GENERAL UTILITIES
@@ -147,7 +145,7 @@ function normalizeCachedBadge(badge) {
  */
 function normalizeCachedBoardTask(task) {
     if (!task || typeof task !== 'object') return null;
-    const status = BOARD_STATUSES.includes(task.status) ? task.status : 'todo';
+    const status = BOARD_STATUSES.includes(task.status) ? task.status : DEFAULT_BOARD_STATUS;
     const assignedTo = Array.isArray(task.assignedTo)
         ? task.assignedTo.map(normalizeCachedBadge).filter(Boolean)
         : [];
@@ -200,7 +198,7 @@ function writeBoardCache(taskMap) {
  * @returns {Object}
  */
 function buildColumnsFromCachedTasks(cachedTasks) {
-    const columns = { 'todo': '', 'in-progress': '', 'await-feedback': '', 'done': '' };
+    const columns = createEmptyColumns();
     Object.entries(cachedTasks).forEach(([taskId, task]) => {
         if (columns[task.status] !== undefined) columns[task.status] += getCardTemplate(task, taskId);
     });

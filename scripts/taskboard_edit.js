@@ -79,7 +79,7 @@ function setEditPriority(prio) {
  */
 function buildTaskObject() {
     const status = (typeof currentSelectedStatus !== 'undefined' && currentSelectedStatus)
-        ? currentSelectedStatus : 'todo';
+        ? currentSelectedStatus : DEFAULT_BOARD_STATUS;
     return {
         title: document.getElementById('titleInput').value.trim(),
         description: document.querySelector('textarea').value.trim(),

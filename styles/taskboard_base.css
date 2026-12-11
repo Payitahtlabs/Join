@@ -53,10 +53,10 @@ input:focus-visible {
    2. BOARD LAYOUT
    ========================================================================== */
 .board-container {
-    margin-left: 348px;
-  max-width:1360px;
+    margin-left: 232px;
+    max-width: 1208px;
     margin-top: 0;
-    padding: 100px 0 32px;
+    padding: 100px 20px 32px 24px;
     box-sizing: border-box;
     min-height: 100%;
     height: auto;
@@ -69,6 +69,7 @@ input:focus-visible {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 40px;
+    padding: 0 68px 0 40px;
 }
 
 .board-header h1 { font-size: 64px; font-weight: 700; margin: 0; line-height: 1; }
@@ -141,8 +142,8 @@ input:focus-visible {
    ========================================================================== */
 .board {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 280px));
-    gap: 20px;
+    grid-template-columns: repeat(5, minmax(206px, 220px));
+    gap: 16px;
     align-items: start;
     justify-content: start;
 }

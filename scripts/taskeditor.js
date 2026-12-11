@@ -192,7 +192,7 @@ function buildTaskObject() {
         category: document.getElementById("categoryInput")?.dataset.value || "",
         assignedTo: getAssignedContacts(),
         subtasks: getSubtasks(),
-        status: "todo",
+        status: DEFAULT_BOARD_STATUS,
         createdAt: Date.now()
     };
 }

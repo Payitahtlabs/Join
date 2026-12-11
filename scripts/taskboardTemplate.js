@@ -90,13 +90,6 @@ function renderPrioButtons(currentPrio) {
  * @returns {string} HTML string of the menu items.
  */
 function renderMoveToItems(id, currentStatus) {
-    const labels = {
-        'todo':           'To-do',
-        'in-progress':    'In Progress',
-        'await-feedback': 'Await Feedback',
-        'done':           'Done',
-    };
-
     const currentIndex = BOARD_STATUSES.indexOf(currentStatus);
 
     return BOARD_STATUSES
@@ -104,7 +97,7 @@ function renderMoveToItems(id, currentStatus) {
         .map(s => {
             const targetIndex = BOARD_STATUSES.indexOf(s);
             const arrow = targetIndex < currentIndex ? '↑' : '↓';
-            const label = labels[s] || s;
+            const label = BOARD_STATUS_LABELS[s] || s;
             return `<div class="move-to-item" onclick="event.stopPropagation();moveTaskToStatus('${escapeHtml(id)}','${escapeHtml(s)}');closeAllMoveToMenus()">
         <span class="move-to-arrow">${arrow}</span>${label}
       </div>`;
@@ -124,7 +117,7 @@ function getCardTemplate(task, id) {
   const prio = ['urgent', 'medium', 'low'].includes(rawPrio) ? rawPrio : 'low';
     const catClass = buildCategoryClass(task.category);
     const catText = task.category || 'User Story';
-    const currentStatus = task.status || 'todo';
+    const currentStatus = task.status || DEFAULT_BOARD_STATUS;
     const safeId = escapeHtml(id);
 
     return `<div class="card" draggable="true" onclick="event.stopPropagation();openTaskDetail('${safeId}')" ondragstart="event.dataTransfer.setData('text/plain','${safeId}')" style="position:relative;">

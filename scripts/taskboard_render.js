@@ -31,7 +31,7 @@ function normalizeTask(taskId, task, allContacts) {
  * @returns {{ columns: Object, nextCache: Object }}
  */
 function buildColumnsFromTasks(tasks, allContacts) {
-    const columns = { 'todo': '', 'in-progress': '', 'await-feedback': '', 'done': '' };
+    const columns = createEmptyColumns();
     const nextCache = {};
     Object.entries(tasks).forEach(([taskId, task]) => {
         const normalized = normalizeTask(taskId, task, allContacts);
@@ -91,7 +91,7 @@ function renderColumnHTML(columns) {
     BOARD_STATUSES.forEach(status => {
         const col = document.querySelector(`#${status} .task-list`);
         if (!col) return;
-        col.innerHTML = columns[status] || `<div class="empty-msg">No tasks ${status.replace('-', ' ')}</div>`;
+        col.innerHTML = columns[status] || `<div class="empty-msg">No tasks ${BOARD_STATUS_LABELS[status]}</div>`;
         col.setAttribute('ondragover', 'event.preventDefault()');
         col.setAttribute('ondrop', `onDrop(event.dataTransfer.getData('text/plain'),'${status}')`);
     });
@@ -154,7 +154,7 @@ function taskMatchesTerm(task, term) {
 async function filterTasks(term) {
     const noResultsEl = document.getElementById('board-no-results');
     const searchTermEl = document.getElementById('board-search-term');
-    const filteredColumns = { 'todo': '', 'in-progress': '', 'await-feedback': '', 'done': '' };
+    const filteredColumns = createEmptyColumns();
     Object.entries(boardTaskCache).forEach(([taskId, task]) => {
         if (taskMatchesTerm(task, term) && filteredColumns[task.status] !== undefined) {
             filteredColumns[task.status] += getCardTemplate(task, taskId);
@@ -172,10 +172,10 @@ async function filterTasks(term) {
 
 /**
  * Opens the Add Task modal and sets the target column status.
- * @param {string} [status='todo']
+ * @param {string} [status=DEFAULT_BOARD_STATUS]
  * @returns {void}
  */
-function openAddTaskModalBoard(status = 'todo') {
+function openAddTaskModalBoard(status = DEFAULT_BOARD_STATUS) {
     currentSelectedStatus = status;
     window.currentSelectedStatus = status;
     const modal = document.getElementById('addTaskModal');

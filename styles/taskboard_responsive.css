@@ -82,29 +82,20 @@
 }
 
 /* ─────────────────────────────────────────────
-   1400px+: padding-right damit Inhalt nicht
-   an den Rand stößt
-───────────────────────────────────────────── */
-@media (min-width: 1400px) {
-    .board-container {
-        padding-right: 40px;
-    }
-}
-
-/* ─────────────────────────────────────────────
    1025px – 1400px: Übergangsbereich
-   margin-left und padding fluid anpassen
+   Überschrift fluid anpassen
 ───────────────────────────────────────────── */
 @media (min-width: 1025px) and (max-width: 1400px) {
-    .board-container {
-        margin-left: clamp(260px, 28vw, 348px);
-        padding-left: clamp(16px, 2vw, 32px);
-        padding-right: clamp(24px, 3vw, 48px);
-        padding-top: 100px;
-    }
-
     .board-header h1 { font-size: clamp(44px, 5vw, 64px); }
-    .board           { gap: clamp(12px, 1.5vw, 20px); }
+}
+
+@media (max-width: 1369px) {
+    .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+    .board-header { padding: 0; }
+    .board        { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ─────────────────────────────────────────────
@@ -128,7 +119,6 @@
         margin-bottom: 80px;
     }
     .board-header h1        { font-size: 40px; }
-    .board                  { grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .search-container input { width: 140px; }
     .move-to-wrapper        { display: flex; align-items: center; }
 }
