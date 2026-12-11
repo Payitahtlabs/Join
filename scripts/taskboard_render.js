@@ -221,8 +221,7 @@ function releaseAddTaskModalFocus(modal) {
     const fallbackTarget =
         (modal._returnFocusTarget instanceof HTMLElement && document.contains(modal._returnFocusTarget)
             ? modal._returnFocusTarget : null) ||
-        document.querySelector('.add-task') ||
-        document.querySelector('.add-column-btn');
+        document.querySelector('.add-task');
     if (fallbackTarget instanceof HTMLElement) fallbackTarget.focus();
 }
 
