@@ -130,6 +130,22 @@ function normalizeCachedBadge(badge) {
 }
 
 /**
+ * Normalizes a cached task creator entry.
+ * @param {Object} creator - Raw cached creator entry.
+ * @returns {Object|null}
+ */
+function normalizeCachedCreator(creator) {
+    if (!creator || typeof creator !== 'object') return null;
+    if (creator.type !== 'intern' && creator.type !== 'extern') return null;
+    return {
+        type: creator.type,
+        name: String(creator.name || '').trim(),
+        email: String(creator.email || '').trim(),
+        uid: typeof creator.uid === 'string' ? creator.uid : ''
+    };
+}
+
+/**
  * Normalizes a cached board task object.
  * @param {Object} task - Raw cached task object.
  * @returns {Object|null}
@@ -149,7 +165,9 @@ function normalizeCachedBoardTask(task) {
         status,
         assignedTo,
         subtasks: normalizeSubtasks(task.subtasks),
-        createdAt: task.createdAt || 0
+        createdAt: task.createdAt || 0,
+        creator: normalizeCachedCreator(task.creator),
+        aiGenerated: task.aiGenerated === true
     };
 }
 

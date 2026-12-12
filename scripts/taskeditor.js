@@ -116,17 +116,39 @@ function getAssignedContacts() {
 }
 
 /**
+ * Builds the creator entry for a new task from the signed-in user.
+ * Guests are stored as internal creator "Guest", members with their profile name and email.
+ *
+ * @param {firebase.User | null} user - Signed-in Firebase user.
+ * @returns {Promise<{type: string, name: string, email?: string, uid: string} | null>} Creator entry or null without a user.
+ */
+async function buildTaskCreator(user) {
+    if (!user) return null;
+    if (user.isAnonymous) return { type: "intern", name: "Guest", uid: user.uid };
+    let profile = await fetchUserProfile(user.uid);
+    return {
+        type: "intern",
+        name: profile?.name || "User",
+        email: profile?.email || user.email || "",
+        uid: user.uid
+    };
+}
+
+/**
  * Saves a task object to Firebase Realtime Database.
+ * Adds the creator of the signed-in user before storing.
  *
  * @param {Object} task - Task object that should be stored in the database.
  * @returns {Promise<void>} Promise resolving once the task has been stored successfully.
  */
 async function saveTaskToFirebase(task) {
+    let user = firebase.auth().currentUser;
     if (typeof window.waitForFirebaseAuthReady === "function") {
-        await window.waitForFirebaseAuthReady();
+        user = await window.waitForFirebaseAuthReady();
     }
+    let creator = await buildTaskCreator(user);
     let taskRef = firebase.database().ref("tasks").push();
-    await taskRef.set(task);
+    await taskRef.set({ ...task, creator });
 }
 
 /**
