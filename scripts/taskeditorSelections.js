@@ -331,8 +331,7 @@ function setupAssignedSearch() {
  * @returns {void}
  */
 function openAssignedDropdown(dropdown) {
-    dropdown.classList.add("open");
-    dropdown.closest(".select_native")?.classList.add("open");
+    setDropdownOpen(dropdown.closest(".select_native"), dropdown, true);
 }
 
 /**
@@ -345,8 +344,7 @@ function openAssignedDropdown(dropdown) {
  */
 function handleAssignedOutsideClick(e, wrapper, dropdown) {
     if (!wrapper.contains(e.target)) {
-        dropdown.classList.remove("open");
-        wrapper.classList.remove("open");
+        setDropdownOpen(wrapper, dropdown, false);
 
         let searchInput = document.getElementById("assignedSearch");
         searchInput.value = "";
@@ -362,8 +360,7 @@ function handleAssignedOutsideClick(e, wrapper, dropdown) {
  * @returns {void}
  */
 function toggleAssignedDropdown(wrapper, dropdown) {
-    dropdown.classList.toggle("open");
-    wrapper.classList.toggle("open");
+    setDropdownOpen(wrapper, dropdown, !dropdown.classList.contains("open"));
 }
 
 // Category
@@ -437,8 +434,7 @@ function setupCategoryDropdown() {
  * @returns {void}
  */
 function openCategoryDropdown(dropdown) {
-    dropdown.classList.add("open");
-    dropdown.closest(".select_native")?.classList.add("open");
+    setDropdownOpen(dropdown.closest(".select_native"), dropdown, true);
 }
 
 /**
@@ -457,8 +453,7 @@ function selectCategory(item, input, dropdown) {
     let wrapper = document.getElementById("categorySelectWrapper");
     wrapper.classList.remove("error");
 
-    dropdown.classList.remove("open");
-    wrapper.classList.remove("open");
+    setDropdownOpen(wrapper, dropdown, false);
 }
 
 /**
@@ -473,8 +468,7 @@ function handleCategoryOutsideClick(e, wrapper, dropdown) {
     if (!wrapper.contains(e.target)) {
         let wasOpen = wrapper.classList.contains("open");
 
-        dropdown.classList.remove("open");
-        wrapper.classList.remove("open");
+        setDropdownOpen(wrapper, dropdown, false);
 
         let input = document.getElementById("categoryInput");
 
@@ -492,6 +486,33 @@ function handleCategoryOutsideClick(e, wrapper, dropdown) {
  * @returns {void}
  */
 function toggleCategoryDropdown(wrapper, dropdown) {
-    dropdown.classList.toggle("open");
-    wrapper.classList.toggle("open");
+    setDropdownOpen(wrapper, dropdown, !dropdown.classList.contains("open"));
+}
+
+/**
+ * Opens or closes a select dropdown.
+ * On the add task page the list is a popover, so the window bounds it;
+ * in the board dialog it is anchored inside the dialog, so the dialog bounds it.
+ *
+ * @param {HTMLElement} wrapper - Select wrapper containing the input and the dropdown.
+ * @param {HTMLElement} dropdown - Dropdown element to open or close.
+ * @param {boolean} isOpen - Target state of the dropdown.
+ * @returns {void}
+ */
+function setDropdownOpen(wrapper, dropdown, isOpen) {
+    dropdown.classList.toggle("open", isOpen);
+    wrapper.classList.toggle("open", isOpen);
+    if (dropdown.popover) dropdown.togglePopover(isOpen);
+}
+
+/**
+ * Closes every select dropdown of the task editor.
+ *
+ * @returns {void}
+ */
+function closeTaskEditorDropdowns() {
+    document.querySelectorAll(".select_native").forEach((wrapper) => {
+        let dropdown = wrapper.querySelector(".selector_dropdown");
+        if (dropdown) setDropdownOpen(wrapper, dropdown, false);
+    });
 }

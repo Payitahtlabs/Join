@@ -198,6 +198,7 @@ function openAddTaskModalBoard(status = DEFAULT_BOARD_STATUS) {
 function closeAddTaskModal() {
     const modal = document.getElementById('addTaskModal');
     if (modal) {
+        closeTaskEditorDropdowns();
         releaseAddTaskModalFocus(modal);
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
