@@ -369,26 +369,31 @@ function toggleAssignedDropdown(wrapper, dropdown) {
 // Category
 
 /**
- * Loads predefined task categories into the category select element.
- * If the select element is not present, the function exits silently.
+ * Fills the category dropdown with one item per task category.
+ * If the dropdown is not present, the function exits silently.
  *
  * @returns {void}
  */
-function loadCategories() {
-    let select = document.getElementById("categorySelect");
-    if (!select) return;
+function renderCategoryOptions() {
+    let dropdown = document.getElementById("categoryDropdown");
+    if (!dropdown) return;
 
-    let categories = [
-        { id: "user-story", label: "User Story" },
-        { id: "technical-task", label: "Technical Task" },
-    ];
+    dropdown.replaceChildren(...TASK_CATEGORIES.map(createCategoryOption));
+}
 
-    categories.forEach(cat => {
-        let option = document.createElement("option");
-        option.value = cat.id;
-        option.textContent = cat.label;
-        select.appendChild(option);
-    });
+/**
+ * Creates one dropdown item for a task category.
+ *
+ * @param {string} category - Category ID.
+ * @returns {HTMLLabelElement} Dropdown item with the category label.
+ */
+function createCategoryOption(category) {
+    let item = document.createElement("label");
+    item.className = "dropdown_item";
+    item.dataset.value = category;
+    item.setAttribute("role", "option");
+    item.textContent = TASK_CATEGORY_LABELS[category];
+    return item;
 }
 
 /**

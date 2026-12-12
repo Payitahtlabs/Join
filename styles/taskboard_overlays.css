@@ -70,6 +70,7 @@
 }
 
 .detail-header      { margin-bottom: 16px; }
+.detail-header .badge { padding: 4px 24px; font-size: 23px; background-color: var(--category-color-detail); }
 .detail-title       { font-size: 36px; font-weight: 700; margin: 0 0 12px; line-height: 1.2; }
 .detail-description { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
 

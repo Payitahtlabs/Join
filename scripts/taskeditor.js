@@ -312,6 +312,7 @@ function loadTaskEditorPage() {
     setupRequiredField("dateInput", ".date_field");
     prioBtnActiveToggle();
     setupAssignedSearch();
+    renderCategoryOptions();
     setupCategoryDropdown();
     setupSubtasks();
     setupCreateTaskButton();
@@ -319,7 +320,6 @@ function loadTaskEditorPage() {
     setupModalControls();
 
     loadContacts();
-    loadCategories();
 }
 
 /**

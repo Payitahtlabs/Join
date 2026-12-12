@@ -115,8 +115,8 @@ function renderMoveToItems(id, currentStatus) {
 function getCardTemplate(task, id) {
   const rawPrio = String(task.priority || 'low').toLowerCase();
   const prio = ['urgent', 'medium', 'low'].includes(rawPrio) ? rawPrio : 'low';
-    const catClass = buildCategoryClass(task.category);
-    const catText = task.category || 'User Story';
+    const catClass = resolveTaskCategory(task.category);
+    const catText = TASK_CATEGORY_LABELS[catClass];
     const currentStatus = task.status || DEFAULT_BOARD_STATUS;
     const safeId = escapeHtml(id);
 
@@ -152,8 +152,8 @@ function getTaskDetailTemplate(task, id) {
   const rawPrio = String(task.priority || 'low').toLowerCase();
   const prio = ['urgent', 'medium', 'low'].includes(rawPrio) ? rawPrio : 'low';
     const prioLabel = prio.charAt(0).toUpperCase() + prio.slice(1);
-    const catClass = buildCategoryClass(task.category);
-    const catText = task.category || 'User Story';
+    const catClass = resolveTaskCategory(task.category);
+    const catText = TASK_CATEGORY_LABELS[catClass];
     const safeId = escapeHtml(id);
     return `<div class="task-detail-card">
     <div class="detail-header">

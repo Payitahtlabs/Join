@@ -62,15 +62,6 @@ function formatDate(dueDate = '') {
 }
 
 /**
- * Generates a CSS-compatible class name from a category text string.
- * @param {string} [category='']
- * @returns {string}
- */
-function buildCategoryClass(category = '') {
-    return (category || 'User Story').toLowerCase().replace(/\s+/g, '-');
-}
-
-/**
  * Resolves display initials from a user badge object.
  * @param {Object} u
  * @returns {string}

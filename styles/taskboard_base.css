@@ -193,9 +193,20 @@ input:focus-visible {
 .card:hover  { transform: translateY(-3px) rotate(1.5deg);             box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
 .card:active { transform: translateY(-6px) rotate(2.5deg) scale(1.03); box-shadow: 0 16px 40px rgba(0,0,0,0.18); cursor: grabbing; }
 
-.badge { padding: 5px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; color: var(--white); width: fit-content; }
-.badge.user-story     { background-color: #0038FF; }
-.badge.technical-task { background-color: #1FD7C1; }
+.badge {
+    padding: 4px 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--white);
+    background-color: var(--category-color);
+    width: fit-content;
+}
+
+.badge.user-story     { --category-color: #7B3ACF; --category-color-detail: #9747FF; }
+.badge.technical-task { --category-color: #12AD9A; --category-color-detail: #1FD7C1; }
+.badge.bug            { --category-color: #D23F57; --category-color-detail: #F2506B; }
 
 .card-title { font-size: 18px; font-weight: 700; margin: 0; line-height: 1.3; }
 
