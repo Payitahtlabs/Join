@@ -146,9 +146,50 @@ function getCardTemplate(task, id) {
 }
 
 /**
- * Generates the HTML for the task detail view in the overlay.
+ * Generates the HTML for the creator row of the task detail.
+ * @param {{type: string, pillLabel: string, pillIcon: string, name: string}} view - Creator display data.
+ * @param {string} actionHtml - Rendered profile or mail link, may be empty.
+ * @returns {string} HTML string of the creator row.
  */
-function getTaskDetailTemplate(task, id) {
+function getCreatorRowTemplate(view, actionHtml) {
+    return `<div class="detail-creator">
+      <div class="creator-who">
+        <span class="creator-label">Creator:</span>
+        <span class="creator-identity">
+          <span class="creator-pill creator-pill--${view.type}">${view.pillIcon}<span>${escapeHtml(view.pillLabel)}</span></span>
+          <span class="creator-name">${escapeHtml(view.name)}</span>
+        </span>
+      </div>
+      ${actionHtml}
+    </div>`;
+}
+
+/**
+ * Generates the HTML for the profile or mail link of the creator.
+ * @param {{href: string, label: string, icon: string}} action - Link data.
+ * @returns {string} HTML string of the link.
+ */
+function getCreatorActionTemplate(action) {
+    return `<a class="creator-action" href="${escapeHtml(action.href)}">${action.icon}<span>${escapeHtml(action.label)}</span></a>`;
+}
+
+/**
+ * Generates the HTML for the AI hint in the task detail header.
+ * @param {string} icon - Inline SVG of the hint icon.
+ * @returns {string} HTML string of the hint.
+ */
+function getAiBadgeTemplate(icon) {
+    return `<span class="ai-badge">${icon}<span class="ai-badge-text">Ai-generated ticket</span></span>`;
+}
+
+/**
+ * Generates the HTML for the task detail view in the overlay.
+ * @param {Object} task - Normalized task.
+ * @param {string} id - Firebase ID of the task.
+ * @param {{aiBadgeHtml: string, creatorHtml: string}} parts - Rendered AI hint and creator row, may be empty.
+ * @returns {string} HTML string of the detail view.
+ */
+function getTaskDetailTemplate(task, id, parts) {
   const rawPrio = String(task.priority || 'low').toLowerCase();
   const prio = ['urgent', 'medium', 'low'].includes(rawPrio) ? rawPrio : 'low';
     const prioLabel = prio.charAt(0).toUpperCase() + prio.slice(1);
@@ -157,11 +198,15 @@ function getTaskDetailTemplate(task, id) {
     const safeId = escapeHtml(id);
     return `<div class="task-detail-card">
     <div class="detail-header">
-      <div class="badge ${catClass}">${escapeHtml(catText)}</div>
+      <div class="detail-header-tags">
+        <div class="badge ${catClass}">${escapeHtml(catText)}</div>
+        ${parts.aiBadgeHtml}
+      </div>
       <button class="close-btn-overlay" onclick="closeTaskDetail()"><img src="../assets/icons/close.svg" alt="Close"></button>
     </div>
     <h1 class="detail-title">${escapeHtml(task.title || 'No Title')}</h1>
     <p class="detail-description">${escapeHtml(task.description || '')}</p>
+    ${parts.creatorHtml}
     <div class="detail-info-row"><span class="info-label">Due date:</span><span class="info-value">${escapeHtml(formatDate(task.dueDate))}</span></div>
     <div class="detail-prio-row"><span class="info-label">Priority:</span>
       <div class="info-value-prio"><span>${escapeHtml(prioLabel)}</span><img src="../assets/icons/prio-${prio}.svg" alt="${escapeHtml(prioLabel)}"></div>

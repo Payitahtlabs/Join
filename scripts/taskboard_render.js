@@ -253,22 +253,24 @@ async function fetchTaskWithContacts(taskId) {
  * @returns {Promise<void>}
  */
 async function openTaskDetail(taskId) {
-    const cachedTask = boardTaskCache[taskId];
-    if (cachedTask) { renderTaskDetail(cachedTask, taskId); return; }
-    const taskWithContacts = await fetchTaskWithContacts(taskId);
-    if (taskWithContacts) renderTaskDetail(taskWithContacts, taskId);
+    const task = boardTaskCache[taskId] || await fetchTaskWithContacts(taskId);
+    if (!task) return;
+    if (typeof window.waitForFirebaseAuthReady === 'function') await window.waitForFirebaseAuthReady();
+    renderTaskDetail(task, taskId, await getContactsMap());
 }
 
 /**
  * Renders the task detail overlay content.
  * @param {Object} task
  * @param {string} taskId
+ * @param {Object} contacts - Contacts keyed by id, used to link the creator.
  * @returns {void}
  */
-function renderTaskDetail(task, taskId) {
+function renderTaskDetail(task, taskId, contacts) {
     const overlay = document.getElementById('task-overlay');
     if (!overlay) return;
-    overlay.querySelector('.overlay-card').innerHTML = getTaskDetailTemplate(task, taskId);
+    const parts = { aiBadgeHtml: renderAiBadge(task), creatorHtml: renderCreatorRow(task, contacts) };
+    overlay.querySelector('.overlay-card').innerHTML = getTaskDetailTemplate(task, taskId, parts);
     overlay.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 }

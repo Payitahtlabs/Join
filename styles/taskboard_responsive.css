@@ -169,6 +169,21 @@
     .overlay-card      { max-width: calc(100vw - 24px); padding: 28px 20px; border-radius: 20px; max-height: 88vh; }
     .detail-header .badge { padding: 4px 16px; font-size: 16px; background-color: var(--category-color); }
     .detail-title      { font-size: 28px; }
+
+    .detail-creator {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "pill . ." "label name action";
+        align-items: end;
+        column-gap: 10px;
+        row-gap: 4px;
+    }
+    .creator-who,
+    .creator-identity { display: contents; }
+    .creator-pill     { grid-area: pill; justify-self: start; }
+    .creator-label    { grid-area: label; font-size: 16px; }
+    .creator-name     { grid-area: name; font-size: 16px; min-width: 0; }
+    .creator-action   { grid-area: action; }
     .save-btn          { width: 100%; align-self: stretch; }
     .priority-row-edit { gap: 6px; }
     .prio-btn-edit     { font-size: 12px; padding: 9px 4px; gap: 4px; }
