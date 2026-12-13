@@ -183,7 +183,7 @@ function readBoardCache() {
         if (!parsed || typeof parsed !== 'object') return {};
         const normalized = {};
         Object.entries(parsed).forEach(([taskId, task]) => {
-            if (typeof taskId !== 'string') return;
+            if (!isSafeId(taskId)) return;
             const normalizedTask = normalizeCachedBoardTask(task);
             if (normalizedTask) normalized[taskId] = normalizedTask;
         });
@@ -317,7 +317,7 @@ async function getContactsMap() {
     if (boardContactsCache) return boardContactsCache;
     try {
         const snapshot = await firebase.database().ref('contacts').get();
-        boardContactsCache = snapshot.val() || {};
+        boardContactsCache = pickSafeEntries(snapshot.val());
     } catch (error) {
         boardContactsCache = {};
     }

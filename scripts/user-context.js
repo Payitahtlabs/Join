@@ -285,6 +285,30 @@ function escapeHtml(text = '') {
 		.replace(/'/g, '&#39;');
 }
 
+const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * Checks that a database key holds only the characters Firebase push IDs use.
+ * @param {string} id - Database key.
+ * @returns {boolean} True if the key is safe to place inside inline handlers.
+ * @category User Context
+ * @subcategory Utility
+ */
+function isSafeId(id) {
+	return typeof id === 'string' && SAFE_ID_PATTERN.test(id);
+}
+
+/**
+ * Drops entries whose key is not a safe database key.
+ * @param {Object|null} map - Records keyed by id.
+ * @returns {Object} Records with safe keys only.
+ * @category User Context
+ * @subcategory Utility
+ */
+function pickSafeEntries(map) {
+	return Object.fromEntries(Object.entries(map || {}).filter(([id]) => isSafeId(id)));
+}
+
 
 /**
  * Validates and normalizes color values for inline CSS usage.

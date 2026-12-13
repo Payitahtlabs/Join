@@ -53,7 +53,7 @@ async function fetchBoardData() {
     const tasksPromise = firebase.database().ref('tasks').get();
     const contactsPromise = getContactsMap();
     const tasksSnapshot = await tasksPromise;
-    const tasks = tasksSnapshot.val() || {};
+    const tasks = pickSafeEntries(tasksSnapshot.val());
     const allContacts = await contactsPromise;
     return { tasks, allContacts };
 }
