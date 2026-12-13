@@ -299,7 +299,7 @@ function showMobileGreetingIfNeeded() {
     overlay.className = 'mobile-greeting-overlay';
     overlay.innerHTML = `
         <h2 class="overlay-greet">${greetText}</h2>
-        <span class="user-name overlay-name">${nameText}</span>
+        <span class="user-name overlay-name">${escapeHtml(nameText)}</span>
     `;
     document.body.appendChild(overlay);
     _mobileGreetingOverlay = overlay;
