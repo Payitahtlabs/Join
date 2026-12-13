@@ -218,7 +218,19 @@ function initializeContactFormSubmit(fields) {
 }
 
 
+/**
+ * Preselects the contact named in the link (?contact=<id>) before the list loads.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function preselectContactFromUrl() {
+	const contactId = new URLSearchParams(window.location.search).get('contact');
+	if (contactId) selectedContactId = contactId;
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
+	preselectContactFromUrl();
 	initContactOverlay();
 	initContactForm();
 	initMobileContactDetailsControls();
