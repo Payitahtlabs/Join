@@ -194,6 +194,15 @@
     transition: color 0.1s ease-out;
 }
 .action-btn:focus-visible  { outline: 2px solid #2A3647; outline-offset: 2px; }
+.action-label              { display: inline-flex; flex-direction: column; }
+.action-label::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
+    pointer-events: none;
+}
 .action-divider            { width: 1px; height: 24px; background-color: #D1D1D1; }
 
 @media (hover: hover) {

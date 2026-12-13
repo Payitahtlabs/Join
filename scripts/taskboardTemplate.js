@@ -217,9 +217,9 @@ function getTaskDetailTemplate(task, id, parts) {
       <div class="subtask-list">${renderSubtaskItems(task.subtasks, safeId)}</div>
     </div>
     <div class="detail-actions">
-      <button class="action-btn" onclick="deleteTask('${safeId}')"><span class="icon icon--delete" aria-hidden="true"></span><span>Delete</span></button>
+      <button class="action-btn" onclick="deleteTask('${safeId}')"><span class="icon icon--delete" aria-hidden="true"></span><span class="action-label" data-label="Delete">Delete</span></button>
       <div class="action-divider"></div>
-      <button class="action-btn" onclick="editTask('${safeId}')"><span class="icon icon--edit" aria-hidden="true"></span><span>Edit</span></button>
+      <button class="action-btn" onclick="editTask('${safeId}')"><span class="icon icon--edit" aria-hidden="true"></span><span class="action-label" data-label="Edit">Edit</span></button>
     </div>
   </div>`;
 }
