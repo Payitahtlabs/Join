@@ -96,7 +96,6 @@
 .detail-description { font-size: 20px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 
 .ai-badge      { display: inline-flex; align-items: center; gap: 8px; }
-.ai-badge-icon { flex-shrink: 0; }
 .ai-badge-text {
     font-size: 16px;
     line-height: 1.2;
@@ -194,7 +193,6 @@
     cursor: pointer;
     transition: color 0.1s ease-out;
 }
-.action-btn svg            { flex-shrink: 0; }
 .action-btn:focus-visible  { outline: 2px solid #2A3647; outline-offset: 2px; }
 .action-divider            { width: 1px; height: 24px; background-color: #D1D1D1; }
 
@@ -208,6 +206,30 @@
 .detail-close:active                        { background-color: #177DA8; color: var(--white); }
 .creator-action:active                      { background-color: #2A3647; color: var(--white); }
 .creator-action:active .creator-action-icon { color: var(--white); }
+
+/* ==========================================================================
+   3b. DETAIL ICONS (file = shape, color = currentColor)
+   ========================================================================== */
+.icon {
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--icon-url) no-repeat center / contain;
+    mask: var(--icon-url) no-repeat center / contain;
+}
+.icon--close          { --icon-url: url("../assets/icons/close.svg");          width: 24px; height: 24px; }
+.icon--delete         { --icon-url: url("../assets/icons/delete.svg");         width: 24px; height: 24px; }
+.icon--edit           { --icon-url: url("../assets/icons/edit.svg");           width: 24px; height: 24px; }
+.icon--group          { --icon-url: url("../assets/icons/group.svg");          width: 18px; height: 14px; }
+.icon--language       { --icon-url: url("../assets/icons/language.svg");       width: 14px; height: 14px; }
+.icon--person-outline { --icon-url: url("../assets/icons/person_outline.svg"); width: 14px; height: 14px; }
+.icon--attach-email   { --icon-url: url("../assets/icons/attach_email.svg");   width: 18px; height: 16px; }
+.icon--wand-stars {
+    --icon-url: url("../assets/icons/wand_stars.svg");
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(90deg, #9327FF 13.3%, #2EA1DC 87.7%);
+}
 
 /* ==========================================================================
    4. EDIT TASK OVERLAY
