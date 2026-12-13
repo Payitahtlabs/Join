@@ -166,9 +166,18 @@
     #addTaskModal .clear_btn,
     #addTaskModal .create_btn     { flex: 1; text-align: center; height: 48px; font-size: 16px; }
 
-    .overlay-card      { max-width: calc(100vw - 24px); padding: 28px 20px; border-radius: 20px; max-height: 88vh; }
+    .overlay-card         { max-width: calc(100vw - 24px); padding: 32px 24px; max-height: 88vh; }
+    .task-detail-card     { gap: 16px; }
     .detail-header .badge { padding: 4px 16px; font-size: 16px; background-color: var(--category-color); }
-    .detail-title      { font-size: 28px; }
+    .detail-title         { font-size: 36px; }
+    .detail-description,
+    .info-label,
+    .section-title,
+    .creator-label,
+    .info-value,
+    .info-value-prio span,
+    .creator-name,
+    .assigned-user-badge-container span { font-size: 16px; }
 
     .detail-creator {
         display: grid;
@@ -181,15 +190,14 @@
     .creator-who,
     .creator-identity { display: contents; }
     .creator-pill     { grid-area: pill; justify-self: start; }
-    .creator-label    { grid-area: label; font-size: 16px; }
-    .creator-name     { grid-area: name; font-size: 16px; min-width: 0; }
+    .creator-label    { grid-area: label; }
+    .creator-name     { grid-area: name; min-width: 0; }
     .creator-action   { grid-area: action; }
     .save-btn          { width: 100%; align-self: stretch; }
     .priority-row-edit { gap: 6px; }
     .prio-btn-edit     { font-size: 12px; padding: 9px 4px; gap: 4px; }
     .prio-btn-edit img { width: 14px; }
 
-    .detail-actions   { flex-wrap: wrap; gap: 8px; }
     .move-to-select   { font-size: 12px; padding: 5px 8px; }
 }
 
@@ -209,19 +217,10 @@
     .card             { padding: 14px; border-radius: 16px; }
 
     #addTaskModal .modal-content { padding: 24px 14px; border-radius: 16px; }
-    .overlay-card                { padding: 24px 14px; }
-    .detail-title                { font-size: 24px; }
-
-    .detail-info-row,
-    .detail-prio-row { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .info-label      { min-width: unset; font-size: 13px; color: var(--text-gray); font-weight: 400; }
 
     .prio-btn-edit     { font-size: 11px; padding: 8px 2px; gap: 3px; }
     .prio-btn-edit img { width: 13px; }
 
-    .detail-actions  { flex-direction: column; align-items: stretch; }
-    .action-btn      { justify-content: center; }
-    .action-divider  { display: none; }
     .move-to-select  { width: 100%; box-sizing: border-box; }
 }
 
@@ -229,6 +228,7 @@
    360px
 ───────────────────────────────────────────── */
 @media (max-width: 360px) {
+    .overlay-card     { padding: 32px 16px; }
     .board-container  { margin-left: 0; width: 100%; padding: 10px 10px 16px; margin-bottom: 80px; }
     .search-add       { flex-wrap: wrap; }
     .search-container { width: 100%; }
