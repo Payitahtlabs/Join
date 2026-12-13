@@ -36,6 +36,7 @@ function getContactElements() {
  * @returns {Promise<Record<string, Object>>} Promise resolving with a contacts map.
  */
 async function fetchContacts() {
+    if (typeof window.waitForFirebaseAuthReady === "function") await window.waitForFirebaseAuthReady();
     const snapshot = await firebase.database().ref("contacts").once("value");
     const contactsMap = snapshot.val() || {};
     const ownAccountContact = await fetchOwnAccountContactForAssigned();
