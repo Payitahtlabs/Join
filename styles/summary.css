@@ -161,6 +161,7 @@
 
 .urgent-card {
     width: calc(364 * var(--summary-u));
+    min-width: max-content;
     gap: calc(16 * var(--summary-u));
 }
 
@@ -505,8 +506,7 @@
 
     .urgent-card {
         width: calc((100% - var(--summary-row-gap)) * 256 / 372);
-        min-width: max-content;
-        gap: 6px;
+        gap: calc(6px + 10 * clamp(0px, calc((100vw - 428px) / (615 - 428)), 1px));
     }
 
     .urgent-left {

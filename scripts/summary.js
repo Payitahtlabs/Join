@@ -276,8 +276,21 @@ function renderNextDeadline(tasks) {
     const deadline = findClosestDeadline(tasks);
     const task = deadline ? findTaskByDeadline(tasks, deadline) : null;
     document.getElementById("next-deadline").innerText = task
-        ? task.dueDate
+        ? formatDeadline(task.dueDate)
         : "No upcoming deadlines";
+}
+
+/**
+ * Formats a stored ISO date (YYYY-MM-DD) for display, e.g. "January 15, 2027".
+ * Formats in UTC so the day does not shift in time zones west of UTC.
+ *
+ * @param {string} dueDate - The stored due date.
+ * @returns {string} The formatted date.
+ */
+function formatDeadline(dueDate) {
+    return new Date(dueDate).toLocaleDateString('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+    });
 }
 
 /** Reference to the visible greeting overlay, so updateMobileGreetingName can reach it. */
