@@ -5,6 +5,6 @@
     box-sizing: border-box;
 }
 
-html.auth-check-pending body {
+html.auth-check-pending main > :not(aside) {
     visibility: hidden;
 }
