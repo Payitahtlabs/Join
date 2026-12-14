@@ -26,8 +26,6 @@ async function loadSummary() {
     if (cachedSummary) {
         renderUserName(cachedSummary.userName);
         renderSummary(cachedSummary.tasks);
-    } else {
-        renderUserName("Guest");
     }
     showMobileGreetingIfNeeded();
     try {
@@ -168,7 +166,9 @@ async function getUserName(userId) {
  * @returns {void}
  */
 function renderUserName(name) {
-    document.getElementById("user-name").innerText = name;
+    const nameElement = document.getElementById("user-name");
+    nameElement.hidden = isGuestSessionActive();
+    nameElement.innerText = name;
 }
 
 /**
@@ -216,6 +216,7 @@ function renderSummary(tasks) {
 
 /**
  * Determines the current time of day and displays an appropriate greeting.
+ * Guests get an exclamation mark instead of a comma, since no name follows.
  *
  * @category Summary
  * @subcategory UI Rendering
@@ -223,8 +224,9 @@ function renderSummary(tasks) {
  */
 function setGreeting() {
     const curHr = new Date().getHours();
-    const msg = curHr < 12 ? 'Good Morning,' : curHr < 17 ? 'Good Afternoon,' : 'Good Evening,';
-    document.getElementById("greet").innerHTML = msg;
+    const period = curHr < 12 ? 'morning' : curHr < 17 ? 'afternoon' : 'evening';
+    const ending = isGuestSessionActive() ? '!' : ',';
+    document.getElementById("greet").textContent = `Good ${period}${ending}`;
 }
 
 /**
@@ -278,51 +280,91 @@ function renderNextDeadline(tasks) {
         : "No upcoming deadlines";
 }
 
-/** Referenz auf das Overlay-Element, damit updateMobileGreetingName drauf zugreifen kann */
+/** Reference to the visible greeting overlay, so updateMobileGreetingName can reach it. */
 let _mobileGreetingOverlay = null;
 
+const GREETING_FLAG_KEY = 'showGreeting';
+const MOBILE_MAX_WIDTH = 992;
+
 /**
- * Zeigt auf Mobile (≤ 992px) ein Vollbild-Begrüßungs-Overlay,
- * das nach 2s ausblendet und das Board darunter freigibt.
- * Liest Greeting-Text und Namen direkt aus dem DOM (bereits befüllt).
+ * Reads and clears the one-time greeting marker set at login.
+ *
+ * @returns {boolean} True when the greeting is due in this session.
+ */
+function consumeGreetingFlag() {
+    const isDue = sessionStorage.getItem(GREETING_FLAG_KEY) === '1';
+    sessionStorage.removeItem(GREETING_FLAG_KEY);
+    return isDue;
+}
+
+/**
+ * Shows the full-screen greeting once after login on mobile widths.
+ * The dashboard fades in when the overlay starts fading out.
  *
  * @returns {void}
  */
 function showMobileGreetingIfNeeded() {
-    if (window.innerWidth > 992) return;
-
-    const greetText = document.getElementById('greet')?.innerHTML || '';
-    const nameText  = document.getElementById('user-name')?.innerText || '';
-
-    
-    const overlay = document.createElement('div');
-    overlay.className = 'mobile-greeting-overlay';
-    overlay.innerHTML = `
-        <h2 class="overlay-greet">${greetText}</h2>
-        <span class="user-name overlay-name">${escapeHtml(nameText)}</span>
-    `;
+    if (!consumeGreetingFlag() || window.innerWidth > MOBILE_MAX_WIDTH) return;
+    const overlay = buildGreetingOverlay();
+    setDashboardHidden(true);
+    overlay.addEventListener('animationstart', () => setDashboardHidden(false), { once: true });
+    overlay.addEventListener('animationend', () => removeGreetingOverlay(overlay), { once: true });
     document.body.appendChild(overlay);
     _mobileGreetingOverlay = overlay;
-
-   
-    const board   = document.querySelector('.dashboard-wrapper');
-    const header  = document.querySelector('.summary-header');
-    if (board)  board.classList.add('board-hidden');
-    if (header) header.classList.add('board-hidden');
-
-   
     requestAnimationFrame(() => overlay.classList.add('visible'));
+}
 
-   
-    setTimeout(() => {
-        if (board)  { board.classList.remove('board-hidden');  board.classList.add('board-visible'); }
-        if (header) { header.classList.remove('board-hidden'); header.classList.add('board-visible'); }
+/**
+ * Builds the greeting overlay from the already rendered greeting and name.
+ *
+ * @returns {HTMLDivElement} The overlay element, not yet attached.
+ */
+function buildGreetingOverlay() {
+    const isGuest = isGuestSessionActive();
+    const overlay = document.createElement('div');
+    overlay.className = 'mobile-greeting-overlay';
+    overlay.classList.toggle('mobile-greeting-overlay--guest', isGuest);
+    const greet = document.createElement('h2');
+    greet.textContent = document.getElementById('greet').textContent;
+    overlay.append(greet);
+    if (!isGuest) overlay.append(buildOverlayName());
+    return overlay;
+}
 
-        overlay.addEventListener('animationend', () => {
-            overlay.remove();
-            _mobileGreetingOverlay = null;
-        }, { once: true });
-    }, 2700);
+/**
+ * Builds the name line of the greeting overlay.
+ *
+ * @returns {HTMLSpanElement} The name element.
+ */
+function buildOverlayName() {
+    const name = document.createElement('span');
+    name.className = 'user-name overlay-name';
+    name.textContent = document.getElementById('user-name').textContent;
+    return name;
+}
+
+/**
+ * Hides or reveals the summary content behind the greeting overlay.
+ *
+ * @param {boolean} isHidden - Whether the content should be hidden.
+ * @returns {void}
+ */
+function setDashboardHidden(isHidden) {
+    document.querySelectorAll('.summary-header, .dashboard-wrapper').forEach((element) => {
+        element.classList.toggle('board-hidden', isHidden);
+        element.classList.toggle('board-visible', !isHidden);
+    });
+}
+
+/**
+ * Removes the greeting overlay after its fade-out.
+ *
+ * @param {HTMLDivElement} overlay - The overlay to remove.
+ * @returns {void}
+ */
+function removeGreetingOverlay(overlay) {
+    overlay.remove();
+    _mobileGreetingOverlay = null;
 }
 
 /**

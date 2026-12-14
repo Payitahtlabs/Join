@@ -150,6 +150,7 @@ function clearUserSession() {
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
 	sessionStorage.removeItem('skipSplash');
+	sessionStorage.removeItem('showGreeting');
 }
 
 

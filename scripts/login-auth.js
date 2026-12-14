@@ -258,6 +258,7 @@ function handleSuccessfulLogin(credential) {
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
 	sessionStorage.setItem('skipSplash', '1');
+	sessionStorage.setItem('showGreeting', '1');
 	window.location.href = './sites/summary.html';
 }
 
@@ -378,6 +379,7 @@ async function handleGuestLogin() {
 		sessionStorage.setItem('guestLogin', '1');
 		localStorage.setItem('guestLogin', '1');
 		sessionStorage.removeItem('userId');
+		sessionStorage.setItem('showGreeting', '1');
 		window.location.href = './sites/summary.html';
 	} catch (error) {
 		setFormMessage(authMessage, getGuestLoginErrorMessage(error));

@@ -13,6 +13,7 @@
     --summary-card-shadow-active: 0 4px 4px rgba(0, 0, 0, 0.25);
     --summary-hover-ms: 80ms;
     --summary-press-ms: 100ms;
+    --summary-greeting-fade: 0.4s;
     --summary-u: clamp(
         0.65px,
         min(
@@ -347,10 +348,15 @@
     overflow-wrap: break-word;
 }
 
+.user-name[hidden] {
+    display: none;
+}
+
 /* ─────────────────────────────────────────────
    MOBILE GREETING OVERLAY
 ───────────────────────────────────────────── */
 .mobile-greeting-overlay {
+    --greeting-hold: 1.2s;
     display: none;
     position: fixed;
     inset: 0;
@@ -365,9 +371,13 @@
     pointer-events: none;
 }
 
+.mobile-greeting-overlay--guest {
+    --greeting-hold: 1.5s;
+}
+
 .mobile-greeting-overlay.visible {
     display: flex;
-    animation: greetingFadeOut 0.7s ease-in-out 2s forwards;
+    animation: greetingFadeOut var(--summary-greeting-fade) ease-in-out var(--greeting-hold) forwards;
 }
 
 .mobile-greeting-overlay h2 {
@@ -388,9 +398,13 @@
     100% { opacity: 0; }
 }
 
+.board-hidden,
+.board-visible {
+    transition: opacity var(--summary-greeting-fade) ease-in-out;
+}
+
 .board-hidden {
     opacity: 0;
-    transition: opacity 0.5s ease-in-out;
 }
 
 .board-visible {
