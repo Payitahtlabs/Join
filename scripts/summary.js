@@ -180,13 +180,13 @@ function renderUserName(name) {
 function calculateTaskStats(tasks) {
     const taskList = Object.values(tasks || {});
     const normalizeStatus = (status) => String(status || "").trim().toLowerCase();
-
     return {
         totalTasks: taskList.length,
         todoCount: taskList.filter((t) => normalizeStatus(t.status) === "todo").length,
         inProgressCount: taskList.filter((t) => normalizeStatus(t.status) === "in-progress").length,
         doneCount: taskList.filter((t) => normalizeStatus(t.status) === "done").length,
         urgentCount: taskList.filter((t) => t.priority === "urgent").length,
+        emailRequestCount: taskList.filter((t) => t.aiGenerated === true).length,
         feedbackCount: taskList.filter((t) => {
             const status = normalizeStatus(t.status);
             return status === "await-feedback" || status === "awaiting-feedback";
@@ -211,6 +211,7 @@ function renderSummary(tasks) {
     document.getElementById("done-tasks").innerText = stats.doneCount;
     document.getElementById("urgent-tasks").innerText = stats.urgentCount;
     document.getElementById("awaitFeedback-tasks").innerText = stats.feedbackCount;
+    document.getElementById("email-requests").innerText = stats.emailRequestCount;
     renderNextDeadline(tasks);
 }
 

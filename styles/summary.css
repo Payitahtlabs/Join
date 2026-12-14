@@ -115,6 +115,7 @@
     gap: calc(32 * var(--summary-u));
 }
 
+.row-middle,
 .row-bottom {
     display: flex;
     gap: calc(28 * var(--summary-u));
@@ -489,8 +490,13 @@
     }
 
     .row-top,
+    .row-middle,
     .row-bottom {
         gap: var(--summary-row-gap);
+    }
+
+    .row-middle {
+        flex-wrap: wrap;
     }
 
     .card {
@@ -522,6 +528,17 @@
         width: auto;
         min-width: 0;
         height: calc(100px + 16 * var(--summary-t));
+    }
+
+    .row-middle .urgent-card {
+        flex: calc(256 - 2 * 8) 1 0;
+        width: auto;
+    }
+
+    .row-middle .mini-card {
+        flex: calc(116 - 2 * 8) 1 0;
+        min-width: max-content;
+        height: calc(96px + 14 * var(--summary-t));
     }
 
     .icon-container,
