@@ -150,6 +150,7 @@ body {
 .description_box textarea {
     min-height: 120px;
     padding: 18px 16px;
+    resize: vertical;
 }
 
 .calendar_icon {
@@ -166,7 +167,7 @@ body {
 .error_text {
     display: none;
 
-    font-family: Poppins, sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 12px;
 
     margin-top: 4px;
@@ -963,6 +964,7 @@ input:focus-visible {
         min-height: 78px;
         max-height: 78px;
         padding: 10px 14px;
+        resize: none;
     }
 
     .priority_row {

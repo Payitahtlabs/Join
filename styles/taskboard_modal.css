@@ -89,7 +89,7 @@
 
 #addTaskModal .error_text {
     display: none;
-    font-family: Poppins, sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 12px;
     margin-top: 4px;
     color: #FF3D00;

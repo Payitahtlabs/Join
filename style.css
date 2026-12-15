@@ -5,6 +5,13 @@
     box-sizing: border-box;
 }
 
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 html.auth-check-pending main > :not(aside) {
     visibility: hidden;
 }
