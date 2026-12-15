@@ -23,6 +23,8 @@ body {
    PAGE LAYOUT
 ========================================================= */
 .addTask-container {
+    --form-text: 20px;
+
     position: relative;
     top: 0;
     width: auto;
@@ -63,6 +65,7 @@ body {
     flex-direction: column;
 
     width: 100%;
+    min-width: 0;
     max-width: 440px;
     gap: 25px;
 }
@@ -74,8 +77,9 @@ body {
     gap: 4px;
 }
 
-.left_row label {
-    font-size: 20px;
+.left_row label,
+.settings_block > label {
+    font-size: var(--form-text);
     font-weight: 400;
     color: var(--dark-blue);
 }
@@ -97,7 +101,7 @@ body {
     justify-content: flex-end;
     align-items: center;
 
-    font-size: 20px;
+    font-size: var(--form-text);
 
     width: 100%;
     height: 48px;
@@ -117,7 +121,8 @@ body {
 .description_box textarea {
     flex: 1;
 
-    font-size: 20px;
+    font-family: Inter, sans-serif;
+    font-size: var(--form-text);
     line-height: 120%;
 
     padding: 10px 18px;
@@ -178,6 +183,7 @@ body {
     align-self: flex-start;
 
     width: 100%;
+    min-width: 0;
     max-width: 440px;
     gap: 25px;
 }
@@ -187,7 +193,7 @@ body {
     flex-direction: column;
     align-items: stretch;
 
-    width: 440px;
+    width: 100%;
     height: auto;
     margin-bottom: 8px;
     gap: 6px;
@@ -216,6 +222,7 @@ body {
     line-height: 120%;
 
     height: 48px;
+    padding: 0;
     gap: 4px;
 
     background: #ffffff;
@@ -252,7 +259,7 @@ body {
 
 .prio.active {
     color: #ffffff;
-    border: none;
+    border-color: transparent;
 }
 
 .prio.urgent_btn.active {
@@ -329,7 +336,8 @@ body {
 }
 
 .selector_input input {
-    font-size: 20px;
+    font-family: Inter, sans-serif;
+    font-size: var(--form-text);
 
     width: 100%;
     height: 48px;
@@ -513,7 +521,7 @@ body {
     padding: 0 48px 0 16px;
 
     font-family: Inter, sans-serif;
-    font-size: 20px;
+    font-size: var(--form-text);
     line-height: 120%;
 
     border: none;
@@ -637,7 +645,7 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-top: 56px;
-    max-width:960px;
+    max-width: 977px;
 }
 
 .error {
@@ -850,6 +858,11 @@ input:focus-visible {
         gap: 32px;
     }
 
+    .editor_wrapper,
+    .task_footer {
+        max-width: 560px;
+    }
+
     .editor_divider {
         display: none;
     }
@@ -868,38 +881,6 @@ input:focus-visible {
     .subtask_input {
         width: 100%;
         max-width: 100%;
-    }
-
-    .priority_row {
-        gap: 8px;
-    }
-
-    .prio {
-        font-size: 16px;
-        height: 44px;
-    }
-
-    .left_single_row,
-    .select_native select,
-    .subtask_input {
-        height: 44px;
-    }
-
-    .left_single_row input,
-    textarea,
-    select {
-        font-size: 16px;
-        padding: 10px 14px;
-    }
-
-    .description_box {
-        height: 80px;
-    }
-    
-    .description_box textarea {
-        min-height: 78px;
-        max-height: 78px;
-        padding: 10px 14px;
     }
 
     .subtask_input input {
@@ -926,6 +907,7 @@ input:focus-visible {
 
 @media (max-width: 992px) {
     .addTask-container {
+        --form-text: 16px;
         --page-inset: 20px;
         display: flex;
         flex-direction: column;
@@ -964,6 +946,25 @@ input:focus-visible {
         isolation: isolate;
     }
 
+    .left_single_row,
+    .subtask_input {
+        height: 44px;
+    }
+
+    .left_single_row input {
+        padding: 10px 14px;
+    }
+
+    .description_box {
+        height: 80px;
+    }
+
+    .description_box textarea {
+        min-height: 78px;
+        max-height: 78px;
+        padding: 10px 14px;
+    }
+
     .priority_row {
         --prio-space: clamp(8px, 8vw - 18px, 16px);
         gap: var(--prio-space);
@@ -971,7 +972,6 @@ input:focus-visible {
 
     .prio {
         height: 41px;
-        padding: 0;
         gap: calc(var(--prio-space) / 2);
         font-size: clamp(14px, 5vw, 16px);
         border: none;
@@ -1008,7 +1008,7 @@ input:focus-visible {
     .clear_btn,
     .create_btn {
         height: 56px;
-        font-size: clamp(16px, 6vw, 20px);
+        font-size: clamp(16px, 5.6vw, 20px);
     }
 }
 
@@ -1034,11 +1034,5 @@ input:focus-visible {
 @media (max-width: 740px) {
     .addTask-container {
         --page-inset: 16px;
-    }
-}
-
-@media (max-width: 576px) {
-    .addTask-container {
-        --page-inset: 12px;
     }
 }
