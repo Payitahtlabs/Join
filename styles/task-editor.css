@@ -945,6 +945,28 @@ input:focus-visible {
         scroll-padding-bottom: calc(var(--mobile-footer-height) + env(safe-area-inset-bottom) + 24px);
     }
 
+    .priority_row {
+        --prio-space: clamp(8px, 8vw - 18px, 16px);
+        gap: var(--prio-space);
+    }
+
+    .prio {
+        height: 41px;
+        padding: 0;
+        gap: calc(var(--prio-space) / 2);
+        font-size: clamp(14px, 5vw, 16px);
+        border: none;
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .prio.active {
+        font-weight: 700;
+    }
+
+    .prio div img {
+        width: calc(12px + var(--prio-space) / 2);
+    }
+
     .task_footer {
         margin-top: 24px;
     }
@@ -972,14 +994,6 @@ input:focus-visible {
     .addTask-container {
         padding: 12px 12px calc(var(--mobile-footer-height) + env(safe-area-inset-bottom) + 20px);
     }
-
-    .priority_row {
-        flex-direction: column;
-    }
-
-    .prio {
-        padding: 12px;
-    }   
 
     .footer_actions {
         flex-direction: column;
