@@ -503,7 +503,48 @@ function toggleCategoryDropdown(wrapper, dropdown) {
 function setDropdownOpen(wrapper, dropdown, isOpen) {
     dropdown.classList.toggle("open", isOpen);
     wrapper.classList.toggle("open", isOpen);
-    if (dropdown.popover) dropdown.togglePopover(isOpen);
+    if (!dropdown.popover) return;
+    if (isOpen) wrapper.scrollIntoView({ block: "nearest" });
+    dropdown.togglePopover(isOpen);
+}
+
+/**
+ * Closes popover dropdowns while scrolling as soon as their field is covered.
+ *
+ * @returns {void}
+ */
+function setupDropdownScrollClose() {
+    document.addEventListener("scroll", closeCoveredDropdowns, { capture: true, passive: true });
+}
+
+/**
+ * Closes every open popover dropdown whose field is no longer fully visible.
+ *
+ * @returns {void}
+ */
+function closeCoveredDropdowns() {
+    document.querySelectorAll(".selector_dropdown:popover-open").forEach((dropdown) => {
+        let wrapper = dropdown.closest(".select_native");
+        if (isFieldCovered(wrapper, dropdown)) setDropdownOpen(wrapper, dropdown, false);
+    });
+}
+
+/**
+ * Checks whether the top or bottom edge of a select field is hidden behind another element.
+ * The list itself is ignored, because it trails behind its field while scrolling.
+ *
+ * @param {HTMLElement} wrapper - Select wrapper containing the field.
+ * @param {HTMLElement} dropdown - Dropdown element belonging to the field.
+ * @returns {boolean} True if the field is at least partly covered.
+ */
+function isFieldCovered(wrapper, dropdown) {
+    let field = wrapper.querySelector(".selector_input").getBoundingClientRect();
+    let centerX = field.left + field.width / 2;
+    return [field.top + 1, field.bottom - 1].some((edgeY) => {
+        let layers = document.elementsFromPoint(centerX, edgeY);
+        let topLayer = layers.find((element) => !dropdown.contains(element));
+        return !wrapper.contains(topLayer ?? null);
+    });
 }
 
 /**

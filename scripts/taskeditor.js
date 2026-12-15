@@ -176,13 +176,26 @@ function handleCreateTaskClick(e, form) {
     e.preventDefault();
 
     let valid = validateTaskForm();
-    if (!valid) return;
+    if (!valid) return showFirstInvalidField();
 
     let task = buildTaskObject();
 
     saveTaskToFirebase(task)
         .then(handleTaskCreatedSuccess)
         .catch(handleFirebaseError);
+}
+
+/**
+ * Focuses the first invalid field and scrolls it into view with its label and error text.
+ *
+ * @returns {void}
+ */
+function showFirstInvalidField() {
+    let field = document.querySelector(".left_row.error input, .category-select.error input");
+    if (!field) return;
+
+    field.focus({ preventScroll: true });
+    field.closest(".left_row, .settings_block").scrollIntoView({ block: "nearest" });
 }
 
 /**
@@ -336,6 +349,7 @@ function loadTaskEditorPage() {
     setupAssignedSearch();
     renderCategoryOptions();
     setupCategoryDropdown();
+    setupDropdownScrollClose();
     setupSubtasks();
     setupCreateTaskButton();
     setupClearButton();
