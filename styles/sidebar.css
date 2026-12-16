@@ -30,7 +30,7 @@ header {
 
 header h2 {
     margin: 0;
-    padding: 36px 348px;
+    padding: 36px 0 36px 348px;
     font-size: 20px;
     font-weight: 600;
     color: #000000;
