@@ -8,14 +8,20 @@
 
   /* body main wird in contacts-core.css per @media (max-width: 992px) gehandelt */
 
+  body main {
+    --contacts-grow: clamp(0px, 100vw - 320px, 108px);
+    --contacts-inset: calc(12px + var(--contacts-grow) * 0.241);
+    --contacts-row-padding: calc(12px + var(--contacts-grow) * 0.111);
+    --contacts-row-gap: calc(12px + var(--contacts-grow) * 0.213);
+  }
+
   .contacts-section {
     position: relative;
     top: auto;
     left: auto;
     width: 100%;
     height: 100%;
-    border-right: none;
-    background: transparent;
+    box-shadow: none;
     overflow: hidden;
   }
 
@@ -32,22 +38,7 @@
   .contacts-list {
     flex: 1;
     overflow-y: auto;
-    padding: 12px 0 24px; /* war: 110px — nicht nötig da main fixed ist */
-  }
-
-  .contact-group-title {
-    margin: 0 32px 10px;
-    padding: 8px 0 12px;
-  }
-
-  .contact-box {
-    width: auto;
-    margin: 0 20px 8px;
-    padding: 12px 12px;
-  }
-
-  .contact-logo {
-    margin-right: 0;
+    padding: 24px 0 96px;
   }
 
   .contact-details-section {
@@ -292,26 +283,28 @@
   .contact-btn {
     position: fixed;
     right: 16px;
-    bottom: calc(var(--mobile-footer-height, 80px) + 12px); /* war: 90px */
+    bottom: calc(var(--mobile-footer-height, 80px) + 32px);
     width: 56px;
-    min-height: 56px;
     height: 56px;
     margin: 0;
-    padding: 0;
     border-radius: 50%;
-    border: none;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
     z-index: 16;
+  }
+
+  .contact-btn:focus-visible,
+  .contact-btn:active {
+    background: #177da8;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   }
 
   .contact-btn span {
     display: none;
   }
+}
 
-  .contact-btn img {
-    width: 32px;
-    height: 32px;
-    content: url('../assets/icons/person_add.svg');
-    filter: none;
+@media (max-width: 768px) and (hover: hover) {
+  .contact-btn:hover {
+    background: #177da8;
   }
 }

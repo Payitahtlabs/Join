@@ -45,8 +45,8 @@
 .contact-details-section {
   position: fixed;
   top: 96px;
-  left: calc(232px + 370px + 56px);
-  right: 48px;
+  left: calc(232px + var(--contacts-list-width) + 24px + var(--contacts-grow) * 0.0889);
+  right: calc(24px + var(--contacts-grow) * 0.0667);
   bottom: 0;
   padding: clamp(40px, 8vh, 72px) 0 clamp(24px, 6vh, 48px);
   overflow-y: hidden;
@@ -260,32 +260,7 @@
 }
 
 @media (max-width: 1200px) {
-  .contacts-section {
-    width: 300px;
-  }
-
-  .contact-group-title {
-    margin: 6px 20px 10px;
-    padding: 8px 8px 12px;
-  }
-
-  .contact-box {
-    width: auto;
-    margin: 0 20px 8px;
-  }
-
-  .contact-logo {
-    margin-right: 20px;
-  }
-
-  .contact-btn {
-    width: calc(100% - 40px);
-    margin: 20px;
-  }
-
   .contact-details-section {
-    left: calc(232px + 300px + 24px);
-    right: 24px;
     padding: 40px 0 32px;
     gap: 32px;
   }

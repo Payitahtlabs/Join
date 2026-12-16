@@ -15,14 +15,15 @@ body {
 }
 
 .contacts-list {
-  padding-bottom: 20px;
+  padding-bottom: 32px;
 }
 
 .contact-group-title {
-  margin: 6px 28px 10px;
-  padding: 8px 22px 12px;
+  margin: 0 var(--contacts-inset) 8px;
+  padding: 17px calc(var(--contacts-row-padding) * 1.5) 24px;
   border-bottom: 1px solid #d1d1d1;
   font-size: 20px;
+  line-height: 24px;
   font-weight: 400;
   color: #000000;
 }
@@ -36,7 +37,7 @@ body {
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  margin-right: 35px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
@@ -44,11 +45,11 @@ body {
 .contacts-section {
   left: 232px;
   top: 96px;
-  width: 370px;
+  width: var(--contacts-list-width);
   height: calc(100vh - 96px);
   position: fixed;
   background-color: white;
-  border-right: 1px solid #d1d1d1;
+  box-shadow: 4px 0 6px rgba(0, 0, 0, 0.08);
   overflow-y: auto; 
   overflow-x: hidden;
 }
@@ -61,6 +62,7 @@ body {
 .contact-name {
   display: block;
   font-size: 20px;
+  line-height: 24px;
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -70,6 +72,7 @@ body {
 .contact-you-badge {
   margin-left: 8px;
   font-size: 12px;
+  line-height: 1;
   font-weight: 600;
   color: var(--dark-blue);
   background: var(--bg-color);
@@ -86,6 +89,8 @@ body {
 .contact-email {
   color: #007cee;
   display: block;
+  margin-top: 5px;
+  line-height: 19px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -97,24 +102,55 @@ body {
 }
 
 .contact-box {
-  padding: 12px;
-  width: 300px;
-  margin: 0 28px 8px;
+  padding: 15px var(--contacts-row-padding);
+  margin: 0 var(--contacts-inset);
+  border-radius: 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
+  gap: var(--contacts-row-gap);
+  min-height: 78px;
+  position: relative;
+  isolation: isolate;
 }
 
-.contact-box.is-selected {
+.contact-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, #f9f9f9, #f0f0f0);
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+@media (hover: hover) {
+  .contact-box:hover::before {
+    opacity: 1;
+  }
+}
+
+.contact-box.is-selected::before,
+.contact-box:active::before {
+  opacity: 0;
+  transition: none;
+}
+
+.contact-box.is-selected,
+.contact-box:active {
   background: var(--dark-blue);
-  border-radius: 10px;
   color: #ffffff;
 }
 
 /* Desktop */
 body main {
+  --contacts-grow: clamp(0px, 100vw - 1080px, 360px);
+  --contacts-list-width: calc(300px + var(--contacts-grow) * 0.4333);
+  --contacts-inset: calc(20px + var(--contacts-grow) * 0.0889);
+  --contacts-row-padding: calc(12px + var(--contacts-grow) * 0.0333);
+  --contacts-row-gap: calc(14px + var(--contacts-grow) * 0.0583);
   margin-left: 232px;
   margin-top: 96px;
   height: calc(100vh - 96px);
@@ -142,38 +178,44 @@ body main {
 
 .contact-btn {
   cursor: pointer;
-  width: 300px;
-  margin: 28px;
+  width: calc(100% - var(--contacts-inset) * 2);
+  margin: 32px var(--contacts-inset) 0;
   min-height: 56px;
-  border: 1px solid #2a3647;
+  border: none;
   border-radius: 10px;
   background: #2a3647;
   color: #ffffff;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
   font-size: 21px;
   font-weight: 700;
-  font-family: inherit;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.contact-btn:hover {
-  background: #29abe2;
-  border-color: #29abe2;
+  white-space: nowrap;
+  transition: background-color 100ms ease, box-shadow 100ms ease;
 }
 
 .contact-btn:focus-visible {
   background: #29abe2;
-  border-color: #29abe2;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   outline: none;
 }
 
+@media (hover: hover) {
+  .contact-btn:hover {
+    background: #29abe2;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.contact-btn:active {
+  background: #091931;
+  box-shadow: none;
+}
+
 .contact-btn img {
-  width: 28px;
-  height: 28px;
-  filter: brightness(0) invert(1);
+  width: 32px;
+  height: 32px;
 }
 
 .contact-overlay {
@@ -262,8 +304,7 @@ body main {
   transition: background-color 100ms ease;
 }
 
-.contact-overlay__close:focus-visible,
-.contact-overlay__close:active {
+.contact-overlay__close:focus-visible {
   background: #eeeeee;
   outline: none;
 }
@@ -272,6 +313,10 @@ body main {
   .contact-overlay__close:hover {
     background: #eeeeee;
   }
+}
+
+.contact-overlay__close:active {
+  background: #d1d1d1;
 }
 
 .contact-overlay__close svg {
