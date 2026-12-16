@@ -57,22 +57,33 @@ function handleAddSubtask(input, list, wrapper) {
  */
 function createSubtaskElement(value) {
     let li = document.createElement("li");
-    const safeValue = escapeHtml(value);
-
-    li.innerHTML = `
-        <span class="subtask_text">${SUBTASK_BULLET}${safeValue}</span>
-        <div class="subtask_item_actions">
-            <img src="../assets/icons/edit.svg" class="edit_btn">
-            <div class="separator"></div>
-            <img src="../assets/icons/delete.svg" class="delete_btn">
-        </div>
-    `;
+    li.innerHTML = getSubtaskTemplate(value);
 
     li.querySelector(".delete_btn").addEventListener("click", () => li.remove());
     li.querySelector(".edit_btn").addEventListener("click", () => activateEditMode(li));
-    li.addEventListener("dblclick", () => activateEditMode(li));
+    li.querySelector(".done_btn").addEventListener("click", () => li.querySelector("input")?.blur());
+    li.querySelector(".subtask_item_actions").addEventListener("mousedown", e => e.preventDefault());
+    li.querySelector(".subtask_text").addEventListener("dblclick", () => activateEditMode(li));
 
     return li;
+}
+
+/**
+ * Builds the content of a subtask list item: edit and delete, or delete and save while editing.
+ *
+ * @param {string} value - Text content of the subtask.
+ * @returns {string} HTML string of the list item content.
+ */
+function getSubtaskTemplate(value) {
+    return `
+        <span class="subtask_text">${SUBTASK_BULLET}${escapeHtml(value)}</span>
+        <div class="subtask_item_actions">
+            <button type="button" class="edit_btn" aria-label="Edit subtask"><span class="form_icon form_icon--edit" aria-hidden="true"></span></button>
+            <button type="button" class="delete_btn" aria-label="Delete subtask"><span class="form_icon form_icon--delete" aria-hidden="true"></span></button>
+            <button type="button" class="done_btn" aria-label="Save subtask"><span class="form_icon form_icon--check" aria-hidden="true"></span></button>
+            <span class="separator"></span>
+        </div>
+    `;
 }
 
 /**
@@ -89,10 +100,11 @@ function activateEditMode(li) {
     let span = li.querySelector(".subtask_text");
     let old = getSubtaskTitle(span);
 
-    span.innerHTML = `<input class="subtask_edit_input" value="${escapeHtml(old)}">`;
+    span.innerHTML = `<input class="subtask_edit_input" aria-label="Edit subtask" autocomplete="off" value="${escapeHtml(old)}">`;
 
     let input = span.querySelector("input");
     input.focus();
+    input.setSelectionRange(old.length, old.length);
 
     input.addEventListener("blur", () => finishSubtaskEdit(li, input));
     input.addEventListener("keydown", handleSubtaskEditKeydown);
@@ -166,7 +178,7 @@ function getSubtaskTitle(span) {
  * @returns {{id: string, title: string, completed: boolean}[]} Array of subtask objects containing ID, title, and completion state.
  */
 function getSubtasks() {
-    let items = document.querySelectorAll("#subtaskList li span");
+    let items = document.querySelectorAll("#subtaskList .subtask_text");
 
     return Array.from(items).map(span => ({
         id: crypto.randomUUID(),

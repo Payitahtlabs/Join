@@ -9,6 +9,7 @@
     document.documentElement.classList.add('auth-check-pending');
   </script>
   <link rel="stylesheet" href="../styles/summary.css" />
+  <link rel="stylesheet" href="../styles/task-form.css" />
   <link rel="stylesheet" href="../styles/task-editor.css" />
   <link rel="stylesheet" href="../styles/sidebar.css" />
   <link rel="stylesheet" href="../styles/fonts.css" />
@@ -41,10 +42,10 @@
           </label>
 
           <div class="left_single_row">
-            <input id="titleInput" aria-describedby="titleError" type="text" placeholder="Enter a title" required>
+            <input id="titleInput" aria-describedby="titleError" type="text" placeholder="Enter a title" autocomplete="off" required>
           </div>
 
-          <small class="error_text">This field is required</small>
+          <small id="titleError" class="error_text">This field is required</small>
 
         </div>
 
@@ -52,7 +53,7 @@
           <label for="descriptionBox">Description</label>
 
           <div class="left_single_row description_box">
-            <textarea id="descriptionBox" placeholder="Enter a Description"></textarea>
+            <textarea id="descriptionBox" placeholder="Enter a Description" autocomplete="off"></textarea>
           </div>
 
         </div>
@@ -62,11 +63,11 @@
             <span class="error">*</span>
           </label>
 
-        <div class="left_single_row">
-    <input id="dateInput" type="date" required onfocus="setMinDateToToday()">
-</div>
+          <div class="left_single_row">
+            <input id="dateInput" aria-describedby="dateError" type="date" autocomplete="off" required>
+          </div>
 
-          <small class="error_text">This field is required</small>
+          <small id="dateError" class="error_text">This field is required</small>
         </div>
       </form>
 
@@ -77,34 +78,28 @@
       <div class="task_settings">
 
         <div class="settings_block">
-          <label for="priorityRow">Priority</label>
+          <span class="form_label" id="priorityLabel">Priority</span>
 
-          <div class="priority_row" id="priorityRow">
+          <div class="priority_row" id="priorityRow" role="group" aria-labelledby="priorityLabel">
             <button type="button" class="prio urgent_btn" data-prio="urgent">
               Urgent
-              <div>
-                <img src="../assets/icons/prio_alta.svg" class="urgent">
-              </div>
+              <img src="../assets/icons/prio-urgent.svg" alt="">
             </button>
 
             <button type="button" class="prio medium_btn active" data-prio="medium">
               Medium
-              <div>
-                <img src="../assets/icons/prio_media.svg" class="medium">
-              </div>
+              <img src="../assets/icons/prio-medium.svg" alt="">
             </button>
 
             <button type="button" class="prio low_btn" data-prio="low">
               Low
-              <div>
-                <img src="../assets/icons/prio_baja.svg" class="low">
-              </div>
+              <img src="../assets/icons/prio-low.svg" alt="">
             </button>
           </div>
         </div>
 
         <div class="settings_block">
-          <label for="assignedSelect">Assigned to</label>
+          <label for="assignedSearch">Assigned to</label>
 
           <div class="select_native" id="assignedSelect" role="combobox" aria-expanded="false"
             aria-controls="assignedDropdown">
@@ -112,7 +107,7 @@
               <input type="text" id="assignedSearch" placeholder="Select contacts to assign" autocomplete="off" />
             </div>
 
-            <div class="selector_dropdown" onclick="event.stopPropagation()" id="assignedDropdown" role="listbox" popover="manual">
+            <div class="selector_dropdown" id="assignedDropdown" role="listbox" popover="manual">
             </div>
           </div>
 
@@ -120,18 +115,18 @@
         </div>
 
         <div class="settings_block">
-          <label for="categorySelectWrapper">Category
+          <label for="categoryInput">Category
             <span class="error">*</span>
           </label>
           <div class="select_native category-select" id="categorySelectWrapper">
             <div class="selector_input">
-              <input type="text" id="categoryInput" placeholder="Select task category" readonly>
+              <input type="text" id="categoryInput" placeholder="Select task category" aria-describedby="categoryError" autocomplete="off" readonly>
             </div>
 
             <div class="selector_dropdown" id="categoryDropdown" popover="manual">
             </div>
           </div>
-          <small class="error_text">This field is required</small>
+          <small id="categoryError" class="error_text">This field is required</small>
         </div>
 
 
@@ -139,16 +134,12 @@
           <label for="subtaskInput">Subtasks</label>
 
           <div class="subtask_input">
-            <input id="subtaskInput" type="text" placeholder="Add new subtask">
+            <input id="subtaskInput" type="text" placeholder="Add new subtask" autocomplete="off">
 
             <div class="subtask_actions">
-              <button id="subtaskClear" aria-label="Clear subtask">
-                <img src="../assets/icons/close.svg" alt="">
-              </button>
+              <button type="button" id="subtaskClear" aria-label="Clear subtask"><span class="form_icon form_icon--close" aria-hidden="true"></span></button>
               <div class="separator"></div>
-              <button id="subtaskAdd" aria-label="Add subtask">
-                <img src="../assets/icons/check.svg" alt=""></img>
-              </button>
+              <button type="button" id="subtaskAdd" aria-label="Add subtask"><span class="form_icon form_icon--check" aria-hidden="true"></span></button>
             </div>
           </div>
 
@@ -165,8 +156,8 @@
       </p>
 
       <div class="footer_actions">
-        <button class="clear_btn">Clear ✕</button>
-        <button class="create_btn">Create Task ✓</button>
+        <button type="button" class="clear_btn">Clear<span class="form_icon form_icon--cancel" aria-hidden="true"></span></button>
+        <button type="button" class="create_btn">Create Task<span class="form_icon form_icon--check" aria-hidden="true"></span></button>
       </div>
     </div>
   </main>

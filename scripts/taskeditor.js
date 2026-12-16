@@ -1,69 +1,51 @@
 // ERROR-MESSAGES
 
+/** IDs of all inputs that must be filled before a task can be created. @type {string[]} */
+const REQUIRED_INPUT_IDS = ["titleInput", "dateInput", "categoryInput"];
+
 /**
- * Initializes validation behavior for a required input field.
- * Tracks whether the field has been focused and toggles an error state
- * when the field loses focus and remains empty.
+ * Removes the error of a required input as soon as it is filled.
+ * Errors appear only when the form is submitted.
  *
- * @param {string} inputId - The ID of the input element to validate.
- * @param {string} wrapperClass - The CSS selector of the wrapper element used to display the error state.
  * @returns {void}
  */
-function setupRequiredField(inputId, wrapperClass) {
-    let { input, wrapper } = getRequiredFieldElements(inputId, wrapperClass);
-    if (!input || !wrapper) return;
-
-    let wasFocused = false;
-
-    input.addEventListener("focus", () => {
-        wasFocused = true;
-    });
-
-    input.addEventListener("blur", () => {
-        toggleRequiredError(input, wrapper, wasFocused);
+function setupRequiredFields() {
+    getRequiredInputs().forEach(input => {
+        input.addEventListener("input", () => {
+            if (isInputFilled(input)) setRequiredError(input, false);
+        });
     });
 }
 
 /**
- * Retrieves the DOM elements associated with a required input field.
- * Returns both the input element and its wrapper element as an object
- * so they can be validated and manipulated safely.
+ * Returns the required inputs of the task form in visual order.
  *
- * @param {string} inputId - The ID of the input element.
- * @param {string} wrapperClass - The CSS selector of the wrapper element.
- * @returns {{input: HTMLElement|null, wrapper: HTMLElement|null}} Object containing the input and wrapper elements.
+ * @returns {HTMLInputElement[]} Required inputs.
  */
-function getRequiredFieldElements(inputId, wrapperClass) {
-    let input = document.getElementById(inputId);
-    let wrapper = document.querySelector(wrapperClass);
-
-    if (!input || !wrapper) {
-        console.warn("setupRequiredField: not found", { inputId, wrapperClass });
-    }
-
-    return { input, wrapper };
+function getRequiredInputs() {
+    return REQUIRED_INPUT_IDS.map(id => document.getElementById(id));
 }
 
 /**
- * Toggles the visual and accessibility error state of a required input field.
- * Applies an error class and ARIA attributes if the field was focused and
- * remains empty, otherwise removes the error state.
+ * Checks whether an input contains more than whitespace.
  *
- * @param {HTMLInputElement} input - The input element to validate.
- * @param {HTMLElement} wrapper - The wrapper element that receives the error class.
- * @param {boolean} wasFocused - Indicates whether the input field has been focused previously.
+ * @param {HTMLInputElement} input - Input element to check.
+ * @returns {boolean} True if the input is filled.
+ */
+function isInputFilled(input) {
+    return input.value.trim() !== "";
+}
+
+/**
+ * Shows or hides the error text and the invalid state of a required input.
+ *
+ * @param {HTMLInputElement} input - Input element the error belongs to.
+ * @param {boolean} hasError - Target state of the error.
  * @returns {void}
  */
-function toggleRequiredError(input, wrapper, wasFocused) {
-    if (wasFocused && input.value.trim() === "") {
-        wrapper.classList.add("error");
-        input.setAttribute("aria-invalid", "true");
-        wrapper.setAttribute("aria-expanded", "true");
-    } else {
-        wrapper.classList.remove("error");
-        input.removeAttribute("aria-invalid");
-        wrapper.setAttribute("aria-expanded", "false");
-    }
+function setRequiredError(input, hasError) {
+    input.closest(".left_row, .settings_block").classList.toggle("has-error", hasError);
+    input.setAttribute("aria-invalid", String(hasError));
 }
 
 // PRIORITY-BUTTONS
@@ -191,24 +173,33 @@ function handleCreateTaskClick(e, form) {
  * @returns {void}
  */
 function showFirstInvalidField() {
-    let field = document.querySelector(".left_row.error input, .category-select.error input");
+    let field = document.querySelector(".has-error input");
     if (!field) return;
 
     field.focus({ preventScroll: true });
-    field.closest(".left_row, .settings_block").scrollIntoView({ block: "nearest" });
+    field.closest(".has-error").scrollIntoView({ block: "nearest" });
 }
 
 /**
- * Sets minDate to today for the date input field to prevent selecting past dates.
+ * Blocks past dates in the calendar, refreshed on every focus so the limit survives midnight.
  *
  * @returns {void}
  */
-function setMinDateToToday() {
+function setupDateLimit() {
     let dateInput = document.getElementById("dateInput");
-    if (!dateInput) return;
+    dateInput.addEventListener("focus", () => { dateInput.min = getLocalToday(); });
+}
 
-    let today = new Date().toISOString().split("T")[0];
-    dateInput.min = today;
+/**
+ * Returns the current day in the time zone of the user.
+ *
+ * @returns {string} Date as YYYY-MM-DD.
+ */
+function getLocalToday() {
+    let now = new Date();
+    let month = String(now.getMonth() + 1).padStart(2, "0");
+    let day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
 }
 
 /**
@@ -343,8 +334,8 @@ function setupModalControls() {
  * @returns {void}
  */
 function loadTaskEditorPage() {
-    setupRequiredField("titleInput", ".title_field");
-    setupRequiredField("dateInput", ".date_field");
+    setupRequiredFields();
+    setupDateLimit();
     prioBtnActiveToggle();
     setupAssignedSearch();
     renderCategoryOptions();
@@ -380,31 +371,16 @@ function initTaskEditor() {
 function shouldInitTaskEditorOnLoad() {
     return window.location.pathname.toLowerCase().includes("task-editor.html");
 }
+
 /**
- * Validates the task form inputs.
- * @returns {void}
+ * Validates all required inputs and shows the errors of the empty ones.
+ *
+ * @returns {boolean} True if every required input is filled.
  */
 function validateTaskForm() {
-    let title = document.getElementById("titleInput");
-    let date = document.getElementById("dateInput");
-    let category = document.getElementById("categoryInput");
-    let titleWrapper = document.querySelector(".title_field");
-    let dateWrapper = document.querySelector(".date_field");
-    let categoryWrapper = document.getElementById("categorySelectWrapper");
-    let valid = true;
-    if (title.value.trim() === "") {
-        titleWrapper.classList.add("error");
-        valid = false;
-    }
-    if (date.value.trim() === "") {
-        dateWrapper.classList.add("error");
-        valid = false;
-    }
-    if (!category.dataset.value) {
-        categoryWrapper.classList.add("error");
-        valid = false;
-    }
-    return valid;
+    let inputs = getRequiredInputs();
+    inputs.forEach(input => setRequiredError(input, !isInputFilled(input)));
+    return inputs.every(isInputFilled);
 }
 
 /**

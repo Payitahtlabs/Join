@@ -157,14 +157,14 @@
 
     #addTaskModal .modal-content  { padding: 28px 20px 20px; border-radius: 20px; max-height: 95vh; max-height: calc(100dvh - 32px); }
     .modal-title                  { font-size: 28px; margin-bottom: 16px; }
-    #addTaskModal .editor_wrapper { flex-direction: column; gap: 0; }
+    #addTaskModal .editor_wrapper { flex-direction: column; gap: 32px; }
     #addTaskModal .editor_divider { display: none; }
     #addTaskModal .new_task,
-    #addTaskModal .task_settings  { width: 100%; }
+    #addTaskModal .task_settings  { flex: none; }
     #addTaskModal .task_footer    { flex-direction: column; gap: 10px; align-items: stretch; }
     #addTaskModal .footer_actions { width: 100%; flex-direction: row; }
     #addTaskModal .clear_btn,
-    #addTaskModal .create_btn     { flex: 1; text-align: center; height: 48px; font-size: 16px; }
+    #addTaskModal .create_btn     { flex: 1; }
 
     .overlay-card         { max-width: calc(100vw - 24px); padding: 32px 24px; max-height: 88vh; }
     .task-detail-card     { gap: 16px; }

@@ -46,7 +46,7 @@ function resetCategory() {
  * @returns {void}
  */
 function resetAssignedUsers() {
-    document.getElementById("assignedSearch").value = "";
+    resetAssignedSearch();
 
     document.querySelectorAll("#assignedDropdown input[type='checkbox']")
         .forEach(cb => cb.checked = false);
@@ -81,14 +81,12 @@ function resetPriority() {
 }
 
 /**
- * Removes validation error states from all form rows.
+ * Removes the error state of all required inputs.
  *
  * @returns {void}
  */
 function resetErrorStates() {
-    document.querySelectorAll(".left_row").forEach(r => r.classList.remove("error"));
-    let categoryWrapper = document.getElementById("categorySelectWrapper");
-    categoryWrapper.classList.remove("error");
+    getRequiredInputs().forEach(input => setRequiredError(input, false));
 }
 
 /**

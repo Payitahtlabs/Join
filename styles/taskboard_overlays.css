@@ -46,10 +46,11 @@
     justify-content: center;
 }
 
-.close-btn         { font-size: 24px; color: var(--text-main); line-height: 1; padding: 4px 8px; border-radius: 6px; z-index: 10; }
+.close-btn         { width: 32px; height: 32px; padding: 0; color: #2A3647; z-index: 10; }
 .close-btn-overlay { padding: 6px; }
-.close-btn:hover,
 .close-btn-overlay:hover { background: var(--bg-color); }
+@media (hover: hover) { .close-btn:hover { background: #EEEEEE; } }
+.close-btn:active        { background: #D1D1D1; }
 .close-btn-overlay img   { width: 20px; }
 
 /* ==========================================================================

@@ -15,7 +15,7 @@ function loadContacts() {
         renderContacts(contactsMap, dropdown);
     });
 
-    setupContactDropdownListeners(dropdown, searchInput);
+    setupContactDropdownListeners(dropdown);
 }
 
 /**
@@ -176,44 +176,18 @@ function buildContactTemplate(id, name, displayName, color, initials) {
 }
 
 /**
- * Sets up interaction listeners for the contact dropdown.
- * Handles focus behavior for opening the dropdown and updates
- * the selected state when a checkbox changes.
+ * Keeps the selected state and the avatars in sync with the checkboxes of the contact dropdown.
  *
  * @param {HTMLElement} dropdown - Dropdown container element.
- * @param {HTMLInputElement} searchInput - Search input element used for displaying selected contacts.
  * @returns {void}
  */
-function setupContactDropdownListeners(dropdown, searchInput) {
+function setupContactDropdownListeners(dropdown) {
     dropdown.addEventListener("change", e => {
         let item = e.target.closest(".dropdown_item");
         if (!item) return;
         item.classList.toggle("selected", e.target.checked);
-        updateAssignedDisplay();
+        updateAssignedAvatars();
     });
-}
-
-/**
- * Updates the assigned contacts display inside the search input.
- * Collects all selected checkbox entries and displays their names
- * as a comma-separated list.
- *
- * @returns {void}
- */
-function updateAssignedDisplay() {
-    let searchInput = document.getElementById("assignedSearch");
-    let checked = document.querySelectorAll(
-        "#assignedDropdown input[type='checkbox']:checked"
-    );
-
-    if (checked.length === 0) {
-        searchInput.value = "";
-        searchInput.placeholder = "Select contacts to assign";
-        return;
-    }
-
-    let names = Array.from(checked).map(cb => cb.dataset.contactname);
-    searchInput.value = names.join(", ");
 }
 
 // ASSIGNED AVATARS
@@ -240,9 +214,8 @@ function updateAssignedAvatars() {
 
     if (remaining > 0) {
         let more = document.createElement("div");
-        more.className = "dropdown_avatar avatar_more";
+        more.className = "dropdown_avatar";
         more.textContent = `+${remaining}`;
-        more.style.backgroundColor = "#2A3647";
 
         container.appendChild(more);
     }
@@ -295,20 +268,20 @@ function filterAssignedContacts(searchInput, dropdown) {
 }
 
 /**
- * Handles checkbox changes inside the assigned dropdown.
- * Updates both the assigned contact display and the avatar list.
+ * Clears the contact search, so the list shows every contact again.
  *
  * @returns {void}
  */
-function handleAssignedSelectionChange() {
-    updateAssignedDisplay();
-    updateAssignedAvatars();
+function resetAssignedSearch() {
+    let { dropdown, searchInput } = getContactElements();
+    searchInput.value = "";
+    filterAssignedContacts(searchInput, dropdown);
 }
 
 /**
  * Initializes the assigned-user search dropdown behavior.
- * Handles dropdown toggling, outside-click closing, contact filtering,
- * and updates when user selections change.
+ * Handles dropdown toggling, outside-click closing and contact filtering.
+ * A click into the field keeps the list open while a search text is present.
  *
  * @returns {void}
  */
@@ -319,10 +292,25 @@ function setupAssignedSearch() {
 
     if (!searchInput || !dropdown) return;
 
-    wrapper.addEventListener("click", (e) => { e.stopPropagation(); toggleAssignedDropdown(wrapper, dropdown); searchInput.focus(); });
+    wrapper.addEventListener("click", (e) => {
+        if (dropdown.contains(e.target) || searchInput.value) return;
+        toggleAssignedDropdown(wrapper, dropdown);
+        searchInput.focus();
+    });
     document.addEventListener("click", e => handleAssignedOutsideClick(e, wrapper, dropdown));
-    searchInput.addEventListener("input", () => filterAssignedContacts(searchInput, dropdown));
-    dropdown.addEventListener("change", handleAssignedSelectionChange);
+    searchInput.addEventListener("input", () => handleAssignedSearch(searchInput, dropdown));
+}
+
+/**
+ * Filters the contacts while typing and opens the list if it is closed.
+ *
+ * @param {HTMLInputElement} searchInput - Input element used to filter contacts.
+ * @param {HTMLElement} dropdown - Dropdown container containing the contact entries.
+ * @returns {void}
+ */
+function handleAssignedSearch(searchInput, dropdown) {
+    if (!dropdown.classList.contains("open")) openAssignedDropdown(dropdown);
+    filterAssignedContacts(searchInput, dropdown);
 }
 
 /**
@@ -344,13 +332,7 @@ function openAssignedDropdown(dropdown) {
  * @returns {void}
  */
 function handleAssignedOutsideClick(e, wrapper, dropdown) {
-    if (!wrapper.contains(e.target)) {
-        setDropdownOpen(wrapper, dropdown, false);
-
-        let searchInput = document.getElementById("assignedSearch");
-        searchInput.value = "";
-        searchInput.placeholder = "Select contacts to assign";
-    }
+    if (!wrapper.contains(e.target)) setDropdownOpen(wrapper, dropdown, false);
 }
 
 /**
@@ -407,7 +389,7 @@ function setupCategoryDropdown() {
 
     if (!wrapper || !input || !dropdown) return;
 
-    wrapper.addEventListener("click", (e) => { e.stopPropagation(); toggleCategoryDropdown(wrapper, dropdown); });
+    wrapper.addEventListener("click", () => toggleCategoryDropdown(wrapper, dropdown));
 
     dropdown.querySelectorAll(".dropdown_item")
         .forEach(item => {
@@ -451,10 +433,8 @@ function selectCategory(item, input, dropdown) {
     input.value = item.textContent;
     input.dataset.value = item.dataset.value;
 
-    let wrapper = document.getElementById("categorySelectWrapper");
-    wrapper.classList.remove("error");
-
-    setDropdownOpen(wrapper, dropdown, false);
+    setRequiredError(input, false);
+    setDropdownOpen(dropdown.closest(".select_native"), dropdown, false);
 }
 
 /**
@@ -466,17 +446,7 @@ function selectCategory(item, input, dropdown) {
  * @returns {void}
  */
 function handleCategoryOutsideClick(e, wrapper, dropdown) {
-    if (!wrapper.contains(e.target)) {
-        let wasOpen = wrapper.classList.contains("open");
-
-        setDropdownOpen(wrapper, dropdown, false);
-
-        let input = document.getElementById("categoryInput");
-
-        if (wasOpen && !input.dataset.value) {
-            wrapper.classList.add("error");
-        }
-    }
+    if (!wrapper.contains(e.target)) setDropdownOpen(wrapper, dropdown, false);
 }
 
 /**
@@ -491,7 +461,7 @@ function toggleCategoryDropdown(wrapper, dropdown) {
 }
 
 /**
- * Opens or closes a select dropdown.
+ * Opens or closes a select dropdown. Closing the contact dropdown also clears its search.
  * On the add task page the list is a popover, so the window bounds it;
  * in the board dialog it is anchored inside the dialog, so the dialog bounds it.
  *
@@ -503,6 +473,7 @@ function toggleCategoryDropdown(wrapper, dropdown) {
 function setDropdownOpen(wrapper, dropdown, isOpen) {
     dropdown.classList.toggle("open", isOpen);
     wrapper.classList.toggle("open", isOpen);
+    if (!isOpen && wrapper.id === "assignedSelect") resetAssignedSearch();
     if (!dropdown.popover) return;
     if (isOpen) wrapper.scrollIntoView({ block: "nearest" });
     dropdown.togglePopover(isOpen);

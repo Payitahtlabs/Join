@@ -1,0 +1,798 @@
+/* =========================================================
+   TASK FORM
+   Shared by the add task page and the board dialog
+========================================================= */
+:root {
+    --form-text: 20px;
+    --form-text-strong: 21px;
+    --field-height: 48px;
+    --field-inset: 16px;
+    --description-height: 120px;
+    --subtask-field-height: 48px;
+    --subtask-row-height: 32px;
+    --prio-height: 56px;
+    --field-border: #686868;
+    --form-accent: #177DA8;
+    --form-pressed: #091931;
+    --form-error: #E60026;
+}
+
+@media (max-width: 992px) {
+    :root {
+        --form-text: 16px;
+        --form-text-strong: 16px;
+        --field-height: 40px;
+        --description-height: 88px;
+        --subtask-field-height: 43px;
+        --subtask-row-height: 48px;
+        --prio-height: 41px;
+    }
+}
+
+/* =========================================================
+   COLUMNS & ROWS
+========================================================= */
+.new_task,
+.task_settings {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.new_task {
+    gap: 32px;
+}
+
+.task_settings {
+    align-self: flex-start;
+
+    gap: 24px;
+}
+
+.left_row,
+.settings_block {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    gap: 8px;
+
+    scroll-margin-bottom: 24px;
+}
+
+.settings_block:has(> .error_text) {
+    margin-bottom: 8px;
+}
+
+.left_row > label,
+.settings_block > label,
+.form_label {
+    font-size: var(--form-text);
+    font-weight: 400;
+    line-height: 120%;
+    color: var(--dark-blue);
+}
+
+.left_row .error,
+.settings_block .error,
+.task_footer .error {
+    color: #FF8190;
+}
+
+.error_text {
+    display: none;
+
+    height: 0;
+    margin-block: -4px;
+
+    font-size: 16px;
+    line-height: 120%;
+    color: var(--form-error);
+}
+
+.has-error > .error_text {
+    display: block;
+}
+
+/* =========================================================
+   FIELDS
+========================================================= */
+.left_single_row,
+.selector_input,
+.subtask_input {
+    display: flex;
+    align-items: center;
+
+    position: relative;
+
+    width: 100%;
+    height: var(--field-height);
+
+    background: #ffffff;
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+
+    transition: border-color 100ms ease-out;
+}
+
+.selector_input {
+    height: 48px;
+}
+
+.subtask_input {
+    height: var(--subtask-field-height);
+}
+
+.left_single_row:focus-within,
+.selector_input:focus-within,
+.subtask_input:focus-within,
+.select_native.open .selector_input {
+    border-color: var(--form-accent);
+}
+
+.has-error .left_single_row,
+.has-error .selector_input {
+    border-color: var(--form-error);
+}
+
+.left_single_row input,
+.left_single_row textarea,
+.selector_input input,
+.subtask_input input {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 var(--field-inset);
+
+    font-size: var(--form-text);
+    line-height: 120%;
+    color: #000000;
+
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+}
+
+.left_single_row input::placeholder,
+.left_single_row textarea::placeholder,
+.subtask_input input::placeholder {
+    color: var(--field-border);
+    opacity: 1;
+}
+
+.description_box {
+    height: auto;
+}
+
+.left_single_row textarea {
+    height: calc(var(--description-height) - 2px);
+    min-height: calc(var(--description-height) - 2px);
+    padding-block: 18px;
+
+    resize: vertical;
+}
+
+@media (max-width: 992px) {
+    .left_single_row textarea {
+        resize: none;
+    }
+}
+
+/* =========================================================
+   DUE DATE
+========================================================= */
+.date_field input:invalid:not(:out-of-range) {
+    color: var(--field-border);
+}
+
+.date_field input::-webkit-calendar-picker-indicator {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    background: url("../assets/icons/calendar.svg") no-repeat center;
+
+    cursor: pointer;
+}
+
+@supports (-webkit-touch-callout: none) {
+    .date_field input {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .date_field input::-webkit-date-and-time-value {
+        margin: 0;
+        text-align: left;
+    }
+
+    .date_field .left_single_row:has(input:invalid:not(:out-of-range))::before {
+        content: "dd/mm/yyyy";
+
+        position: absolute;
+        left: var(--field-inset);
+
+        font-size: var(--form-text);
+        color: var(--field-border);
+        pointer-events: none;
+    }
+}
+
+/* =========================================================
+   PRIORITY
+========================================================= */
+.priority_row {
+    container-type: inline-size;
+
+    display: flex;
+
+    width: 100%;
+    gap: min(16px, 3.64%);
+}
+
+.prio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+
+    min-width: 0;
+    height: var(--prio-height);
+    padding: 0;
+    gap: clamp(4px, 1.82cqi, 8px);
+
+    font-size: clamp(14px, 4.55cqi, var(--form-text));
+    line-height: 120%;
+    color: #000000;
+    white-space: nowrap;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow 100ms ease-out, background-color 100ms ease-out;
+}
+
+.prio img {
+    width: clamp(14px, 4.55cqi, 20px);
+    height: auto;
+}
+
+.prio.active {
+    font-size: clamp(14px, 4.77cqi, var(--form-text-strong));
+    font-weight: 700;
+    color: #ffffff;
+
+    box-shadow: none;
+}
+
+.prio.urgent_btn.active {
+    background: #FF3D00;
+}
+
+.prio.medium_btn.active {
+    background: #FFA800;
+}
+
+.prio.low_btn.active {
+    background: #7AE229;
+}
+
+.prio.active img {
+    filter: brightness(0) invert(1);
+}
+
+@media (hover: hover) {
+    .prio:not(.active):hover {
+        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    }
+}
+
+/* =========================================================
+   SELECTS
+========================================================= */
+.select_native {
+    width: 100%;
+}
+
+#assignedSelect {
+    anchor-name: --assigned-field;
+}
+
+#categorySelectWrapper {
+    anchor-name: --category-field;
+}
+
+#assignedDropdown {
+    position-anchor: --assigned-field;
+}
+
+#categoryDropdown {
+    position-anchor: --category-field;
+}
+
+.selector_input input {
+    padding-right: 48px;
+
+    cursor: pointer;
+}
+
+.selector_input input::placeholder {
+    color: #000000;
+    opacity: 1;
+}
+
+.selector_input input:focus::placeholder {
+    color: transparent;
+}
+
+.selector_input::after {
+    content: "";
+    position: absolute;
+    right: 15px;
+
+    width: 24px;
+    height: 24px;
+
+    background: url("../assets/icons/arrow_drop_down.png") no-repeat center;
+    border-radius: 50%;
+    filter: brightness(0) saturate(100%) invert(17%) sepia(19%) saturate(1020%) hue-rotate(176deg) brightness(95%) contrast(93%);
+
+    pointer-events: none;
+    transition: transform 180ms ease;
+}
+
+.select_native.open .selector_input::after {
+    transform: rotate(180deg);
+}
+
+.selector_dropdown {
+    --dropdown-limit: 288px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, --dropdown-below-shrunk;
+
+    width: anchor-size(width);
+    max-height: var(--dropdown-limit);
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.14);
+
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #A8A8A8 transparent;
+    overscroll-behavior: contain;
+    transition: max-height 100ms ease-out;
+}
+
+.selector_dropdown:not(.open) {
+    display: none;
+}
+
+#assignedDropdown {
+    padding-right: 24px;
+}
+
+@starting-style {
+    .selector_dropdown.open {
+        max-height: 0;
+    }
+}
+
+@position-try --dropdown-below-shrunk {
+    position-area: bottom span-right;
+    max-height: min(var(--dropdown-limit), 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .selector_dropdown {
+        transition: none;
+    }
+}
+
+.dropdown_item {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    min-height: 56px;
+    padding: 7px 16px;
+    gap: 16px;
+
+    font-size: var(--form-text);
+    line-height: 120%;
+    color: #000000;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#categoryDropdown .dropdown_item {
+    min-height: 48px;
+}
+
+.dropdown_item span {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dropdown_item input {
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    -webkit-appearance: none;
+    appearance: none;
+    background: url("../assets/icons/checkbox_empty.svg") no-repeat center;
+    outline: none;
+
+    cursor: pointer;
+}
+
+.dropdown_item.selected {
+    color: #ffffff;
+    background: var(--dark-blue);
+}
+
+.dropdown_item.selected input {
+    background-image: url("../assets/icons/checkbox_white.svg");
+}
+
+.dropdown_item:has(input:focus-visible) {
+    outline: 2px solid var(--form-accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .dropdown_item:hover {
+        background: #EEEEEE;
+    }
+
+    .dropdown_item.selected:hover {
+        background: var(--form-pressed);
+    }
+}
+
+.assigned_avatars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.assigned_avatars:empty {
+    display: none;
+}
+
+.dropdown_avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    font-size: 12px;
+    font-weight: 400;
+    color: #ffffff;
+
+    background: var(--dark-blue);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+}
+
+/* =========================================================
+   SUBTASKS
+========================================================= */
+.subtask_input input {
+    padding-right: 88px;
+}
+
+.subtask_actions,
+.subtask_item_actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    gap: 4px;
+}
+
+.subtask_actions {
+    position: absolute;
+    right: 15px;
+
+    visibility: hidden;
+}
+
+.subtask_input.has-text .subtask_actions {
+    visibility: visible;
+}
+
+.subtask_actions button,
+.subtask_item_actions button {
+    display: flex;
+
+    padding: 0;
+
+    color: var(--dark-blue);
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+    transition: background-color 100ms ease-out;
+}
+
+.separator {
+    width: 1px;
+    height: 24px;
+
+    background: #A8A8A8;
+}
+
+.subtask_list {
+    display: flex;
+    flex-direction: column;
+
+    margin: 0;
+    padding: 0;
+    gap: 8px;
+
+    list-style: none;
+}
+
+.subtask_list:empty {
+    display: none;
+}
+
+.subtask_list li {
+    display: flex;
+    align-items: center;
+
+    min-height: var(--subtask-row-height);
+    padding: 4px 16px 3px;
+    gap: 16px;
+
+    font-size: 16px;
+    line-height: 120%;
+    color: #000000;
+
+    border-bottom: 1px solid transparent;
+    border-radius: 10px;
+
+    transition: background-color 100ms ease-out;
+}
+
+.subtask_text {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.subtask_text .subtask_edit_input {
+    width: 100%;
+
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.subtask_item_actions .done_btn,
+.subtask_list li.editing .edit_btn {
+    display: none;
+}
+
+.subtask_list li.editing .done_btn {
+    display: flex;
+}
+
+.subtask_item_actions .separator {
+    order: 1;
+}
+
+.subtask_item_actions .delete_btn,
+.subtask_item_actions .done_btn {
+    order: 2;
+}
+
+.subtask_list li.editing .delete_btn {
+    order: 0;
+}
+
+.subtask_list li.editing {
+    background: #ffffff;
+    border-bottom-color: var(--form-accent);
+    border-radius: 0;
+}
+
+@media (hover: hover) {
+    .subtask_item_actions {
+        opacity: 0;
+
+        transition: opacity 100ms ease-out;
+    }
+
+    .subtask_list li:hover .subtask_item_actions,
+    .subtask_list li:focus-within .subtask_item_actions {
+        opacity: 1;
+    }
+
+    .subtask_list li:not(.editing):hover {
+        background: #EEEEEE;
+    }
+
+    .subtask_actions button:hover,
+    .subtask_list li.editing .subtask_item_actions button:hover {
+        background: #EEEEEE;
+    }
+
+    .subtask_item_actions button:hover {
+        background: #ffffff;
+    }
+}
+
+/* =========================================================
+   FOOTER BUTTONS
+========================================================= */
+.task_footer p {
+    font-size: 16px;
+    line-height: 120%;
+}
+
+.task_footer .error {
+    font-size: 20px;
+}
+
+.clear_btn,
+.create_btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 56px;
+    padding: 0 16px;
+    gap: 4px;
+
+    font-size: var(--form-text);
+    line-height: 120%;
+    white-space: nowrap;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+        color 100ms ease-in-out,
+        background-color 100ms ease-in-out,
+        border-color 100ms ease-in-out,
+        box-shadow 100ms ease-in-out;
+}
+
+.clear_btn {
+    color: var(--dark-blue);
+
+    background: transparent;
+    border: 1px solid currentColor;
+}
+
+.create_btn {
+    font-size: var(--form-text-strong);
+    font-weight: 700;
+    color: #ffffff;
+
+    background: var(--dark-blue);
+    border: none;
+}
+
+@media (max-width: 992px) {
+    .clear_btn {
+        font-size: clamp(15px, 5vw, 20px);
+    }
+
+    .create_btn {
+        font-size: clamp(16px, 5.3vw, 21px);
+    }
+}
+
+@media (hover: hover) {
+    .clear_btn:hover {
+        color: var(--form-accent);
+
+        box-shadow: inset 0 0 0 1px currentColor, 0 4px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .create_btn:hover {
+        background: var(--form-accent);
+        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    }
+}
+
+.clear_btn:active {
+    color: var(--form-pressed);
+
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.create_btn:active {
+    background: var(--form-pressed);
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.prio:focus-visible,
+.clear_btn:focus-visible,
+.create_btn:focus-visible,
+.subtask_actions button:focus-visible,
+.subtask_item_actions button:focus-visible {
+    outline: 2px solid var(--form-accent);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   ICONS
+========================================================= */
+.form_icon {
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    background: currentColor;
+    -webkit-mask: var(--form-icon) no-repeat center / contain;
+    mask: var(--form-icon) no-repeat center / contain;
+}
+
+.form_icon--cancel {
+    --form-icon: url("../assets/icons/cancel.svg");
+}
+
+.form_icon--check {
+    --form-icon: url("../assets/icons/check.svg");
+}
+
+.form_icon--close {
+    --form-icon: url("../assets/icons/close.svg");
+}
+
+.form_icon--delete {
+    --form-icon: url("../assets/icons/delete.svg");
+}
+
+.form_icon--edit {
+    --form-icon: url("../assets/icons/edit.svg");
+}
