@@ -82,7 +82,7 @@ function buildTaskObject() {
         ? currentSelectedStatus : DEFAULT_BOARD_STATUS;
     return {
         title: document.getElementById('titleInput').value.trim(),
-        description: document.querySelector('textarea').value.trim(),
+        description: document.getElementById('descriptionBox').value.trim(),
         dueDate: document.getElementById('dateInput').value.trim(),
         priority: getActivePriority(),
         category: document.getElementById('categoryInput')?.dataset.value || '',
@@ -99,8 +99,6 @@ function buildTaskObject() {
  */
 function handleTaskCreatedSuccess() {
     closeAddTaskModal();
-    resetTaskForm();
-    renderBoard();
 }
 
 /* ==========================================================================
@@ -247,7 +245,7 @@ function startSubtaskEdit(index) {
     const currentTitle = currentEditSubtasks[index].title;
     item.querySelector('.subtask-title').outerHTML =
         `<input class="subtask-edit-input" value="${escapeHtml(currentTitle)}"
-            onblur="finishSubtaskEdit(${index}, this.value)"
+            onblur="saveSubtaskTitleInEdit(${index}, this.value)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}
                        if(event.key==='Escape'){event.preventDefault();refreshEditSubtaskUI();}">`;
     item.querySelector('.subtask-edit-input')?.focus();
@@ -259,7 +257,7 @@ function startSubtaskEdit(index) {
  * @param {string} newTitle
  * @returns {void}
  */
-function finishSubtaskEdit(index, newTitle) {
+function saveSubtaskTitleInEdit(index, newTitle) {
     const trimmed = newTitle.trim();
     if (trimmed) currentEditSubtasks[index].title = trimmed;
     refreshEditSubtaskUI();

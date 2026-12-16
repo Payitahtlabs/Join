@@ -170,18 +170,29 @@ async function filterTasks(term) {
    4. MODAL MANAGEMENT (ADD TASK)
    ========================================================================== */
 
+/** Viewports up to this width use the Add Task page instead of the dialog. @type {MediaQueryList} */
+const addTaskPageViewport = window.matchMedia('(max-width: 992px)');
+
+/** Element on which the latest pointer press started. @type {EventTarget|null} */
+let lastPressTarget = null;
+
+document.addEventListener('pointerdown', (event) => { lastPressTarget = event.target; }, true);
+document.addEventListener('keydown', handleAddTaskModalEscape);
+document.getElementById('addTaskModal')?.addEventListener('click', handleAddTaskBackdropClick);
+
 /**
  * Opens the Add Task modal and sets the target column status.
+ * Small viewports are sent to the Add Task page instead.
  * @param {string} [status=DEFAULT_BOARD_STATUS]
  * @returns {void}
  */
 function openAddTaskModalBoard(status = DEFAULT_BOARD_STATUS) {
+    if (addTaskPageViewport.matches) { window.location.href = './task-editor.html'; return; }
     currentSelectedStatus = status;
     window.currentSelectedStatus = status;
     const modal = document.getElementById('addTaskModal');
     if (!modal) return;
     modal._returnFocusTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (modal._closeTimeout) { clearTimeout(modal._closeTimeout); modal._closeTimeout = null; }
     modal.classList.remove('hidden');
     requestAnimationFrame(() => modal.classList.add('is-open'));
     modal.setAttribute('aria-hidden', 'false');
@@ -192,7 +203,39 @@ function openAddTaskModalBoard(status = DEFAULT_BOARD_STATUS) {
 }
 
 /**
- * Closes the Add Task modal and refreshes the board.
+ * Closes an open dropdown of the Add Task modal first, otherwise the modal itself.
+ * @param {HTMLElement} modal
+ * @returns {void}
+ */
+function dismissAddTaskModal(modal) {
+    if (modal.querySelector('.select_native.open')) closeTaskEditorDropdowns();
+    else closeAddTaskModal();
+}
+
+/**
+ * Dismisses the Add Task modal when the press started and ended on its background.
+ * @param {MouseEvent} event
+ * @returns {void}
+ */
+function handleAddTaskBackdropClick(event) {
+    const modal = event.currentTarget;
+    const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
+    if (lastPressTarget === modal && releaseTarget === modal) dismissAddTaskModal(modal);
+}
+
+/**
+ * Dismisses the Add Task modal on Escape.
+ * @param {KeyboardEvent} event
+ * @returns {void}
+ */
+function handleAddTaskModalEscape(event) {
+    const modal = document.getElementById('addTaskModal');
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (modal && !modal.classList.contains('hidden')) dismissAddTaskModal(modal);
+}
+
+/**
+ * Closes and clears the Add Task modal and refreshes the board.
  * @returns {void}
  */
 function closeAddTaskModal() {
@@ -201,10 +244,9 @@ function closeAddTaskModal() {
         closeTaskEditorDropdowns();
         releaseAddTaskModalFocus(modal);
         modal.classList.remove('is-open');
+        modal.classList.add('hidden');
         modal.setAttribute('aria-hidden', 'true');
-        if (modal._closeTimeout) clearTimeout(modal._closeTimeout);
-        modal._closeTimeout = setTimeout(() => { modal.classList.add('hidden'); modal._closeTimeout = null; }, 600);
-        document.querySelector('.new_task')?.reset();
+        resetTaskForm();
     }
     renderBoard();
 }

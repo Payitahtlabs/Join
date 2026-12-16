@@ -1,3 +1,5 @@
+const SUBTASK_BULLET = "• ";
+
 /**
  * Initializes all subtask-related UI interactions.
  * Handles adding, editing, clearing, and keyboard input
@@ -58,7 +60,7 @@ function createSubtaskElement(value) {
     const safeValue = escapeHtml(value);
 
     li.innerHTML = `
-        <span class="subtask_text">• ${safeValue}</span>
+        <span class="subtask_text">${SUBTASK_BULLET}${safeValue}</span>
         <div class="subtask_item_actions">
             <img src="../assets/icons/edit.svg" class="edit_btn">
             <div class="separator"></div>
@@ -81,10 +83,11 @@ function createSubtaskElement(value) {
  * @returns {void}
  */
 function activateEditMode(li) {
+    if (li.classList.contains("editing")) return;
     li.classList.add("editing");
 
     let span = li.querySelector(".subtask_text");
-    let old = span.textContent.replace("• ", "");
+    let old = getSubtaskTitle(span);
 
     span.innerHTML = `<input class="subtask_edit_input" value="${escapeHtml(old)}">`;
 
@@ -92,16 +95,26 @@ function activateEditMode(li) {
     input.focus();
 
     input.addEventListener("blur", () => finishSubtaskEdit(li, input));
-    input.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            input.blur();
-        }
-    });
+    input.addEventListener("keydown", handleSubtaskEditKeydown);
+}
+
+/**
+ * Saves the edited subtask on Enter and restores the old title on Escape.
+ *
+ * @param {KeyboardEvent} e - Key event of the subtask edit input.
+ * @returns {void}
+ */
+function handleSubtaskEditKeydown(e) {
+    if (e.key !== "Enter" && e.key !== "Escape") return;
+
+    e.preventDefault();
+    if (e.key === "Escape") e.target.value = e.target.defaultValue;
+    e.target.blur();
 }
 
 /**
  * Finalizes editing of a subtask and updates its displayed text.
+ * An emptied input keeps the previous title.
  *
  * @param {HTMLLIElement} li - Subtask list item element.
  * @param {HTMLInputElement} input - Input element used for editing.
@@ -109,7 +122,7 @@ function activateEditMode(li) {
  */
 function finishSubtaskEdit(li, input) {
     let span = li.querySelector(".subtask_text");
-    span.textContent = "• " + input.value.trim();
+    span.textContent = SUBTASK_BULLET + (input.value.trim() || input.defaultValue);
     li.classList.remove("editing");
 }
 
@@ -138,6 +151,16 @@ function toggleSubtaskActions(input, wrapper) {
 }
 
 /**
+ * Returns the title of a listed subtask without its bullet.
+ *
+ * @param {HTMLElement} span - Text element of the subtask list item.
+ * @returns {string} Subtask title.
+ */
+function getSubtaskTitle(span) {
+    return span.textContent.trim().replace(SUBTASK_BULLET, "");
+}
+
+/**
  * Collects all subtasks currently listed in the editor.
  *
  * @returns {{id: string, title: string, completed: boolean}[]} Array of subtask objects containing ID, title, and completion state.
@@ -147,7 +170,7 @@ function getSubtasks() {
 
     return Array.from(items).map(span => ({
         id: crypto.randomUUID(),
-        title: span.textContent.trim(),
+        title: getSubtaskTitle(span),
         completed: false
     }));
 }

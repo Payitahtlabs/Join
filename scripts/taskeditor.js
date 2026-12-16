@@ -221,7 +221,7 @@ function setMinDateToToday() {
 function buildTaskObject() {
     return {
         title: document.getElementById("titleInput").value.trim(),
-        description: document.querySelector("textarea").value.trim(),
+        description: document.getElementById("descriptionBox").value.trim(),
         dueDate: document.getElementById("dateInput").value.trim(),
         priority: getActivePriority(),
         category: document.getElementById("categoryInput")?.dataset.value || "",

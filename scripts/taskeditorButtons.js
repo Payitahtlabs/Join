@@ -22,7 +22,7 @@ function resetTaskForm() {
 function resetBasicInputs() {
     document.getElementById("titleInput").value = "";
     document.getElementById("dateInput").value = "";
-    document.querySelector("textarea").value = "";
+    document.getElementById("descriptionBox").value = "";
 }
 
 /**
