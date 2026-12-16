@@ -60,67 +60,35 @@
 
 /* Contacts overlay buttons (Create / Save / Cancel / Delete) */
 .contact-overlay__btn {
-	padding: 12px 20px;
+	min-height: 56px;
+	padding: 0 15px;
 	border-radius: 10px;
 	border: 1px solid #2a3647;
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	transition: box-shadow 160ms ease;
+	justify-content: center;
+	gap: 4px;
+	white-space: nowrap;
+	transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease, box-shadow 100ms ease;
 }
 
-.contact-overlay__btn img {
-	width: 16px;
-	height: 16px;
-}
-
-.contact-overlay__btn .icon-hover {
-	display: none;
-}
-
-.contact-overlay__btn--ghost:hover {
-	color: #29abe2;
-	border-color: #29abe2;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-}
-
-.contact-overlay__btn--ghost:focus-visible {
-	color: #29abe2;
-	border-color: #29abe2;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-	outline: none;
-}
-
-.contact-overlay__btn--ghost:hover .icon-default {
-	display: none;
-}
-
-.contact-overlay__btn--ghost:focus-visible .icon-default {
-	display: none;
-}
-
-.contact-overlay__btn--ghost:hover .icon-hover {
-	display: inline;
-}
-
-.contact-overlay__btn--ghost:focus-visible .icon-hover {
-	display: inline;
+.contact-overlay__btn svg {
+	width: 24px;
+	height: 24px;
+	flex-shrink: 0;
 }
 
 .contact-overlay__btn--ghost {
 	background: transparent;
 	color: #2a3647;
-}
-
-#contact-overlay-cancel-btn {
 	font-size: 20px;
 	font-weight: 400;
 }
 
 #contact-overlay-delete-btn {
+	padding-inline: 23px;
 	font-size: 21px;
-	font-weight: 400;
 }
 
 .contact-overlay__btn--primary {
@@ -130,19 +98,43 @@
 	font-weight: 700;
 }
 
-.contact-overlay__btn--primary img {
-	filter: brightness(0) invert(1);
-}
-
-.contact-overlay__btn--primary:hover {
-	background: #29abe2;
-	border-color: transparent;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-}
-
-.contact-overlay__btn--primary:focus-visible {
-	background: #29abe2;
-	border-color: transparent;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+.contact-overlay__btn--ghost:focus-visible,
+.contact-overlay__btn--ghost:active {
+	color: #177da8;
+	border-color: #177da8;
+	box-shadow: inset 0 0 0 1px #177da8, 0 4px 4px rgba(0, 0, 0, 0.25);
 	outline: none;
+}
+
+.contact-overlay__btn--primary:focus-visible,
+.contact-overlay__btn--primary:active {
+	background: #177da8;
+	border-color: #177da8;
+	box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+	outline: none;
+}
+
+@media (hover: hover) {
+	.contact-overlay__btn--ghost:hover {
+		color: #177da8;
+		border-color: #177da8;
+		box-shadow: inset 0 0 0 1px #177da8, 0 4px 4px rgba(0, 0, 0, 0.25);
+	}
+
+	.contact-overlay__btn--primary:hover {
+		background: #177da8;
+		border-color: #177da8;
+		box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+	}
+
+	.contact-overlay__btn--ghost:active {
+		color: #091931;
+		border-color: #091931;
+		box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+	}
+
+	.contact-overlay__btn--primary:active {
+		background: #091931;
+		border-color: #091931;
+	}
 }

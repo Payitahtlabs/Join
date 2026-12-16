@@ -177,6 +177,10 @@ body main {
 }
 
 .contact-overlay {
+  --contact-overlay-grow: clamp(0px, 100vw - 993px, 296px);
+  --contact-overlay-inset: calc(32px + var(--contact-overlay-grow) * 0.054);
+  --contact-avatar-size: 120px;
+  --contact-field-height: 50px;
   position: fixed;
   inset: 0;
   display: flex;
@@ -214,10 +218,10 @@ body main {
 .contact-overlay__panel {
   position: relative;
   display: grid;
-  grid-template-columns: 42% 58%;
+  grid-template-columns: 38.53% minmax(0, 1fr);
   width: min(1212px, 94%);
   height: min(592px, calc(100vh - 40px));
-  background: #ffffff;
+  background: linear-gradient(to right, #2a3647 30%, #ffffff 30%);
   border-radius: 28px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden auto;
@@ -236,66 +240,73 @@ body main {
 }
 
 .contact-overlay__close {
+  --contact-close-top: clamp(8px, 50vh - 220px, 48px);
   position: sticky;
-  top: 14px;
+  top: var(--contact-close-top);
   grid-area: 1 / 1 / 2 / 3;
   align-self: start;
   justify-self: end;
-  margin: 14px 14px 0 0;
-  border: unset;
-  font-size: 22px;
+  margin: var(--contact-close-top) var(--contact-overlay-inset) 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #2a3647;
   cursor: pointer;
-  z-index: 2;
-  width: 24px;
-  height: 24px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: background-color 160ms ease;
+  transition: background-color 100ms ease;
 }
 
-.contact-overlay__close:hover {
-  background-color: #e0e0e0;
-}
-
-.contact-overlay__close:focus-visible {
-  background-color: #e0e0e0;
+.contact-overlay__close:focus-visible,
+.contact-overlay__close:active {
+  background: #eeeeee;
   outline: none;
 }
 
-.contact-overlay__close img {
-  width: 20px;
-  height: 20px;
+@media (hover: hover) {
+  .contact-overlay__close:hover {
+    background: #eeeeee;
+  }
+}
+
+.contact-overlay__close svg {
+  width: 24px;
+  height: 24px;
 }
 
 .contact-overlay__panel-left {
   grid-area: 1 / 1;
   background: #2a3647;
   color: #ffffff;
-  padding: 56px;
+  padding: 40px var(--contact-overlay-inset);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   justify-content: center;
   align-items: flex-start;
 }
 
 .contact-overlay__panel-left img {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 8px;
+  width: 56px;
+  height: 67px;
+  margin: -79px 0 4px;
 }
 
 .contact-overlay__panel-left h2 {
-  font-size: 61px;
-  line-height: 1.1;
+  font-size: calc(46px + var(--contact-overlay-grow) * 0.0507);
+  line-height: 1.2;
   font-weight: 700;
   margin: 0;
 }
 
 .contact-overlay__panel-left p {
-  font-size: 27px;
+  font-size: calc(21px + var(--contact-overlay-grow) * 0.0203);
+  line-height: 1.2;
   font-weight: 400;
   margin: 0;
 }
@@ -304,32 +315,33 @@ body main {
   width: 90px;
   height: 3px;
   background: #29abe2;
-  margin-top: 2px;
+  margin-top: 6px;
 }
 
 .contact-overlay__panel-right {
   grid-area: 1 / 2;
-  padding: 56px 48px;
+  background: #ffffff;
+  padding: 48px var(--contact-overlay-inset) 48px calc(32px + var(--contact-overlay-grow) * 0.172);
   display: flex;
   flex-direction: column;
-  gap: 24px;
   justify-content: center;
 }
 
 .contact-overlay__form-layout {
   display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 28px;
-  align-items: center;
+  grid-template-columns: var(--contact-avatar-size) minmax(0, 1fr);
+  gap: calc(16px + var(--contact-overlay-grow) * 0.189);
+  align-items: start;
 }
 
 .contact-overlay__avatar {
-  width: 120px;
-  height: 120px;
+  width: var(--contact-avatar-size);
+  height: var(--contact-avatar-size);
+  margin-top: 67px;
   border-radius: 50%;
-  background: #d1d1d1;
+  background: #e7e7e7;
   border: 3px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -337,17 +349,16 @@ body main {
 }
 
 .contact-overlay__avatar img {
-  width: 42px;
-  height: 42px;
+  width: calc(var(--contact-avatar-size) * 0.356);
+  height: calc(var(--contact-avatar-size) * 0.356);
   filter: brightness(0) invert(1);
 }
 
 .contact-overlay__avatar-text {
   display: none;
-  font-size: 40px;
-  font-weight: 700;
+  font-size: calc(var(--contact-avatar-size) * 0.392);
+  font-weight: 500;
   color: #ffffff;
-  letter-spacing: 1px;
 }
 
 .contact-overlay__avatar.has-initials img {
@@ -362,7 +373,7 @@ body main {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .contact-overlay__form-message {
@@ -390,10 +401,13 @@ body main {
 }
 
 .contact-overlay__field input {
+  display: block;
   width: 100%;
-  padding: 14px 44px 14px 16px;
+  height: var(--contact-field-height);
+  padding: 0 54px 0 20px;
   border-radius: 10px;
-  border: 1px solid var(--border, #d1d1d1);
+  border: 1px solid #686868;
+  background: #ffffff;
   outline: none;
   font-size: 20px;
   color: #000000;
@@ -405,9 +419,10 @@ body main {
 }
 
 .contact-overlay__field input::placeholder {
-  color: var(--muted, #a8a8a8);
+  color: #686868;
+  opacity: 1;
 }
 
 .contact-overlay__field input:focus {
-  border-color: var(--primary-hover, #29abe2);
+  border-color: #177da8;
 }

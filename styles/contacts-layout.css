@@ -1,11 +1,12 @@
 .contact-overlay__field img {
   position: absolute;
-  top: 24px;
-  right: 16px;
+  top: calc(var(--contact-field-height) / 2);
+  right: 21px;
   transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  opacity: 0.6;
+  width: 24px;
+  height: 24px;
+  object-fit: none;
+  filter: brightness(0.62);
 }
 
 .contact-overlay__field .contact-overlay__message {
@@ -14,9 +15,9 @@
 
 .contact-overlay__actions {
   display: flex;
-  gap: 14px;
+  gap: calc(12px + var(--contact-overlay-grow) * 0.0405);
   justify-content: flex-start;
-  margin-top: 8px;
+  margin-top: 16px;
 }
 
 .contact-toast {
@@ -329,22 +330,3 @@
     margin: 12px 0;
   }
 }
-
-@media (min-width: 993px) and (max-width: 1200px) {
-  .contact-overlay__panel-left {
-    padding: 40px 32px;
-  }
-
-  .contact-overlay__panel-left h2 {
-    font-size: 46px;
-  }
-
-  .contact-overlay__panel-right {
-    padding: 40px 32px;
-  }
-
-  .contact-overlay__form-layout {
-    gap: 16px;
-  }
-}
-

@@ -30,6 +30,7 @@ function getContactOverlayElements() {
 function openContactOverlay() {
 	const overlay = document.getElementById('contact-overlay');
 	if (!overlay) return;
+	overlay.querySelector('.contact-overlay__panel').scrollTop = 0;
 	overlay.classList.remove('is-instant');
 	overlay.classList.add('is-open');
 	overlay.setAttribute('aria-hidden', 'false');
@@ -171,7 +172,7 @@ function updateContactAvatar(elements, name, useInitials) {
 	if (!useInitials) {
 		elements.avatar.classList.remove('has-initials');
 		elements.avatarText.textContent = '';
-		elements.avatar.style.backgroundColor = '#d1d1d1';
+		elements.avatar.style.backgroundColor = '';
 		return;
 	}
 	const parts = name.trim().split(/\s+/).filter(Boolean);
