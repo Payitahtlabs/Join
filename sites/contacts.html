@@ -53,22 +53,24 @@
             <span class="contact-details-headline-divider" aria-hidden="true"></span>
             <p>Better with a team</p>
           </div>
-          <button id="mobile-contact-back-btn" class="mobile-contact-back-btn" type="button" aria-label="Zurück zur Kontaktliste">
-            <img src="../assets/icons/left_hover.svg" alt="" aria-hidden="true" />
+          <button id="mobile-contact-back-btn" class="mobile-contact-back-btn" type="button" aria-label="Back to contact list">
+            <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <path d="M8.70752 14.6667H26.1981C26.9345 14.6667 27.5314 15.2637 27.5314 16.0001C27.5314 16.7364 26.9345 17.3334 26.1981 17.3334H8.70752L14.9169 23.5427C15.4375 24.0634 15.4375 24.9074 14.9168 25.4281C14.3962 25.9487 13.5521 25.9487 13.0315 25.4281L5.01773 17.4143C4.23668 16.6332 4.23668 15.3669 5.01773 14.5858L13.0315 6.57206C13.5521 6.05144 14.3962 6.05144 14.9168 6.57206C15.4375 7.09268 15.4375 7.93677 14.9168 8.45739L8.70752 14.6667Z" />
+            </svg>
           </button>
         </div>
         <div id="contact-details"></div>
-        <button id="mobile-contact-detail-menu-btn" class="mobile-contact-detail-menu-btn" type="button" aria-label="Kontakt Aktionen öffnen">
+        <button id="mobile-contact-detail-menu-btn" class="mobile-contact-detail-menu-btn" type="button" aria-label="Open contact actions">
           <span aria-hidden="true"></span>
         </button>
         <div id="mobile-contact-detail-menu" class="mobile-contact-detail-menu" aria-hidden="true">
           <button id="mobile-contact-menu-edit" class="mobile-contact-detail-menu__item" type="button">
-            <img src="../assets/icons/edit.svg" alt="" aria-hidden="true" />
-            <span>Edit</span>
+            <span class="contact-action-icon contact-action-icon--edit" aria-hidden="true"></span>
+            <span class="contact-action-label" data-label="Edit">Edit</span>
           </button>
           <button id="mobile-contact-menu-delete" class="mobile-contact-detail-menu__item" type="button">
-            <img src="../assets/icons/delete.svg" alt="" aria-hidden="true" />
-            <span>Delete</span>
+            <span class="contact-action-icon contact-action-icon--delete" aria-hidden="true"></span>
+            <span class="contact-action-label" data-label="Delete">Delete</span>
           </button>
         </div>
       </section>

@@ -106,17 +106,17 @@ function createContactDetailsPlaceholder() {
 /**
  * Creates a contact details action button.
  * @param {string} label - Visible action label.
- * @param {string} iconPath - Icon path.
+ * @param {"edit" | "delete"} iconName - Icon name.
  * @param {() => void | Promise<void>} onClick - Action callback.
  * @returns {HTMLButtonElement} Action button.
  * @category Contacts
  * @subcategory UI & Init
  */
-function createContactDetailsAction(label, iconPath, onClick) {
+function createContactDetailsAction(label, iconName, onClick) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "contact-details-action";
-  button.innerHTML = `<img src="${iconPath}" alt="" aria-hidden="true"><span>${label}</span>`;
+  button.innerHTML = `<span class="contact-action-icon contact-action-icon--${iconName}" aria-hidden="true"></span><span class="contact-action-label" data-label="${label}">${label}</span>`;
   button.addEventListener("click", onClick);
   return button;
 }
@@ -133,14 +133,14 @@ function createContactDetailsActions(contact) {
   const actions = document.createElement("div");
   actions.className = "contact-details-actions";
   actions.appendChild(
-    createContactDetailsAction("Edit", "../assets/icons/edit.svg", () =>
+    createContactDetailsAction("Edit", "edit", () =>
       openEditContactOverlay(contact.id, contact),
     ),
   );
   actions.appendChild(
     createContactDetailsAction(
       "Delete",
-      "../assets/icons/delete.svg",
+      "delete",
       async () => {
         await deleteContact(contact.id);
         await refreshContactsList();

@@ -79,6 +79,7 @@ body {
   border-radius: 999px;
   padding: 2px 8px;
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .contact-box.is-selected .contact-you-badge {
@@ -151,6 +152,7 @@ body main {
   --contacts-inset: calc(20px + var(--contacts-grow) * 0.0889);
   --contacts-row-padding: calc(12px + var(--contacts-grow) * 0.0333);
   --contacts-row-gap: calc(14px + var(--contacts-grow) * 0.0583);
+  --contacts-detail-grow: clamp(0px, 100vw - 993px, 447px);
   margin-left: 232px;
   margin-top: 96px;
   height: calc(100vh - 96px);

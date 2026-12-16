@@ -36,46 +36,8 @@
     right: 20px;
     bottom: 0;
     display: flex;
-    padding: 20px 0;
-    gap: 24px;
     overflow-y: auto;
     overflow-x: hidden;
-  }
-
-  .contact-details-headline,
-  .contact-details-headline-text {
-    gap: 16px;
-  }
-
-  .contact-details-headline h1 {
-    font-size: 44px;
-  }
-
-  .contact-details-headline p {
-    font-size: 22px;
-  }
-
-  .contact-details-headline-divider {
-    height: 46px;
-  }
-
-  .contact-details-profile {
-    gap: 14px;
-  }
-
-  .contact-details-avatar {
-    width: 86px;
-    height: 86px;
-    font-size: 33px;
-  }
-
-  .contact-details-name {
-    font-size: 34px;
-  }
-
-  .contact-details-actions {
-    gap: 10px;
-    flex-wrap: wrap;
   }
 
   .mobile-contact-back-btn,
