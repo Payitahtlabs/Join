@@ -160,6 +160,7 @@ function handleCreateTaskClick(e, form) {
     let valid = validateTaskForm();
     if (!valid) return showFirstInvalidField();
 
+    commitPendingSubtasks();
     let task = buildTaskObject();
 
     saveTaskToFirebase(task)
@@ -181,13 +182,16 @@ function showFirstInvalidField() {
 }
 
 /**
- * Blocks past dates in the calendar, refreshed on every focus so the limit survives midnight.
+ * Blocks past dates in the calendar from the start, refreshed on every focus so the limit survives midnight.
  *
  * @returns {void}
  */
 function setupDateLimit() {
     let dateInput = document.getElementById("dateInput");
-    dateInput.addEventListener("focus", () => { dateInput.min = getLocalToday(); });
+    let updateLimit = () => { dateInput.min = getLocalToday(); };
+
+    updateLimit();
+    dateInput.addEventListener("focus", updateLimit);
 }
 
 /**

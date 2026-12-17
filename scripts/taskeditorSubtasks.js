@@ -173,15 +173,27 @@ function getSubtaskTitle(span) {
 }
 
 /**
+ * Takes over subtasks that are still being typed or edited.
+ *
+ * @returns {void}
+ */
+function commitPendingSubtasks() {
+    let input = document.getElementById("subtaskInput");
+    let list = document.getElementById("subtaskList");
+
+    list.querySelector(".subtask_edit_input")?.blur();
+    handleAddSubtask(input, list, input.closest(".subtask_input"));
+}
+
+/**
  * Collects all subtasks currently listed in the editor.
  *
- * @returns {{id: string, title: string, completed: boolean}[]} Array of subtask objects containing ID, title, and completion state.
+ * @returns {{title: string, completed: boolean}[]} Array of subtask objects containing title and completion state.
  */
 function getSubtasks() {
     let items = document.querySelectorAll("#subtaskList .subtask_text");
 
     return Array.from(items).map(span => ({
-        id: crypto.randomUUID(),
         title: getSubtaskTitle(span),
         completed: false
     }));

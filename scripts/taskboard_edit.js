@@ -51,6 +51,7 @@ function buildUpdatedTaskData() {
  * @returns {Promise<void>}
  */
 async function saveTaskEdit(taskId) {
+    commitPendingEditSubtasks();
     const updatedData = buildUpdatedTaskData();
     try {
         await firebase.database().ref('tasks/' + taskId).update(updatedData);
@@ -261,6 +262,15 @@ function saveSubtaskTitleInEdit(index, newTitle) {
     const trimmed = newTitle.trim();
     if (trimmed) currentEditSubtasks[index].title = trimmed;
     refreshEditSubtaskUI();
+}
+
+/**
+ * Takes over subtasks that are still being typed or edited in the edit form.
+ * @returns {void}
+ */
+function commitPendingEditSubtasks() {
+    document.querySelector('.subtask-edit-input')?.blur();
+    addSubtaskInEdit();
 }
 
 /**
