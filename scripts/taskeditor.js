@@ -162,10 +162,13 @@ function handleCreateTaskClick(e, form) {
 
     commitPendingSubtasks();
     let task = buildTaskObject();
+    let btn = e.currentTarget;
 
+    btn.disabled = true;
     saveTaskToFirebase(task)
         .then(handleTaskCreatedSuccess)
-        .catch(handleFirebaseError);
+        .catch(handleFirebaseError)
+        .finally(() => { btn.disabled = false; });
 }
 
 /**

@@ -91,7 +91,7 @@ function resetErrorStates() {
 
 /**
  * Initializes the clear button for the task editor.
- * Prevents the default form submission and resets the task form.
+ * On the page it resets the task form, in the board dialog it acts as Cancel and closes the dialog.
  *
  * @returns {void}
  */
@@ -100,6 +100,7 @@ function setupClearButton() {
 
     btn.addEventListener("click", (e) => {
         e.preventDefault();
-        resetTaskForm();
+        if (btn.closest("#addTaskModal")) closeAddTaskModal();
+        else resetTaskForm();
     });
 }

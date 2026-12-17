@@ -6,23 +6,44 @@
 /* ==========================================================================
    1. ADD TASK MODAL — Container & Layout
    ========================================================================== */
+#addTaskModal {
+    --dialog-gap-x: clamp(16px, 4vw, 48px);
+    --dialog-gap-y: clamp(16px, 4vh, 48px);
+    --dialog-gap-y: clamp(16px, 4dvh, 48px);
+}
+
+#addTaskModal:not(.hidden) { overflow-x: hidden; padding: var(--dialog-gap-y) var(--dialog-gap-x); }
+
 #addTaskModal .modal-content {
+    --dialog-h: min(870px, max(85vh, min(700px, calc(100vh - 2 * var(--dialog-gap-y)))));
+    --dialog-h: min(870px, max(85dvh, min(700px, calc(100dvh - 2 * var(--dialog-gap-y)))));
+    --dialog-u: clamp(0.6px, calc((var(--dialog-h) - 300px) / 570), 1px);
     background: var(--white);
-    border-radius: 24px;
-    padding: 48px 56px;
-    width: min(960px, calc(100vw - 32px));
+    border-radius: 30px;
+    padding: calc(64 * var(--dialog-u)) 66px calc(64 * var(--dialog-u)) 74px;
+    width: min(1116px, max(78vw, min(880px, calc(100vw - 2 * var(--dialog-gap-x)))));
     min-width: 320px;
-    max-height: 92vh;
-    max-height: calc(100dvh - 32px);
+    height: var(--dialog-h);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     position: relative;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
     box-sizing: border-box;
+    transition: transform 100ms ease-in-out;
 }
 
-.modal-title { font-size: 47px; font-weight: 700; margin: 0 0 32px; flex-shrink: 0; }
+@starting-style {
+    #addTaskModal .modal-content { transform: translateX(100vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #addTaskModal .modal-content { transition: none; }
+}
+
+#addTaskModal .close-btn { top: calc(64 * var(--dialog-u)); right: 40px; }
+
+.modal-title { font-size: calc(61 * var(--dialog-u)); font-weight: 700; line-height: 120%; margin: 0 0 calc(37 * var(--dialog-u)); flex-shrink: 0; }
 
 #addTaskModal .editor_wrapper {
     display: flex;
@@ -31,14 +52,14 @@
     min-height: 0;
     overflow-y: auto;
     margin: -4px;
-    padding: 4px 4px 24px;
+    padding: 4px;
     align-items: stretch;
 }
 
 #addTaskModal .new_task,
 #addTaskModal .task_settings { flex: 1; }
 
-#addTaskModal .editor_divider { width: 1px; background: #D1D1D1; flex-shrink: 0; align-self: stretch; min-height: 380px; }
+#addTaskModal .editor_divider { width: 1px; height: 424px; background: #686868; flex-shrink: 0; align-self: flex-start; }
 
 /* ==========================================================================
    2. PRIORITÄT IM EDIT-OVERLAY
@@ -89,11 +110,9 @@
 #addTaskModal .task_footer {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding-top: 20px;
-    margin-top: 16px;
-    border-top: 1px solid var(--separator-color);
+    align-items: flex-end;
     flex-shrink: 0;
+    margin-top: 24px;
 }
 
-#addTaskModal .footer_actions { display: flex; gap: 16px; }
+#addTaskModal .footer_actions { display: flex; gap: 25px; }

@@ -24,9 +24,6 @@ main {
 
 .hidden { display: none; }
 
-.error      {  color: #E60026; }
-.error_text { font-size: 12px; color: var(--error-red); margin-top: 4px; display: none; }
-
 button:focus-visible,
 input:focus-visible {
     outline: 2px solid #29ABE2;
@@ -44,10 +41,7 @@ input:focus-visible {
 
 /* Gemeinsames Input-Focus-Border */
 .edit-input:focus,
-.edit-textarea:focus,
-#addTaskModal .new_task input:focus,
-#addTaskModal .new_task textarea:focus,
-#addTaskModal .selector_input input:focus { border-color: var(--light-blue); }
+.edit-textarea:focus { border-color: var(--light-blue); }
 
 /* ==========================================================================
    2. BOARD LAYOUT

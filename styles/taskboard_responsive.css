@@ -130,6 +130,18 @@
     main             { height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
     .board-container { margin-left: 0; width: 100%; height: auto; min-height: 100%; overflow-y: visible; padding: 16px 20px 20px; margin-bottom: 80px; }
     body             { overflow-y: auto !important; }
+
+    #addTaskModal .modal-content  { padding: 28px 20px 20px; border-radius: 20px; width: min(600px, calc(100vw - 2 * var(--dialog-gap-x))); height: calc(100dvh - 2 * var(--dialog-gap-y)); min-width: 0; }
+    .modal-title                  { font-size: 28px; margin-bottom: 16px; }
+    #addTaskModal .close-btn      { top: 16px; right: 16px; }
+    #addTaskModal .editor_wrapper { flex-direction: column; gap: 32px; }
+    #addTaskModal .editor_divider { display: none; }
+    #addTaskModal .new_task,
+    #addTaskModal .task_settings  { flex: none; }
+    #addTaskModal .task_footer    { flex-direction: column; gap: 10px; align-items: stretch; }
+    #addTaskModal .footer_actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    #addTaskModal .clear_btn,
+    #addTaskModal .create_btn     { flex: 1 1 auto; }
 }
 
 /* ─────────────────────────────────────────────
@@ -154,17 +166,6 @@
     .card:has(.move-to-menu.open) .move-to-btn,
     .card:has(.move-to-menu.open) .move-to-menu,
     .card:has(.move-to-menu.open) .move-to-item { pointer-events: auto; }
-
-    #addTaskModal .modal-content  { padding: 28px 20px 20px; border-radius: 20px; max-height: 95vh; max-height: calc(100dvh - 32px); }
-    .modal-title                  { font-size: 28px; margin-bottom: 16px; }
-    #addTaskModal .editor_wrapper { flex-direction: column; gap: 32px; }
-    #addTaskModal .editor_divider { display: none; }
-    #addTaskModal .new_task,
-    #addTaskModal .task_settings  { flex: none; }
-    #addTaskModal .task_footer    { flex-direction: column; gap: 10px; align-items: stretch; }
-    #addTaskModal .footer_actions { width: 100%; flex-direction: row; }
-    #addTaskModal .clear_btn,
-    #addTaskModal .create_btn     { flex: 1; }
 
     .overlay-card         { max-width: calc(100vw - 24px); padding: 32px 24px; max-height: 88vh; }
     .task-detail-card     { gap: 16px; }
