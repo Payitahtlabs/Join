@@ -16,9 +16,6 @@ let boardContactsCache = null;
 /** Cache for all normalized task objects of the current board. @type {Object} */
 let boardTaskCache = {};
 
-/** Temporary buffer for subtasks in edit mode. @type {Array} */
-let currentEditSubtasks = [];
-
 /** Temporary buffer for assigned contacts in edit mode. @type {Array} */
 let currentEditContacts = [];
 

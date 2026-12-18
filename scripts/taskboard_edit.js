@@ -8,8 +8,14 @@
    1. EDIT MODE
    ========================================================================== */
 
+/** IDs of the inputs that must be filled before an edited task is saved. @type {string[]} */
+const EDIT_REQUIRED_INPUT_IDS = ['edit-title', 'edit-date'];
+
+/** Number of avatars shown under the assigned field before a counter takes over. @type {number} */
+const EDIT_MAX_AVATARS = 5;
+
 /**
- * Initializes the task edit mode by populating forms with current data.
+ * Opens the edit form for a task in the overlay.
  * @async
  * @param {string} taskId
  * @returns {Promise<void>}
@@ -17,15 +23,50 @@
 async function editTask(taskId) {
     const task = boardTaskCache[taskId];
     if (!task) return;
-    currentEditSubtasks = task.subtasks ? [...task.subtasks] : [];
     currentEditContacts = task.assignedTo ? [...task.assignedTo] : [];
     const allContacts = await getContactsMap();
     const overlayCard = document.querySelector('#task-overlay .overlay-card');
     overlayCard.innerHTML = getEditTaskTemplate(task, taskId);
+    overlayCard.scrollTop = 0;
     fillContactDropdown(allContacts);
-    refreshEditSubtaskUI();
     renderEditContactBadges();
-    initEditSubtaskEnterKey();
+    renderEditSubtasks(task.subtasks || []);
+    initEditForm();
+}
+
+/**
+ * Wires the edit form: required errors, contact field and subtask field.
+ * @returns {void}
+ */
+function initEditForm() {
+    getEditRequiredInputs().forEach(input => {
+        input.addEventListener('input', () => {
+            if (isInputFilled(input)) setRequiredError(input, false);
+        });
+    });
+    initEditContactSearch();
+    initEditSubtaskInput();
+    setupDropdownScrollClose();
+}
+
+/**
+ * Returns the required inputs of the edit form in visual order.
+ * @returns {HTMLInputElement[]}
+ */
+function getEditRequiredInputs() {
+    return EDIT_REQUIRED_INPUT_IDS.map(id => document.getElementById(id));
+}
+
+/**
+ * Shows the errors of the empty required fields and focuses the first one.
+ * @returns {boolean} True if every required field is filled.
+ */
+function validateEditForm() {
+    const inputs = getEditRequiredInputs();
+    inputs.forEach(input => setRequiredError(input, !isInputFilled(input)));
+    const firstEmpty = inputs.find(input => !isInputFilled(input));
+    firstEmpty?.focus();
+    return !firstEmpty;
 }
 
 /**
@@ -33,26 +74,30 @@ async function editTask(taskId) {
  * @returns {Object}
  */
 function buildUpdatedTaskData() {
-    const activePrioBtn = document.querySelector('.prio-btn-edit[class*="active-"]');
+    const activePrioBtn = document.querySelector('.edit-form .prio.active');
     return {
-        title: document.getElementById('edit-title').value,
-        description: document.getElementById('edit-description').value,
+        title: document.getElementById('edit-title').value.trim(),
+        description: document.getElementById('edit-description').value.trim(),
         dueDate: document.getElementById('edit-date').value,
-        priority: activePrioBtn ? activePrioBtn.id.replace('prio-', '') : 'low',
-        subtasks: currentEditSubtasks,
+        priority: activePrioBtn ? activePrioBtn.dataset.prio : 'low',
+        subtasks: getEditSubtasks(),
         assignedTo: currentEditContacts
     };
 }
 
 /**
  * Saves edited task changes to Firebase and updates the UI.
+ * Ok stays locked while saving, so a double click saves only once.
  * @async
  * @param {string} taskId
  * @returns {Promise<void>}
  */
 async function saveTaskEdit(taskId) {
     commitPendingEditSubtasks();
+    if (!validateEditForm()) return;
     const updatedData = buildUpdatedTaskData();
+    const okButton = document.querySelector('.edit-footer .create_btn');
+    okButton.disabled = true;
     try {
         await firebase.database().ref('tasks/' + taskId).update(updatedData);
         boardTaskCache[taskId] = { ...boardTaskCache[taskId], ...updatedData };
@@ -60,18 +105,18 @@ async function saveTaskEdit(taskId) {
         renderBoard();
     } catch (e) {
         console.error('Error saving task:', e);
+        okButton.disabled = false;
     }
 }
 
 /**
- * Sets the priority selection in edit mode and updates button classes.
+ * Sets the priority selection in edit mode.
  * @param {string} prio - 'urgent' | 'medium' | 'low'
  * @returns {void}
  */
 function setEditPriority(prio) {
-    document.querySelectorAll('.prio-btn-edit')
-        .forEach(btn => btn.classList.remove('active-urgent', 'active-medium', 'active-low'));
-    document.getElementById('prio-' + prio)?.classList.add('active-' + prio);
+    document.querySelectorAll('.edit-form .prio')
+        .forEach(btn => btn.classList.toggle('active', btn.dataset.prio === prio));
 }
 
 /**
@@ -107,87 +152,104 @@ function handleTaskCreatedSuccess() {
    ========================================================================== */
 
 /**
- * Generates HTML for a single contact item in the dropdown list.
- * @param {string} contactId
- * @param {Object} badge
- * @param {boolean} isAssigned
- * @returns {string}
- */
-function buildContactItemHTML(contactId, badge, isAssigned) {
-    const displayName = formatContactDisplayName(contactId, badge?.name || '');
-    const safeColor = sanitizeColor(badge.color);
-    return `<div class="contact-item ${isAssigned ? 'selected' : ''}" onclick="toggleContactSelection('${escapeHtml(contactId)}')">
-        <div class="contact-item-left">
-            <div class="user-badge" style="background-color: ${safeColor}">${escapeHtml(badge.initials)}</div>
-            <span>${escapeHtml(displayName)}</span>
-        </div>
-        <img src="../assets/icons/checkbox_${isAssigned ? 'white' : 'empty'}.svg">
-    </div>`;
-}
-
-/**
- * Populates the dropdown menu with all available contacts for assignment.
- * @param {Object} allContacts
+ * Fills the contact list of the edit form and marks the assigned contacts.
+ * @param {Object} allContacts - Contacts keyed by id.
  * @returns {void}
  */
 function fillContactDropdown(allContacts) {
-    const listContainer = document.getElementById('edit-contact-list');
-    if (!listContainer) return;
-    let html = '';
+    const list = document.getElementById('edit-contact-list');
+    if (!list) return;
+    list.innerHTML = '';
     getSortedEditContactEntries(allContacts).forEach(([contactId, contact]) => {
+        const label = createContactLabel(contactId, contact);
+        if (!label) return;
         const isAssigned = currentEditContacts.some(c => c.id === contactId);
-        html += buildContactItemHTML(contactId, mapContactToBadge(contactId, contact), isAssigned);
+        label.classList.toggle('selected', isAssigned);
+        label.querySelector('input').checked = isAssigned;
+        list.appendChild(label);
     });
-    listContainer.innerHTML = html;
 }
 
 /**
- * Toggles a contact's selection status in the edit buffer.
- * @param {string} contactId
+ * Wires the assigned field: open on click, filter while typing, close on a click outside.
+ * A click into the field keeps the list open while a search text is present.
+ * The outside click is caught early, because the overlay card stops clicks from bubbling.
  * @returns {void}
  */
-function toggleContactSelection(contactId) {
-    const contactIndex = currentEditContacts.findIndex(c => c.id === contactId);
-    if (contactIndex > -1) currentEditContacts.splice(contactIndex, 1);
-    else currentEditContacts.push(mapContactToBadge(contactId, boardContactsCache?.[contactId]));
-    fillContactDropdown(boardContactsCache);
+function initEditContactSearch() {
+    const wrapper = document.getElementById('edit-assigned-select');
+    const search = document.getElementById('edit-assigned-search');
+    const list = document.getElementById('edit-contact-list');
+    wrapper.addEventListener('click', (event) => {
+        if (list.contains(event.target) || search.value) return;
+        setEditContactListOpen(!list.classList.contains('open'));
+        search.focus();
+    });
+    search.addEventListener('input', () => {
+        if (!list.classList.contains('open')) setEditContactListOpen(true);
+        filterAssignedContacts(search, list);
+    });
+    list.addEventListener('change', handleEditContactChange);
+    document.addEventListener('click', handleEditOutsideClick, true);
+}
+
+/**
+ * Opens or closes the contact list of the edit form; closing clears the search.
+ * The list opens inside the form, so it scrolls into view below the field.
+ * @param {boolean} isOpen - Target state of the list.
+ * @returns {void}
+ */
+function setEditContactListOpen(isOpen) {
+    const wrapper = document.getElementById('edit-assigned-select');
+    const list = document.getElementById('edit-contact-list');
+    const search = document.getElementById('edit-assigned-search');
+    if (!wrapper || !list) return;
+    setDropdownOpen(wrapper, list, isOpen);
+    wrapper.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+        list.scrollIntoView({ block: 'nearest' });
+        return;
+    }
+    search.value = '';
+    filterAssignedContacts(search, list);
+}
+
+/**
+ * Closes the contact list of the edit form after a click outside its field.
+ * @param {MouseEvent} event
+ * @returns {void}
+ */
+function handleEditOutsideClick(event) {
+    const wrapper = document.getElementById('edit-assigned-select');
+    if (wrapper && !wrapper.contains(event.target)) setEditContactListOpen(false);
+}
+
+/**
+ * Adds or removes a contact when its checkbox in the edit list changes.
+ * @param {Event} event - Change event from the contact list.
+ * @returns {void}
+ */
+function handleEditContactChange(event) {
+    const checkbox = event.target;
+    const contactId = checkbox.dataset.contactid;
+    checkbox.closest('.dropdown_item').classList.toggle('selected', checkbox.checked);
+    currentEditContacts = currentEditContacts.filter(c => c.id !== contactId);
+    if (checkbox.checked) currentEditContacts.push(mapContactToBadge(contactId, boardContactsCache?.[contactId]));
     renderEditContactBadges();
 }
 
 /**
- * Removes a contact from the edit list by its index.
- * @param {number} index
- * @returns {void}
- */
-function removeContactFromEdit(index) {
-    currentEditContacts.splice(index, 1);
-    renderEditContactBadges();
-}
-
-/**
- * Updates the UI display of assigned contact badges in edit mode.
+ * Shows the avatars of the assigned contacts under the assigned field.
  * @returns {void}
  */
 function renderEditContactBadges() {
     const container = document.getElementById('edit-assigned-badges');
     if (!container) return;
-    container.innerHTML = currentEditContacts.map((u, index) => `
-        <div class="user-badge" style="background-color: ${sanitizeColor(u.color)}"
-             title="Click to remove ${escapeHtml(u.name)}" onclick="removeContactFromEdit(${index})">
-            ${escapeHtml(u.initials)}
-        </div>
-    `).join('');
-}
-
-/**
- * Toggles the visibility of the contact list dropdown in edit mode.
- * @returns {void}
- */
-function toggleEditContactList() {
-    const list = document.getElementById('edit-contact-list');
-    const arrow = document.getElementById('dropdown-arrow');
-    list.classList.toggle('hidden');
-    arrow.style.transform = list.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    const avatars = currentEditContacts.slice(0, EDIT_MAX_AVATARS).map(u =>
+        `<div class="dropdown_avatar" style="background-color: ${sanitizeColor(u.color)}">${escapeHtml(u.initials)}</div>`);
+    const remaining = currentEditContacts.length - EDIT_MAX_AVATARS;
+    if (remaining > 0) avatars.push(`<div class="dropdown_avatar">+${remaining}</div>`);
+    container.innerHTML = avatars.join('');
 }
 
 /* ==========================================================================
@@ -195,73 +257,36 @@ function toggleEditContactList() {
    ========================================================================== */
 
 /**
- * Adds a new subtask to the edit buffer and refreshes UI.
+ * Lists the subtasks of the task in the edit form and keeps their done state.
+ * @param {Array<Object|string>} subtasks
  * @returns {void}
  */
-function addSubtaskInEdit() {
-    const input = document.getElementById('edit-subtask-input');
-    const title = input.value.trim();
-    if (!title) return;
-    currentEditSubtasks.push({ title, completed: false });
-    input.value = '';
-    refreshEditSubtaskUI();
-}
-
-/**
- * Deletes a subtask from the edit buffer and refreshes UI.
- * @param {number} index
- * @returns {void}
- */
-function deleteSubtaskFromEdit(index) {
-    currentEditSubtasks.splice(index, 1);
-    refreshEditSubtaskUI();
-}
-
-/**
- * Refreshes the subtask list displayed in the edit form.
- * @returns {void}
- */
-function refreshEditSubtaskUI() {
+function renderEditSubtasks(subtasks) {
     const list = document.getElementById('edit-subtask-list');
-    if (!list) return;
-    list.innerHTML = currentEditSubtasks.map((st, index) => `
-        <li class="edit-subtask-item">
-            <span class="subtask-title">${escapeHtml(st.title)}</span>
-            <div class="subtask-actions">
-                <img src="../assets/icons/edit.svg" onclick="startSubtaskEdit(${index})" alt="Edit">
-                <img src="../assets/icons/delete.svg" onclick="deleteSubtaskFromEdit(${index})" alt="Delete">
-            </div>
-        </li>
-    `).join('');
+    subtasks.forEach(subtask => {
+        const title = typeof subtask === 'string' ? subtask : subtask?.title || '';
+        const li = createSubtaskElement(title);
+        li.dataset.completed = String(Boolean(subtask?.completed));
+        list.appendChild(li);
+    });
 }
 
 /**
- * Switches a subtask title to an inline edit input.
- * @param {number} index
+ * Wires the subtask field of the edit form like the one of the add task form.
  * @returns {void}
  */
-function startSubtaskEdit(index) {
-    const item = document.querySelectorAll('.edit-subtask-item')[index];
-    if (!item) return;
-    const currentTitle = currentEditSubtasks[index].title;
-    item.querySelector('.subtask-title').outerHTML =
-        `<input class="subtask-edit-input" value="${escapeHtml(currentTitle)}"
-            onblur="saveSubtaskTitleInEdit(${index}, this.value)"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}
-                       if(event.key==='Escape'){event.preventDefault();refreshEditSubtaskUI();}">`;
-    item.querySelector('.subtask-edit-input')?.focus();
-}
-
-/**
- * Saves the edited subtask title and refreshes the UI.
- * @param {number} index
- * @param {string} newTitle
- * @returns {void}
- */
-function saveSubtaskTitleInEdit(index, newTitle) {
-    const trimmed = newTitle.trim();
-    if (trimmed) currentEditSubtasks[index].title = trimmed;
-    refreshEditSubtaskUI();
+function initEditSubtaskInput() {
+    const input = document.getElementById('edit-subtask-input');
+    const list = document.getElementById('edit-subtask-list');
+    const wrapper = input.closest('.subtask_input');
+    document.getElementById('edit-subtask-add').addEventListener('click', () => handleAddSubtask(input, list, wrapper));
+    document.getElementById('edit-subtask-clear').addEventListener('click', () => clearSubtaskInput(input, wrapper));
+    input.addEventListener('input', () => toggleSubtaskActions(input, wrapper));
+    input.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        handleAddSubtask(input, list, wrapper);
+    });
 }
 
 /**
@@ -269,20 +294,21 @@ function saveSubtaskTitleInEdit(index, newTitle) {
  * @returns {void}
  */
 function commitPendingEditSubtasks() {
-    document.querySelector('.subtask-edit-input')?.blur();
-    addSubtaskInEdit();
+    const input = document.getElementById('edit-subtask-input');
+    const list = document.getElementById('edit-subtask-list');
+    finishOpenSubtaskEdits(list);
+    handleAddSubtask(input, list, input.closest('.subtask_input'));
 }
 
 /**
- * Binds the Enter key on the subtask input to addSubtaskInEdit.
- * @returns {void}
+ * Collects the subtasks listed in the edit form.
+ * @returns {{title: string, completed: boolean}[]}
  */
-function initEditSubtaskEnterKey() {
-    const input = document.getElementById('edit-subtask-input');
-    if (!input) return;
-    input.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); addSubtaskInEdit(); }
-    });
+function getEditSubtasks() {
+    return Array.from(document.querySelectorAll('#edit-subtask-list li')).map(li => ({
+        title: getSubtaskTitle(li.querySelector('.subtask_text')),
+        completed: li.dataset.completed === 'true'
+    }));
 }
 
 /* ==========================================================================

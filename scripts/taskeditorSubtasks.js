@@ -169,7 +169,7 @@ function toggleSubtaskActions(input, wrapper) {
  * @returns {string} Subtask title.
  */
 function getSubtaskTitle(span) {
-    return span.textContent.trim().replace(SUBTASK_BULLET, "");
+    return span.textContent.replace(SUBTASK_BULLET, "").trim();
 }
 
 /**
@@ -181,8 +181,22 @@ function commitPendingSubtasks() {
     let input = document.getElementById("subtaskInput");
     let list = document.getElementById("subtaskList");
 
-    list.querySelector(".subtask_edit_input")?.blur();
+    finishOpenSubtaskEdits(list);
     handleAddSubtask(input, list, input.closest(".subtask_input"));
+}
+
+/**
+ * Finishes every subtask of a list that is still being edited.
+ * Works without a blur event, so an edit field that never had the focus is saved too.
+ *
+ * @param {HTMLElement} list - Subtask list element.
+ * @returns {void}
+ */
+function finishOpenSubtaskEdits(list) {
+    list.querySelectorAll("li.editing").forEach(li => {
+        const input = li.querySelector(".subtask_edit_input");
+        if (input) finishSubtaskEdit(li, input);
+    });
 }
 
 /**

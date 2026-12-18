@@ -31,8 +31,7 @@
 /* ==========================================================================
    2. CLOSE BUTTONS (gemeinsam)
    ========================================================================== */
-.close-btn,
-.close-btn-overlay {
+.close-btn {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -47,19 +46,20 @@
 }
 
 .close-btn         { width: 32px; height: 32px; padding: 0; color: #2A3647; z-index: 10; }
-.close-btn-overlay { padding: 6px; }
-.close-btn-overlay:hover { background: var(--bg-color); }
 @media (hover: hover) { .close-btn:hover { background: #EEEEEE; } }
 .close-btn:active        { background: #D1D1D1; }
-.close-btn-overlay img   { width: 20px; }
 
 /* ==========================================================================
    3. TASK DETAIL OVERLAY CARD
    ========================================================================== */
 .overlay-card {
+    --card-pad-y: 48px;
+    --card-pad-x: 40px;
+    --detail-gap: 24px;
+    --close-shift: 2px;
     background: var(--white);
     border-radius: 30px;
-    padding: 48px 40px;
+    padding: var(--card-pad-y) var(--card-pad-x);
     width: 525px;
     max-width: calc(100vw - 32px);
     max-height: 85vh;
@@ -70,9 +70,9 @@
     box-sizing: border-box;
 }
 
-.task-detail-card { display: flex; flex-direction: column; gap: 24px; }
+.task-detail-card { display: flex; flex-direction: column; gap: var(--detail-gap); }
 
-.detail-header        { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.detail-header        { display: flex; align-items: center; min-height: 32px; padding-right: 42px; }
 .detail-header .badge { padding: 4px 24px; font-size: 23px; background-color: var(--category-color-detail); }
 .detail-header-tags   { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -85,13 +85,27 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: none;
+    background: var(--white);
     color: #2A3647;
     cursor: pointer;
     flex-shrink: 0;
     transition: background-color 0.1s ease-out, color 0.1s ease-out;
 }
 .detail-close:focus-visible { outline: 2px solid #2A3647; outline-offset: 2px; }
+
+.task-detail-card > .detail-close,
+.edit-form > .detail-close {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    align-self: flex-end;
+}
+
+.task-detail-card > .detail-close {
+    top: var(--close-shift);
+    margin-top: var(--close-shift);
+    margin-bottom: calc(-32px - var(--close-shift) - var(--detail-gap));
+}
 
 .detail-title       { font-size: 61px; font-weight: 700; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 .detail-description { font-size: 20px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
@@ -234,6 +248,9 @@
 .icon--language       { --icon-url: url("../assets/icons/language.svg");       width: 14px; height: 14px; }
 .icon--person-outline { --icon-url: url("../assets/icons/person_outline.svg"); width: 14px; height: 14px; }
 .icon--attach-email   { --icon-url: url("../assets/icons/attach_email.svg");   width: 18px; height: 16px; }
+.icon--swap           { --icon-url: url("../assets/icons/swap-horiz.svg");     width: 20px; height: 20px; }
+.icon--arrow-upward   { --icon-url: url("../assets/icons/arrow-upward.svg");   width: 20px; height: 20px; }
+.icon--arrow-downward { --icon-url: url("../assets/icons/arrow-downward.svg"); width: 20px; height: 20px; }
 .icon--wand-stars {
     --icon-url: url("../assets/icons/wand_stars.svg");
     width: 22px;
@@ -244,160 +261,34 @@
 /* ==========================================================================
    4. EDIT TASK OVERLAY
    ========================================================================== */
-.task-edit-container { display: flex; flex-direction: column; width: 100%; }
-
-.edit-scroll-area {
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 8px;
-    flex: 1;
-    margin: 12px 0;
-    max-height: 60vh;
+.edit-form,
+.edit-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
-.edit-label          { display: block; font-size: 13px; font-weight: 400; color: #666; margin: 10px 0 4px; }
-.edit-label-priority { font-weight: 700; color: #2A3647; font-size: 14px; }
-
-.edit-input {
+#edit-contact-list {
+    position: static;
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #D1D7DB;
-    border-radius: 10px;
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    background: #fff;
-    box-sizing: border-box;
-    transition: border-color 0.15s;
+    padding-right: 24px;
+    transition: none;
 }
 
-.edit-textarea {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #D1D7DB;
-    border-radius: 10px;
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    min-height: 80px;
-    resize: none;
-    box-sizing: border-box;
-    transition: border-color 0.15s;
+.overlay-card:has(.edit-footer) {
+    scroll-padding-bottom: calc(24px + 56px + var(--card-pad-y));
 }
 
-.custom-select-container { position: relative; width: 100%; }
-
-.custom-select-header {
-    width: 100%;
+.edit-footer {
+    position: sticky;
+    bottom: calc(-1 * var(--card-pad-y));
+    z-index: 1;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border: 1px solid #D1D7DB;
-    border-radius: 10px;
-    background: white;
-    cursor: pointer;
-    font-size: 15px;
-    font-family: inherit;
-    box-sizing: border-box;
+    justify-content: flex-end;
+    margin: -24px calc(-1 * var(--card-pad-x)) calc(-1 * var(--card-pad-y));
+    padding: 24px var(--card-pad-x) var(--card-pad-y);
+    background: var(--white);
 }
-
-.custom-select-header img { width: 10px; transition: transform 0.2s; }
-
-.custom-contact-list {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    border: 1px solid var(--separator-color);
-    border-top: none;
-    border-radius: 0 0 10px 10px;
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 100;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.custom-contact-list.hidden { display: none; }
-
-.contact-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background 0.1s;
-}
-
-.contact-item:hover    { background: var(--bg-color); }
-.contact-item.selected { background: var(--dark-blue); color: white; }
-.contact-item-left     { display: flex; align-items: center; gap: 10px; }
-.contact-item img      { width: 20px; }
-
-.edit-assigned-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-
-.subtask-input-container           { position: relative; display: flex; align-items: center; margin-top: 6px; }
-.subtask-input-container .edit-input { padding-right: 44px; }
-
-.subtask-input-container > img {
-    position: absolute;
-    right: 12px;
-    width: 20px;
-    cursor: pointer;
-    transition: transform 0.1s;
-}
-
-.subtask-input-container > img:hover { transform: scale(1.15); }
-
-.edit-subtask-list { list-style: none; padding: 0; margin: 6px 0 0; }
-
-.edit-subtask-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    transition: background 0.1s;
-}
-
-.edit-subtask-item:hover                  { background: var(--bg-color); }
-.edit-subtask-item .subtask-actions       { display: none; }
-.edit-subtask-item:hover .subtask-actions { display: flex; gap: 6px; }
-.edit-subtask-item img                    { width: 16px; cursor: pointer; opacity: 0.6; }
-.edit-subtask-item img:hover              { opacity: 1; }
-
-.edit-subtask-item input.subtask-edit-input {
-    flex: 1;
-    border: none;
-    border-bottom: 1px solid #ccc;
-    outline: none;
-    font-size: inherit;
-}
-
-.save-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 24px;
-    background: var(--dark-blue);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    align-self: flex-end;
-    margin-top: 16px;
-    transition: background 0.15s;
-}
-
-.save-btn:hover { background: var(--light-blue); }
-.save-btn img   { width: 18px; filter: brightness(0) invert(1); }
 
 /* ==========================================================================
    5. TOAST & NOTIFICATIONS
@@ -446,20 +337,3 @@
 }
 
 .success-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
-
-/* Move-to Dropdown (nur Mobile) */
-.move-to-wrapper { display: none; }
-
-.move-to-select {
-    background: #2A3647;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 14px;
-    font-family: inherit;
-    cursor: pointer;
-    outline: none;
-}
-
-.move-to-select option { background: #2A3647; color: #fff; }

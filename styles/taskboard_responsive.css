@@ -10,75 +10,115 @@
     position: relative;
 }
 
-/* --- MOVE-TO BUTTON --- */
+/* --- MOVE-TO BUTTON (touch devices, they have no drag & drop) --- */
 .card-move-to {
     display: none;
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 16px;
+    right: 16px;
     z-index: 10;
 }
 
 .move-to-btn {
-    background: #fff;
-    border: 1.5px solid #D1D7DB;
-    cursor: pointer;
-    padding: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    transition: background 0.15s, border-color 0.15s;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    color: #2A3647;
+    background: #FFFFFF;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.1s ease-out, color 0.1s ease-out;
 }
 
-.move-to-btn:hover        { background: #f0f0f0; border-color: #aaa; }
-.move-to-btn img          { width: 20px; height: 20px; object-fit: contain; }
+.move-to-btn:active {
+    color: #FFFFFF;
+    background: #2A3647;
+}
 
 /* --- MOVE-TO POPUP --- */
 .move-to-menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
+    --move-to-safe-top: 96px;
+    --move-to-safe-bottom: 0px;
+    position: fixed;
+    position-anchor: --move-to-button;
+    inset: auto;
+    top: anchor(top);
+    right: anchor(right);
+    position-try-fallbacks: --move-to-above;
+    min-width: 106px;
+    margin: 0 0 var(--move-to-safe-bottom);
+    padding: 6px 8px 16px;
+    overflow: visible;
     background: #2A3647;
-    color: #fff;
-    border-radius: 16px;
-    padding: 12px 0 8px;
-    min-width: 148px;
-    z-index: 200;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    border: none;
+    border-radius: 20px 0 20px 20px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.04);
 }
 
-.move-to-menu.open { display: block; }
+.move-to-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+@position-try --move-to-above {
+    top: auto;
+    bottom: anchor(bottom);
+    right: anchor(right);
+    margin: var(--move-to-safe-top) 0 0;
+}
+
+@media (max-width: 992px) {
+    .move-to-menu {
+        --move-to-safe-top: var(--mobile-header-height);
+        --move-to-safe-bottom: var(--mobile-footer-height);
+    }
+}
 
 .move-to-title {
-    font-size: 15px;
+    margin-bottom: 12px;
+    padding: 7px 9px 0;
+    font-size: 16px;
     font-weight: 700;
-    padding: 0 16px 10px;
-    color: #fff;
-    letter-spacing: 0.01em;
+    line-height: 1.2;
+    color: #FFFFFF;
 }
 
 .move-to-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 16px;
-    font-size: 15px;
-    font-weight: 400;
+    gap: 8px;
+    padding: 4px 5px 4px 2px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #FFFFFF;
+    white-space: nowrap;
+    background: none;
+    border: none;
+    border-radius: 8px;
     cursor: pointer;
-    border-radius: 10px;
-    margin: 0 6px;
-    transition: background 0.12s;
-    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 0.1s ease-out;
 }
 
-.move-to-item:hover { background: #3d5166; }
+.move-to-item:active { background: #091931; }
 
-.move-to-arrow {
-    font-size: 15px;
-    line-height: 1;
-    opacity: 0.85;
+@media (hover: hover) {
+    .move-to-item:hover { background: #091931; }
+}
+
+.card:has(.move-to-menu:popover-open) {
+    transform: none;
+}
+
+@media (hover: none) {
+    .card-move-to { display: flex; }
 }
 
 /* ─────────────────────────────────────────────
@@ -120,7 +160,6 @@
     }
     .board-header h1        { font-size: 40px; }
     .search-container input { width: 140px; }
-    .move-to-wrapper        { display: flex; align-items: center; }
 }
 
 /* ─────────────────────────────────────────────
@@ -161,14 +200,8 @@
     .task-list              { flex-direction: row; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; padding-bottom: 8px; gap: 12px; height: auto !important; min-height: 0 !important; }
     .card                   { min-width: 255px; max-width: 255px; scroll-snap-align: start; flex-shrink: 0; }
     .card .description      { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-move-to           { display: flex; }
-    .card:has(.move-to-menu.open) { pointer-events: none; }
-    .card:has(.move-to-menu.open) .move-to-btn,
-    .card:has(.move-to-menu.open) .move-to-menu,
-    .card:has(.move-to-menu.open) .move-to-item { pointer-events: auto; }
 
-    .overlay-card         { max-width: calc(100vw - 24px); padding: 32px 24px; max-height: 88vh; }
-    .task-detail-card     { gap: 16px; }
+    .overlay-card         { --card-pad-y: 32px; --card-pad-x: 24px; --detail-gap: 16px; --close-shift: 0px; max-width: calc(100vw - 32px); max-height: 88vh; }
     .detail-header .badge { padding: 4px 16px; font-size: 16px; background-color: var(--category-color); }
     .detail-title         { font-size: 36px; }
     .detail-description,
@@ -194,12 +227,6 @@
     .creator-label    { grid-area: label; }
     .creator-name     { grid-area: name; min-width: 0; }
     .creator-action   { grid-area: action; }
-    .save-btn          { width: 100%; align-self: stretch; }
-    .priority-row-edit { gap: 6px; }
-    .prio-btn-edit     { font-size: 12px; padding: 9px 4px; gap: 4px; }
-    .prio-btn-edit img { width: 14px; }
-
-    .move-to-select   { font-size: 12px; padding: 5px 8px; }
 }
 
 /* ─────────────────────────────────────────────
@@ -218,18 +245,14 @@
     .card             { padding: 14px; border-radius: 16px; }
 
     #addTaskModal .modal-content { padding: 24px 14px; border-radius: 16px; }
-
-    .prio-btn-edit     { font-size: 11px; padding: 8px 2px; gap: 3px; }
-    .prio-btn-edit img { width: 13px; }
-
-    .move-to-select  { width: 100%; box-sizing: border-box; }
 }
 
 /* ─────────────────────────────────────────────
    360px
 ───────────────────────────────────────────── */
 @media (max-width: 360px) {
-    .overlay-card     { padding: 32px 16px; }
+    .overlay-card     { --card-pad-x: 16px; }
+    #edit-assigned-search { padding-right: 44px; }
     .board-container  { margin-left: 0; width: 100%; padding: 10px 10px 16px; margin-bottom: 80px; }
     .search-add       { flex-wrap: wrap; }
     .search-container { width: 100%; }

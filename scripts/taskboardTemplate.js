@@ -67,14 +67,17 @@ function renderProgressBar(subtasksRaw) {
   </div>`;
 }
 
-/** --- PRIORITY BUTTONS HTML --- **/
-
+/**
+ * Renders the priority buttons of the edit form.
+ * @param {string} currentPrio - Priority of the task.
+ * @returns {string} HTML string of the three priority buttons.
+ */
 function renderPrioButtons(currentPrio) {
     return ['urgent', 'medium', 'low'].map((p) => {
-        const active = currentPrio === p ? `active-${p}` : '';
+        const active = currentPrio === p ? ' active' : '';
         const label = p.charAt(0).toUpperCase() + p.slice(1);
-        return `<button class="prio-btn-edit ${active}" onclick="setEditPriority('${p}')" id="prio-${p}">
-      ${label}<img src="../assets/icons/prio-${p}.svg">
+        return `<button type="button" class="prio ${p}_btn${active}" data-prio="${p}" onclick="setEditPriority('${p}')">
+      ${label}<img src="../assets/icons/prio-${p}.svg" alt="">
     </button>`;
     }).join('');
 }
@@ -96,11 +99,11 @@ function renderMoveToItems(id, currentStatus) {
         .filter(s => s !== currentStatus)
         .map(s => {
             const targetIndex = BOARD_STATUSES.indexOf(s);
-            const arrow = targetIndex < currentIndex ? '↑' : '↓';
+            const arrow = targetIndex < currentIndex ? 'upward' : 'downward';
             const label = BOARD_STATUS_LABELS[s] || s;
-            return `<div class="move-to-item" onclick="event.stopPropagation();moveTaskToStatus('${escapeHtml(id)}','${escapeHtml(s)}');closeAllMoveToMenus()">
-        <span class="move-to-arrow">${arrow}</span>${label}
-      </div>`;
+            return `<button type="button" class="move-to-item" onclick="event.stopPropagation();moveTaskToStatus('${escapeHtml(id)}','${escapeHtml(s)}');closeAllMoveToMenus()">
+        <span class="icon icon--arrow-${arrow}" aria-hidden="true"></span>${label}
+      </button>`;
         }).join('');
 }
 
@@ -133,11 +136,11 @@ function getCardTemplate(task, id) {
         <div class="prio-icon"><img src="../assets/icons/prio-${prio}.svg" alt="${prio}" onerror="this.style.display='none'"></div>
       </div>
     </div>
-    <div class="card-move-to">
-      <button class="move-to-btn" onclick="toggleMoveToMenu(event,'${safeId}')" aria-label="Move task">
-        <img src="../assets/icons/move-to-icon.png" alt="Move to">
+    <div class="card-move-to" onclick="event.stopPropagation()">
+      <button type="button" class="move-to-btn" onclick="toggleMoveToMenu(event,'${safeId}')" aria-label="Move task" aria-expanded="false" aria-controls="move-to-menu-${safeId}">
+        <span class="icon icon--swap" aria-hidden="true"></span>
       </button>
-      <div class="move-to-menu" id="move-to-menu-${safeId}">
+      <div class="move-to-menu" id="move-to-menu-${safeId}" popover="manual">
         <div class="move-to-title">Move to</div>
         ${renderMoveToItems(safeId, currentStatus)}
       </div>
@@ -196,12 +199,12 @@ function getTaskDetailTemplate(task, id, parts) {
     const catText = TASK_CATEGORY_LABELS[catClass];
     const safeId = escapeHtml(id);
     return `<div class="task-detail-card">
+    <button type="button" class="detail-close" onclick="closeTaskDetail()" aria-label="Close"><span class="icon icon--close" aria-hidden="true"></span></button>
     <div class="detail-header">
       <div class="detail-header-tags">
         <div class="badge ${catClass}">${escapeHtml(catText)}</div>
         ${parts.aiBadgeHtml}
       </div>
-      <button class="detail-close" onclick="closeTaskDetail()" aria-label="Close"><span class="icon icon--close" aria-hidden="true"></span></button>
     </div>
     <h1 class="detail-title">${escapeHtml(task.title || 'No Title')}</h1>
     <p class="detail-description">${escapeHtml(task.description || '')}</p>
@@ -226,37 +229,57 @@ function getTaskDetailTemplate(task, id, parts) {
 
 /**
  * Generates the HTML for the task edit form in the overlay.
+ * @param {Object} task - Task to edit.
+ * @param {string} id - Firebase ID of the task.
+ * @returns {string} HTML string of the edit form.
  */
 function getEditTaskTemplate(task, id) {
     const curr = (task.priority || 'low').toLowerCase();
-  const safeId = escapeHtml(id);
-    return `<div class="card-inner">
-    <button class="close-btn-overlay" onclick="closeTaskDetail()"><img src="../assets/icons/close.svg" alt="Close"></button>
-    <div class="task-edit-container"><div class="edit-scroll-area">
-      <label class="edit-label">Title</label>
-      <input type="text" id="edit-title" class="edit-input" value="${escapeHtml(task.title || '')}">
-      <label class="edit-label">Description</label>
-      <textarea id="edit-description" class="edit-textarea">${escapeHtml(task.description || '')}</textarea>
-      <label class="edit-label">Due date</label>
-      <input type="date" id="edit-date" class="edit-input" value="${escapeHtml(task.dueDate || '')}">
-      <label class="edit-label edit-label-priority">Priority</label>
-      <div class="priority-row-edit">${renderPrioButtons(curr)}</div>
-      <label class="edit-label">Assigned to</label>
-      <div class="custom-select-container">
-        <div class="edit-input custom-select-header" onclick="toggleEditContactList()">
-          <span>Select contacts to assign</span>
-          <img src="../assets/icons/arrow_drop_down.png" id="dropdown-arrow">
+    const safeId = escapeHtml(id);
+    return `<div class="edit-form">
+    <button type="button" class="detail-close" onclick="closeTaskDetail()" aria-label="Close"><span class="icon icon--close" aria-hidden="true"></span></button>
+    <div class="edit-fields">
+      <div class="left_row">
+        <label for="edit-title">Title</label>
+        <div class="left_single_row"><input id="edit-title" type="text" placeholder="Enter a title" aria-describedby="edit-title-error" autocomplete="off" required value="${escapeHtml(task.title || '')}"></div>
+        <small id="edit-title-error" class="error_text">This field is required</small>
+      </div>
+      <div class="left_row">
+        <label for="edit-description">Description</label>
+        <div class="left_single_row description_box"><textarea id="edit-description" placeholder="Enter a Description" autocomplete="off">${escapeHtml(task.description || '')}</textarea></div>
+      </div>
+      <div class="left_row date_field">
+        <label for="edit-date">Due date</label>
+        <div class="left_single_row"><input id="edit-date" type="date" aria-describedby="edit-date-error" autocomplete="off" required value="${escapeHtml(task.dueDate || '')}"></div>
+        <small id="edit-date-error" class="error_text">This field is required</small>
+      </div>
+      <div class="settings_block">
+        <span class="form_label" id="edit-priority-label">Priority</span>
+        <div class="priority_row" role="group" aria-labelledby="edit-priority-label">${renderPrioButtons(curr)}</div>
+      </div>
+      <div class="settings_block">
+        <label for="edit-assigned-search">Assigned to</label>
+        <div class="select_native" id="edit-assigned-select" role="combobox" aria-expanded="false" aria-controls="edit-contact-list">
+          <div class="selector_input"><input type="text" id="edit-assigned-search" placeholder="Select contacts to assign" autocomplete="off"></div>
+          <div class="selector_dropdown" id="edit-contact-list" role="listbox"></div>
         </div>
-        <div id="edit-contact-list" class="custom-contact-list hidden"></div>
+        <div id="edit-assigned-badges" class="assigned_avatars"></div>
       </div>
-      <div id="edit-assigned-badges" class="edit-assigned-row"></div>
-      <label class="edit-label">Subtasks</label>
-      <div class="subtask-input-container">
-        <input type="text" id="edit-subtask-input" class="edit-input" placeholder="Add new subtask">
-        <img src="../assets/icons/plus-button.svg" onclick="addSubtaskInEdit()">
+      <div class="settings_block">
+        <label for="edit-subtask-input">Subtasks</label>
+        <div class="subtask_input">
+          <input id="edit-subtask-input" type="text" placeholder="Add new subtask" autocomplete="off">
+          <div class="subtask_actions">
+            <button type="button" id="edit-subtask-clear" aria-label="Clear subtask"><span class="form_icon form_icon--close" aria-hidden="true"></span></button>
+            <div class="separator"></div>
+            <button type="button" id="edit-subtask-add" aria-label="Add subtask"><span class="form_icon form_icon--check" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <ul id="edit-subtask-list" class="subtask_list"></ul>
       </div>
-      <ul id="edit-subtask-list" class="edit-subtask-list"></ul>
-    </div></div>
-    <button class="save-btn" onclick="saveTaskEdit('${safeId}')">Ok <img src="../assets/icons/check.svg"></button>
+    </div>
+    <div class="edit-footer">
+      <button type="button" class="create_btn" onclick="saveTaskEdit('${safeId}')">Ok<span class="form_icon form_icon--check" aria-hidden="true"></span></button>
+    </div>
   </div>`;
 }

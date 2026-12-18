@@ -32,16 +32,10 @@ input:focus-visible {
 
 /* Gemeinsames Scrollbar-Styling */
 .overlay-card::-webkit-scrollbar,
-.edit-scroll-area::-webkit-scrollbar,
 #addTaskModal .editor_wrapper::-webkit-scrollbar { width: 4px; }
 
 .overlay-card::-webkit-scrollbar-thumb,
-.edit-scroll-area::-webkit-scrollbar-thumb,
 #addTaskModal .editor_wrapper::-webkit-scrollbar-thumb { background: var(--separator-color); border-radius: 4px; }
-
-/* Gemeinsames Input-Focus-Border */
-.edit-input:focus,
-.edit-textarea:focus { border-color: var(--light-blue); }
 
 /* ==========================================================================
    2. BOARD LAYOUT
@@ -184,8 +178,19 @@ input:focus-visible {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card:hover  { transform: translateY(-3px) rotate(1.5deg);             box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
-.card:active { transform: translateY(-6px) rotate(2.5deg) scale(1.03); box-shadow: 0 16px 40px rgba(0,0,0,0.18); cursor: grabbing; }
+@media (hover: hover) {
+    .card:hover  { transform: translateY(-3px) rotate(1.5deg);             box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .card:active { transform: translateY(-6px) rotate(2.5deg) scale(1.03); box-shadow: 0 16px 40px rgba(0,0,0,0.18); cursor: grabbing; }
+}
+
+@media (hover: none) {
+    .card {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-user-drag: none;
+        -webkit-touch-callout: none;
+    }
+}
 
 .badge {
     padding: 4px 16px;

@@ -62,40 +62,6 @@
 #addTaskModal .editor_divider { width: 1px; height: 424px; background: #686868; flex-shrink: 0; align-self: flex-start; }
 
 /* ==========================================================================
-   2. PRIORITÄT IM EDIT-OVERLAY
-   ========================================================================== */
-.priority-row-edit { display: flex; gap: 8px; margin-top: 6px; flex-wrap: nowrap; }
-
-.prio-btn-edit {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 8px;
-    border-radius: 10px;
-    border: 1px solid var(--separator-color);
-    background: var(--white);
-    cursor: pointer;
-    font-size: 13px;
-    font-family: inherit;
-    color: var(--text-main);
-    transition: all 0.15s;
-    white-space: nowrap;
-}
-
-.prio-btn-edit img { width: 16px; }
-
-.prio-btn-edit.active-urgent { background-color: #FF3D00; color: white; border-color: #FF3D00; }
-.prio-btn-edit.active-medium { background-color: #FFAB00; color: white; border-color: #FFAB00; }
-.prio-btn-edit.active-low    { background-color: #7AE229; color: white; border-color: #7AE229; }
-
-.prio-btn-edit.active-urgent img,
-.prio-btn-edit.active-medium img,
-.prio-btn-edit.active-low img { filter: brightness(0) invert(1); }
-
-/* ==========================================================================
    3. DROPDOWN IM DIALOG
    ========================================================================== */
 #addTaskModal .selector_dropdown {
