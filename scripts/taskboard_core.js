@@ -343,3 +343,56 @@ async function fetchOwnAccountContactForBoard() {
         color: profile.color || getAvatarColorFromName(contactName)
     };
 }
+
+let keyboardOpenedTaskId = null;
+
+/**
+ * Opens the task of a focused card on Enter or Space.
+ * Keys pressed on a control inside the card stay with that control.
+ * @param {KeyboardEvent} event
+ * @param {string} taskId
+ * @returns {void}
+ */
+function handleCardKeydown(event, taskId) {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    keyboardOpenedTaskId = taskId;
+    openTaskDetail(taskId);
+}
+
+/**
+ * Moves focus into the task overlay when it was opened with the keyboard.
+ * @returns {void}
+ */
+function focusTaskOverlay() {
+    if (!keyboardOpenedTaskId) return;
+    const overlayCard = document.querySelector('#task-overlay .overlay-card');
+    overlayCard.tabIndex = -1;
+    overlayCard.focus({ preventScroll: true });
+}
+
+/**
+ * Returns focus to the card whose overlay was opened with the keyboard.
+ * @returns {void}
+ */
+function restoreCardFocus() {
+    const isOpen = !document.getElementById('task-overlay').classList.contains('hidden');
+    if (!keyboardOpenedTaskId || !isOpen) return;
+    document.querySelector(`.card[data-task="${CSS.escape(keyboardOpenedTaskId)}"]`)?.focus({ preventScroll: true });
+    keyboardOpenedTaskId = null;
+}
+
+/**
+ * Writes the completed state of one subtask; subtasks stored as plain text become objects.
+ * @async
+ * @param {string} taskId
+ * @param {number} index - Position of the subtask in the task.
+ * @param {boolean} completed
+ * @returns {Promise<void>}
+ */
+async function saveSubtaskStatus(taskId, index, completed) {
+    const subtaskRef = firebase.database().ref(`tasks/${taskId}/subtasks/${index}`);
+    const oldSubtask = (await subtaskRef.once('value')).val();
+    const updatedSubtask = typeof oldSubtask === 'string' ? { title: oldSubtask, completed } : { ...oldSubtask, completed };
+    await subtaskRef.set(updatedSubtask);
+}

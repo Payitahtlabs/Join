@@ -265,6 +265,11 @@
     height: auto;
 }
 
+@container (max-width: 260px) {
+    .prio { gap: 2px; }
+    .prio img { width: 12px; }
+}
+
 .prio.active {
     font-size: clamp(14px, 4.77cqi, var(--form-text-strong));
     font-weight: 700;

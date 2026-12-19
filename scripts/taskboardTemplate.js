@@ -42,16 +42,22 @@ function renderContactBadges(users, limit = 4, isDetail = false) {
 
 /** --- SUBTASK HELPERS --- **/
 
+/**
+ * Renders the subtasks of the detail view as rows with a checkbox.
+ * @param {Array|Object} subtasksRaw - Subtasks as stored on the task.
+ * @param {string} taskId - Escaped Firebase ID of the task.
+ * @returns {string} HTML string of the rows, or a hint if there are none.
+ */
 function renderSubtaskItems(subtasksRaw, taskId) {
     const st = ensureArray(subtasksRaw);
     if (st.length === 0) return 'No subtasks';
     return st.map((s, i) => {
         const done = s?.completed || s?.done;
         const title = resolveSubtaskTitle(s, i);
-        const icon = done ? 'checked' : 'empty';
-        return `<div class="subtask-row" onclick="updateSubtaskStatus('${escapeHtml(taskId)}', ${i}, ${!done})">
-      <img src="../assets/icons/checkbox_${icon}.svg"><span>${escapeHtml(title)}</span>
-    </div>`;
+        const checked = done ? ' checked' : '';
+        return `<label class="subtask-row">
+      <input type="checkbox" class="subtask-check"${checked} onchange="updateSubtaskStatus('${escapeHtml(taskId)}', ${i}, this.checked)"><span>${escapeHtml(title)}</span>
+    </label>`;
     }).join('');
 }
 
@@ -124,7 +130,7 @@ function getCardTemplate(task, id) {
     const currentStatus = task.status || DEFAULT_BOARD_STATUS;
     const safeId = escapeHtml(id);
 
-    return `<div class="card" draggable="true" onclick="event.stopPropagation();openTaskDetail('${safeId}')" ondragstart="event.dataTransfer.setData('text/plain','${safeId}')" style="position:relative;">
+    return `<div class="card" tabindex="0" data-task="${safeId}" draggable="true" onclick="event.stopPropagation();openTaskDetail('${safeId}')" onkeydown="handleCardKeydown(event,'${safeId}')" ondragstart="event.dataTransfer.setData('text/plain','${safeId}')" style="position:relative;">
     <div class="badge ${catClass}">${escapeHtml(catText)}</div>
     <div class="card-content">
       <h2 class="card-title">${escapeHtml(task.title || 'No Title')}</h2>

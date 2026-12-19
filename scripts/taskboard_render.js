@@ -424,6 +424,7 @@ function renderTaskDetail(task, taskId, contacts) {
     overlay.querySelector('.overlay-card').innerHTML = getTaskDetailTemplate(task, taskId, parts);
     overlay.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    focusTaskOverlay();
 }
 
 /**
@@ -431,6 +432,7 @@ function renderTaskDetail(task, taskId, contacts) {
  * @returns {void}
  */
 function closeTaskDetail() {
+    restoreCardFocus();
     setEditContactListOpen(false);
     document.getElementById('task-overlay').classList.add('hidden');
     document.body.style.overflow = 'auto';

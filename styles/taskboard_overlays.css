@@ -70,6 +70,8 @@
     box-sizing: border-box;
 }
 
+.overlay-card:focus { outline: none; }
+
 .task-detail-card { display: flex; flex-direction: column; gap: var(--detail-gap); }
 
 .detail-header        { display: flex; align-items: center; min-height: 32px; padding-right: 42px; }
@@ -183,13 +185,25 @@
     align-items: center;
     gap: 16px;
     min-height: 32px;
-    padding: 6px 16px;
+    padding: 4px 16px;
     box-sizing: border-box;
     border-radius: 10px;
     cursor: pointer;
     transition: background-color 0.1s ease-out;
 }
-.subtask-row img { width: 24px; height: 24px; object-fit: none; flex-shrink: 0; }
+.subtask-check {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border-radius: 50%;
+    background: url("../assets/icons/checkbox_empty.svg") center no-repeat;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease-out;
+}
+.subtask-check:checked { background-image: url("../assets/icons/checkbox_checked.svg"); }
 
 .detail-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .action-btn {
@@ -224,6 +238,7 @@
     .detail-close:hover    { background-color: #EEEEEE; }
     .creator-action:hover  { background-color: #2A3647; color: var(--white); }
     .subtask-row:hover     { background-color: #EEEEEE; }
+    .subtask-check:hover   { background-color: #EDF2FA; }
     .action-btn:hover      { color: #177DA8; font-weight: 700; }
 }
 

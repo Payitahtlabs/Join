@@ -361,15 +361,15 @@ async function deleteTask(taskId) {
  * @returns {Promise<void>}
  */
 async function updateSubtaskStatus(taskId, index, completed) {
-    const subtaskRef = firebase.database().ref(`tasks/${taskId}/subtasks/${index}`);
-    const snapshot = await subtaskRef.once('value');
-    const oldSubtask = snapshot.val();
-    const updatedSubtask = typeof oldSubtask === 'string'
-        ? { title: oldSubtask, completed }
-        : { ...oldSubtask, completed };
-    await subtaskRef.set(updatedSubtask);
-    await renderBoard();
-    openTaskDetail(taskId);
+    const keepFocus = document.activeElement?.matches('.subtask-check:focus-visible');
+    try {
+        await saveSubtaskStatus(taskId, index, completed);
+        await renderBoard();
+    } catch (error) {
+        showErrorToast('Subtask could not be saved');
+    }
+    await openTaskDetail(taskId);
+    if (keepFocus) document.querySelectorAll('.subtask-check')[index]?.focus();
 }
 
 /**

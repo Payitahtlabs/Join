@@ -59,7 +59,7 @@ function setRequiredError(input, hasError) {
  * @returns {void}
  */
 function prioBtnActiveToggle() {
-    let prioButtons = document.querySelectorAll(".prio");
+    let prioButtons = document.querySelectorAll("#priorityRow .prio");
     prioButtons.forEach(btn => {
         btn.addEventListener("click", () => {
             prioButtons.forEach(b => setPrioActive(b, b === btn));
@@ -76,7 +76,7 @@ function prioBtnActiveToggle() {
  * @returns {string} Active priority value ("urgent" | "medium" | "low").
  */
 function getActivePriority() {
-    let activeBtn = document.querySelector(".prio.active");
+    let activeBtn = document.querySelector("#priorityRow .prio.active");
     return activeBtn ? activeBtn.dataset.prio : "medium";
 }
 
@@ -139,7 +139,7 @@ async function saveTaskToFirebase(task) {
  * @returns {void}
  */
 function setupCreateTaskButton() {
-    let btn = document.querySelector(".create_btn");
+    let btn = document.querySelector(".footer_actions .create_btn");
     let form = document.getElementById("taskForm");
 
     btn.addEventListener("click", e => handleCreateTaskClick(e, form));

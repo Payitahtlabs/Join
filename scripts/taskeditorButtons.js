@@ -76,8 +76,8 @@ function resetSubtasks() {
  * @returns {void}
  */
 function resetPriority() {
-    const medium = document.querySelector('.prio[data-prio="medium"]');
-    document.querySelectorAll(".prio").forEach(b => setPrioActive(b, b === medium));
+    const medium = document.querySelector('#priorityRow .prio[data-prio="medium"]');
+    document.querySelectorAll("#priorityRow .prio").forEach(b => setPrioActive(b, b === medium));
 }
 
 /**
@@ -108,7 +108,7 @@ function resetErrorStates() {
  * @returns {void}
  */
 function setupClearButton() {
-    let btn = document.querySelector(".clear_btn");
+    let btn = document.querySelector(".footer_actions .clear_btn");
 
     btn.addEventListener("click", (e) => {
         e.preventDefault();

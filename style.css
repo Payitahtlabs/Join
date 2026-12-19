@@ -32,7 +32,7 @@ textarea {
 }
 
 :where(a),
-:where(a, button, [role="button"], .contact-box, .password-toggle, .subtask-row) img {
+:where(a, button, [role="button"], .contact-box, .password-toggle) img {
     -webkit-user-drag: none;
 }
 
