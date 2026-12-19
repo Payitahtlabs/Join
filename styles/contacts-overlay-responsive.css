@@ -2,6 +2,13 @@
    CONTACT OVERLAY — Responsive
    ========================================================================== */
 
+@media (width > 992px) {
+  .contact-overlay--edit {
+    --contact-overlay-duration: 200ms;
+    --contact-overlay-easing: ease-in-out;
+  }
+}
+
 /* ─────────────────────────────────────────────
    ≤ 992px: Mobile — Panel wird einspaltiger
    Overlay-Kasten, von unten einfahrend
@@ -25,8 +32,8 @@
     max-height: calc(100dvh - var(--mobile-header-height, 80px) - var(--mobile-footer-height, 80px) - 16px);
     background: linear-gradient(to bottom, #2a3647 calc(var(--contact-head-height) - 1px), #ffffff 0) local;
     border-radius: 30px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
     transform: translateY(100vh);
-    transition: transform 400ms ease;
   }
 
   .contact-overlay.is-open .contact-overlay__panel {
@@ -45,7 +52,6 @@
     color: #ffffff;
   }
 
-  .contact-overlay__close:focus-visible,
   .contact-overlay__close:active {
     background: #177da8;
   }

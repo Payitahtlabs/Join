@@ -98,20 +98,16 @@
 	font-weight: 700;
 }
 
-.contact-overlay__btn--ghost:focus-visible,
 .contact-overlay__btn--ghost:active {
 	color: #177da8;
 	border-color: #177da8;
 	box-shadow: inset 0 0 0 1px #177da8, 0 4px 4px rgba(0, 0, 0, 0.25);
-	outline: none;
 }
 
-.contact-overlay__btn--primary:focus-visible,
 .contact-overlay__btn--primary:active {
 	background: #177da8;
 	border-color: #177da8;
 	box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-	outline: none;
 }
 
 @media (hover: hover) {

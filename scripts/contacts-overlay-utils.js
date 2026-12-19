@@ -196,18 +196,15 @@ function setContactOverlayMode(mode) {
 	const elements = getContactOverlayElements();
 	if (!elements) return;
 	const isEdit = mode === 'edit';
+	elements.overlay.classList.toggle('contact-overlay--edit', isEdit);
 	if (elements.title) elements.title.textContent = isEdit ? 'Edit contact' : 'Add contact';
 	if (elements.subtitle) {
 		elements.subtitle.textContent = 'Tasks are better with a team!';
 		elements.subtitle.classList.toggle('is-hidden', isEdit);
 	}
 	if (elements.submitLabel) elements.submitLabel.textContent = isEdit ? 'Save' : 'Create contact';
-	if (elements.deleteButton) {
-		elements.deleteButton.classList.toggle('is-hidden', !isEdit);
-	}
-	if (elements.cancelButton) {
-		elements.cancelButton.classList.toggle('is-hidden', isEdit);
-	}
+	elements.deleteButton?.classList.toggle('is-hidden', !isEdit);
+	elements.cancelButton?.classList.toggle('is-hidden', isEdit);
 }
 
 

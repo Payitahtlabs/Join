@@ -110,10 +110,8 @@
     transition: background-color 100ms ease;
   }
 
-  body.contacts-mobile-details-open .mobile-contact-back-btn:focus-visible,
   body.contacts-mobile-details-open .mobile-contact-back-btn:active {
     background: #eeeeee;
-    outline: none;
   }
 
   body.contacts-mobile-details-open .mobile-contact-back-btn svg {
@@ -163,10 +161,8 @@
     transition: background-color 100ms ease-in;
   }
 
-  body.contacts-mobile-details-open .mobile-contact-detail-menu-btn:focus-visible,
   body.contacts-mobile-details-open .mobile-contact-detail-menu-btn:active {
     background: #177da8;
-    outline: none;
   }
 
   body.contacts-mobile-details-open .mobile-contact-detail-menu-btn span {
@@ -236,12 +232,10 @@
     transition: background-color 100ms ease, color 100ms ease;
   }
 
-  body.contacts-mobile-details-open .mobile-contact-detail-menu__item:focus-visible,
   body.contacts-mobile-details-open .mobile-contact-detail-menu__item:active {
     background: #eeeeee;
     color: #177da8;
     font-weight: 700;
-    outline: none;
   }
 
   .contact-btn {
@@ -256,13 +250,12 @@
     z-index: 16;
   }
 
-  .contact-btn:focus-visible,
   .contact-btn:active {
     background: #177da8;
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   }
 
-  .contact-btn span {
+  .contact-btn__label {
     display: none;
   }
 }

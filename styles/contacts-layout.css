@@ -115,7 +115,7 @@
 }
 
 #contact-details.is-entering {
-  animation: contact-details-slide-in 400ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  animation: contact-details-slide-in 100ms ease-in-out;
 }
 
 @keyframes contact-details-slide-in {
@@ -195,12 +195,6 @@
   transition: color 100ms ease;
 }
 
-.contact-details-action:focus-visible {
-  color: #177da8;
-  font-weight: 700;
-  outline: none;
-}
-
 @media (hover: hover) {
   .contact-details-action:hover {
     color: #177da8;
@@ -228,6 +222,21 @@
 
 .contact-action-icon--delete {
   --icon-url: url('../assets/icons/delete.svg');
+}
+
+.contact-action-icon--add-person {
+  --icon-url: url('../assets/icons/person_add.svg');
+}
+
+.contact-btn:focus-visible,
+.contact-overlay__btn:focus-visible,
+.contact-overlay__close:focus-visible,
+.contact-details-action:focus-visible,
+.mobile-contact-back-btn:focus-visible,
+.mobile-contact-detail-menu-btn:focus-visible,
+.mobile-contact-detail-menu__item:focus-visible {
+  outline: 2px solid #29abe2;
+  outline-offset: 2px;
 }
 
 .contact-action-label {
