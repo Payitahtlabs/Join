@@ -92,8 +92,8 @@ function renderColumnHTML(columns) {
         const col = document.querySelector(`#${status} .task-list`);
         if (!col) return;
         col.innerHTML = columns[status] || `<div class="empty-msg">No tasks ${BOARD_STATUS_LABELS[status]}</div>`;
-        col.setAttribute('ondragover', 'event.preventDefault()');
-        col.setAttribute('ondrop', `onDrop(event.dataTransfer.getData('text/plain'),'${status}')`);
+        col.parentElement.setAttribute('ondragover', 'event.preventDefault()');
+        col.parentElement.setAttribute('ondrop', `onDrop(event.dataTransfer.getData('text/plain'),'${status}')`);
     });
 }
 
@@ -203,6 +203,8 @@ function isMoveToButtonVisible(button) {
 document.addEventListener('click', handleMoveToOutsideClick, true);
 document.addEventListener('toggle', syncMoveToButton, true);
 document.addEventListener('keydown', handleBoardEscape);
+document.addEventListener('dragstart', (event) => event.target.closest?.('.card')?.classList.add('card--dragging'));
+document.addEventListener('dragend', (event) => event.target.closest?.('.card')?.classList.remove('card--dragging'));
 document.addEventListener('scroll', closeHiddenMoveToMenu, { capture: true, passive: true });
 
 /* ==========================================================================

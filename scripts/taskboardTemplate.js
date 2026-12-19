@@ -7,9 +7,8 @@
 /** --- USER BADGE HELPERS --- **/
 
 function renderCardBadge(u, index) {
-    const ml = index === 0 ? '0' : '-12px';
     const safeColor = sanitizeColor(u.color);
-    return `<div class="user-badge" style="background-color:${safeColor};z-index:${10 - index};margin-left:${ml};">
+    return `<div class="user-badge" style="background-color:${safeColor};z-index:${10 - index};">
     ${escapeHtml(resolveUserInitials(u))}
   </div>`;
 }
@@ -35,7 +34,7 @@ function renderContactBadges(users, limit = 4, isDetail = false) {
     let html = visible.map(renderCardBadge).join('');
 
     if (remaining > 0) {
-        html += `<div class="user-badge user-badge--more" style="z-index:1;margin-left:-12px;">+${remaining}</div>`;
+        html += `<div class="user-badge user-badge--more" style="z-index:1;">+${remaining}</div>`;
     }
 
     return html;
@@ -61,8 +60,9 @@ function renderSubtaskItems(subtasksRaw, taskId) {
 function renderProgressBar(subtasksRaw) {
     const { done, total, percent } = getProgressData(subtasksRaw);
     if (total === 0) return '';
+    const fillClass = done === total ? 'progress-fill progress-fill--complete' : 'progress-fill';
     return `<div class="progress-container">
-    <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+    <div class="progress-bar"><div class="${fillClass}" style="width:${percent}%"></div></div>
     <span class="subtask-text">${done}/${total} Subtasks</span>
   </div>`;
 }

@@ -72,12 +72,13 @@
             <input type="text" placeholder="Find Task" id="task-search" aria-label="Search for tasks" />
             <div class="search-divider"></div>
             <button type="button" class="search-icon-btn" aria-label="Search">
-              <img src="../assets/icons/search.svg" alt="Search" class="search-icon">
+              <span class="icon icon--search" aria-hidden="true"></span>
             </button>
           </div>
 
-          <button type="button" class="add-task" onclick="openAddTaskModalBoard()">
-            Add task +
+          <button type="button" class="add-task" onclick="openAddTaskModalBoard()" aria-label="Add task">
+            <span class="add-task__label">Add task</span>
+            <span class="add-task__icon" aria-hidden="true"></span>
           </button>
         </div>
       </div>
