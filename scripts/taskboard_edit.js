@@ -117,7 +117,7 @@ async function saveTaskEdit(taskId) {
  */
 function setEditPriority(prio) {
     document.querySelectorAll('.edit-form .prio')
-        .forEach(btn => btn.classList.toggle('active', btn.dataset.prio === prio));
+        .forEach(btn => setPrioActive(btn, btn.dataset.prio === prio));
 }
 
 /**
@@ -185,7 +185,7 @@ function initEditContactSearch() {
     const search = document.getElementById('edit-assigned-search');
     const list = document.getElementById('edit-contact-list');
     wrapper.addEventListener('click', (event) => {
-        if (list.contains(event.target) || search.value) return;
+        if (list.contains(event.target) || (search.value && !event.target.closest('.selector_arrow'))) return;
         setEditContactListOpen(!list.classList.contains('open'));
         search.focus();
     });

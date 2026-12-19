@@ -335,24 +335,38 @@
     color: transparent;
 }
 
-.selector_input::after {
-    content: "";
+.selector_arrow {
     position: absolute;
     right: 15px;
 
     width: 24px;
     height: 24px;
 
-    background: url("../assets/icons/arrow_drop_down.png") no-repeat center;
-    border-radius: 50%;
-    filter: brightness(0) saturate(100%) invert(17%) sepia(19%) saturate(1020%) hue-rotate(176deg) brightness(95%) contrast(93%);
+    color: #2A3647;
 
-    pointer-events: none;
-    transition: transform 180ms ease;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 100ms ease-out, transform 100ms ease-out;
 }
 
-.select_native.open .selector_input::after {
+.selector_arrow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: currentColor;
+    -webkit-mask: url("../assets/icons/arrow_drop_down.png") no-repeat center;
+    mask: url("../assets/icons/arrow_drop_down.png") no-repeat center;
+}
+
+.select_native.open .selector_arrow {
     transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+    .selector_arrow:hover {
+        background: #EEEEEE;
+    }
 }
 
 .selector_dropdown {
@@ -404,7 +418,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .selector_dropdown {
+    .selector_dropdown,
+    .selector_arrow {
         transition: none;
     }
 }
@@ -557,6 +572,10 @@
     height: 24px;
 
     background: #A8A8A8;
+}
+
+.subtask_actions .separator {
+    background: #D1D1D1;
 }
 
 .subtask_list {

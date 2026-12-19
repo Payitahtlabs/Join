@@ -175,15 +175,15 @@
           <div class="settings_block">
              <span class="form_label" id="priorityLabel">Priority</span>
             <div class="priority_row" id="priorityRow" role="group" aria-labelledby="priorityLabel">
-              <button type="button" class="prio urgent_btn" data-prio="urgent">
+              <button type="button" class="prio urgent_btn" data-prio="urgent" aria-pressed="false">
                 Urgent
                 <img src="../assets/icons/prio-urgent.svg" alt="">
               </button>
-              <button type="button" class="prio medium_btn active" data-prio="medium">
+              <button type="button" class="prio medium_btn active" data-prio="medium" aria-pressed="true">
                 Medium
                 <img src="../assets/icons/prio-medium.svg" alt="">
               </button>
-              <button type="button" class="prio low_btn" data-prio="low">
+              <button type="button" class="prio low_btn" data-prio="low" aria-pressed="false">
                 Low
                 <img src="../assets/icons/prio-low.svg" alt="">
               </button>
@@ -196,6 +196,7 @@
               aria-controls="assignedDropdown">
               <div class="selector_input">
                 <input type="text" id="assignedSearch" placeholder="Select contacts to assign" autocomplete="off" />
+                <span class="selector_arrow" aria-hidden="true"></span>
               </div>
               <div class="selector_dropdown" id="assignedDropdown" role="listbox"></div>
             </div>
@@ -209,6 +210,7 @@
             <div class="select_native category-select" id="categorySelectWrapper">
               <div class="selector_input">
                 <input type="text" id="categoryInput" placeholder="Select task category" aria-describedby="categoryError" autocomplete="off" readonly>
+                <span class="selector_arrow" aria-hidden="true"></span>
               </div>
               <div class="selector_dropdown" id="categoryDropdown">
               </div>

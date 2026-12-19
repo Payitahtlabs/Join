@@ -293,7 +293,7 @@ function setupAssignedSearch() {
     if (!searchInput || !dropdown) return;
 
     wrapper.addEventListener("click", (e) => {
-        if (dropdown.contains(e.target) || searchInput.value) return;
+        if (dropdown.contains(e.target) || (searchInput.value && !e.target.closest(".selector_arrow"))) return;
         toggleAssignedDropdown(wrapper, dropdown);
         searchInput.focus();
     });
@@ -486,6 +486,45 @@ function setDropdownOpen(wrapper, dropdown, isOpen) {
  */
 function setupDropdownScrollClose() {
     document.addEventListener("scroll", closeCoveredDropdowns, { capture: true, passive: true });
+}
+
+/**
+ * Lets Escape close an open select dropdown of the add task form before any layer behind it,
+ * and keeps the text cursor in a select field when its arrow is pressed.
+ *
+ * @returns {void}
+ */
+function setupSelectFieldEvents() {
+    document.addEventListener("keydown", closeOpenDropdownOnEscape, true);
+    document.addEventListener("mousedown", focusFieldOfPressedArrow);
+}
+
+/**
+ * Moves focus into the field of a pressed select arrow instead of dropping it.
+ *
+ * @param {MouseEvent} event - Mousedown event triggered on the document.
+ * @returns {void}
+ */
+function focusFieldOfPressedArrow(event) {
+    const arrow = event.target.closest(".selector_arrow");
+    if (!arrow) return;
+    event.preventDefault();
+    arrow.closest(".selector_input").querySelector("input").focus();
+}
+
+/**
+ * Closes the open select dropdown of the add task form on Escape and returns focus to its field.
+ * The event is marked as handled, so the dialog around the form stays open.
+ *
+ * @param {KeyboardEvent} event - Keydown event triggered on the document.
+ * @returns {void}
+ */
+function closeOpenDropdownOnEscape(event) {
+    const wrapper = document.querySelector("#assignedSelect.open, #categorySelectWrapper.open");
+    if (event.key !== "Escape" || !wrapper) return;
+    event.preventDefault();
+    setDropdownOpen(wrapper, wrapper.querySelector(".selector_dropdown"), false);
+    wrapper.querySelector(".selector_input input").focus();
 }
 
 /**

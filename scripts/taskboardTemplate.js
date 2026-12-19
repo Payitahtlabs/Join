@@ -75,8 +75,9 @@ function renderProgressBar(subtasksRaw) {
 function renderPrioButtons(currentPrio) {
     return ['urgent', 'medium', 'low'].map((p) => {
         const active = currentPrio === p ? ' active' : '';
+        const pressed = String(currentPrio === p);
         const label = p.charAt(0).toUpperCase() + p.slice(1);
-        return `<button type="button" class="prio ${p}_btn${active}" data-prio="${p}" onclick="setEditPriority('${p}')">
+        return `<button type="button" class="prio ${p}_btn${active}" data-prio="${p}" aria-pressed="${pressed}" onclick="setEditPriority('${p}')">
       ${label}<img src="../assets/icons/prio-${p}.svg" alt="">
     </button>`;
     }).join('');
@@ -260,7 +261,7 @@ function getEditTaskTemplate(task, id) {
       <div class="settings_block">
         <label for="edit-assigned-search">Assigned to</label>
         <div class="select_native" id="edit-assigned-select" role="combobox" aria-expanded="false" aria-controls="edit-contact-list">
-          <div class="selector_input"><input type="text" id="edit-assigned-search" placeholder="Select contacts to assign" autocomplete="off"></div>
+          <div class="selector_input"><input type="text" id="edit-assigned-search" placeholder="Select contacts to assign" autocomplete="off"><span class="selector_arrow" aria-hidden="true"></span></div>
           <div class="selector_dropdown" id="edit-contact-list" role="listbox"></div>
         </div>
         <div id="edit-assigned-badges" class="assigned_avatars"></div>

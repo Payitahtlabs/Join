@@ -11,7 +11,7 @@ body {
     font-weight: 700;
     font-size: 61px;
     line-height: 120%;
-    margin-bottom: 48px;
+    margin-bottom: calc(32px + var(--addtask-fit) * 16 / 134);
 
     color: black;
 }
@@ -20,6 +20,8 @@ body {
    PAGE LAYOUT
 ========================================================= */
 .addTask-container {
+    --addtask-fit: clamp(0px, 100dvh - 754px, 134px);
+
     position: relative;
     top: 0;
     width: auto;
@@ -28,8 +30,8 @@ body {
     height: calc(100vh - 96px);
     height: calc(100dvh - 96px);
     margin-top: 96px;
-    margin-left: 328px;
-    padding: 104px 40px 40px;
+    margin-left: clamp(250px, 250px + (100vw - 1280px) * 37 / 160, 287px);
+    padding: calc(32px + var(--addtask-fit) * 78 / 134) 40px calc(16px + var(--addtask-fit) * 24 / 134);
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -49,7 +51,7 @@ body {
     width: 1px;
     height: 424px;
 
-    background: #d1d1d1;
+    background: #686868;
 }
 
 /* =========================================================
@@ -66,7 +68,7 @@ body {
     align-items: center;
 
     max-width: 977px;
-    margin-top: 40px;
+    margin-top: calc(24px + var(--addtask-fit) * 16 / 134);
 }
 
 .footer_actions {
@@ -156,12 +158,10 @@ body {
 /* =========================================================
    RESPONSIBILITY
 ========================================================= */
-@media (max-width: 1280px) {
-    .addTask-container {
-        margin-left: 250px;
-    }
-}
 @media (max-width: 1180px) {
+    .addTask-container {
+        --addtask-fit: 134px;
+    }
 
     .editor_wrapper {
         flex-direction: column;

@@ -62,8 +62,7 @@ function prioBtnActiveToggle() {
     let prioButtons = document.querySelectorAll(".prio");
     prioButtons.forEach(btn => {
         btn.addEventListener("click", () => {
-            prioButtons.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
+            prioButtons.forEach(b => setPrioActive(b, b === btn));
         });
     });
 }
@@ -339,6 +338,7 @@ function loadTaskEditorPage() {
     renderCategoryOptions();
     setupCategoryDropdown();
     setupDropdownScrollClose();
+    setupSelectFieldEvents();
     setupSubtasks();
     setupCreateTaskButton();
     setupClearButton();

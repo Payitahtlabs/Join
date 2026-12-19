@@ -76,8 +76,20 @@ function resetSubtasks() {
  * @returns {void}
  */
 function resetPriority() {
-    document.querySelectorAll(".prio").forEach(b => b.classList.remove("active"));
-    document.querySelector('.prio[data-prio="medium"]')?.classList.add("active");
+    const medium = document.querySelector('.prio[data-prio="medium"]');
+    document.querySelectorAll(".prio").forEach(b => setPrioActive(b, b === medium));
+}
+
+/**
+ * Marks a priority button as selected or not, visibly and for assistive technology.
+ *
+ * @param {HTMLElement} button - Priority button to update.
+ * @param {boolean} isActive - Whether the button is the selected priority.
+ * @returns {void}
+ */
+function setPrioActive(button, isActive) {
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
 }
 
 /**
