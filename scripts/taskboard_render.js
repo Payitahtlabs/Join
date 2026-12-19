@@ -216,6 +216,30 @@ document.getElementById('task-search')?.addEventListener('input', (event) => {
     if (searchTerm.length >= 3 || searchTerm.length === 0) filterTasks(searchTerm);
 });
 
+document.getElementById('task-search')?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') closeSearchKeyboard();
+});
+document.querySelector('.search-icon-btn')?.addEventListener('click', handleSearchIconClick);
+document.querySelector('.board')?.addEventListener('touchmove', closeSearchKeyboard, { passive: true });
+
+/**
+ * Takes the focus out of the board search, which closes the on-screen keyboard.
+ * @returns {void}
+ */
+function closeSearchKeyboard() {
+    document.getElementById('task-search')?.blur();
+}
+
+/**
+ * Confirms a typed search term or, without one, puts the cursor into the search field.
+ * @returns {void}
+ */
+function handleSearchIconClick() {
+    const search = document.getElementById('task-search');
+    if (search.value) closeSearchKeyboard();
+    else search.focus();
+}
+
 /**
  * Checks if a task matches the search criteria.
  * @param {Object} task
