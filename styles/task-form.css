@@ -257,8 +257,6 @@
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
 
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
     transition: box-shadow 100ms ease-out, background-color 100ms ease-out;
 }
 
@@ -440,8 +438,6 @@
     border-radius: 10px;
 
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 #categoryDropdown .dropdown_item {
@@ -714,8 +710,6 @@
     border-radius: 10px;
 
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
     transition:
         color 100ms ease-in-out,
         background-color 100ms ease-in-out,

@@ -233,8 +233,6 @@
     line-height: 1.2;
     cursor: pointer;
     border-radius: 8px;
-    -webkit-user-select: none;
-    user-select: none;
     transition: background-color 100ms ease, color 100ms ease;
   }
 

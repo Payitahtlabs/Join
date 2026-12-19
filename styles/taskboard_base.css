@@ -142,8 +142,6 @@ body { background-color: var(--bg-color); }
     border: none;
     border-radius: 10px;
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
     transition: background-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
 }
 
@@ -236,10 +234,7 @@ body { background-color: var(--bg-color); }
 
 @media (hover: none) {
     .card {
-        -webkit-user-select: none;
-        user-select: none;
         -webkit-user-drag: none;
-        -webkit-touch-callout: none;
     }
 }
 

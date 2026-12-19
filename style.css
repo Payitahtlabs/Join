@@ -12,6 +12,37 @@ textarea {
     font-family: inherit;
 }
 
+:where(
+    a,
+    button,
+    summary,
+    [role="button"],
+    .card,
+    .card-move-to,
+    .checkbox-row,
+    .contact-box,
+    .dropdown_item,
+    .password-toggle,
+    .selector_arrow,
+    .subtask-row
+) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+:where(a),
+:where(a, button, [role="button"], .contact-box, .password-toggle, .subtask-row) img {
+    -webkit-user-drag: none;
+}
+
+:where(a[href^="mailto:"], a[href^="tel:"], a[target="_blank"]):not(.creator-action) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+    -webkit-user-drag: auto;
+}
+
 html.auth-check-pending main > :not(aside) {
     visibility: hidden;
 }
