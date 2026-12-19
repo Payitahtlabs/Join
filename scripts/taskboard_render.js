@@ -153,11 +153,12 @@ function syncMoveToButton(event) {
  * Closes the innermost open layer of the board on Escape:
  * the move-to menu, then the contact list of the edit form, then the task overlay.
  * Focus goes back to the control that opened the layer.
+ * An open confirm dialog closes on its own and keeps the layers behind it.
  * @param {KeyboardEvent} event
  * @returns {void}
  */
 function handleBoardEscape(event) {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog:modal')) return;
     const openMenu = document.querySelector('.move-to-menu:popover-open');
     const contactList = document.querySelector('#edit-contact-list.open');
     const overlay = document.getElementById('task-overlay');
@@ -445,36 +446,19 @@ function handleOverlayClick(event) {
 }
 
 /* ==========================================================================
-   6. TOASTS
+   6. DELETE CONFIRMATION
    ========================================================================== */
 
 /**
- * Shows a delete confirmation toast overlay.
- * @param {Function} callback - Called on confirm.
+ * Asks before deleting a task; only "Delete" runs the callback.
+ * Cancel, Escape and a click beside the dialog close it.
+ * @param {Function} onConfirm - Called when the user confirms.
  * @returns {void}
  */
-function showDeleteToast(callback) {
-    const overlay = document.getElementById('toastOverlay');
-    const confirmBtn = document.getElementById('toastConfirm');
-    const cancelBtn = document.getElementById('toastCancel');
-    overlay.classList.remove('hidden');
-    const close = () => overlay.classList.add('hidden');
-    confirmBtn.onclick = () => { callback(); close(); };
-    cancelBtn.onclick = close;
-}
-
-/**
- * Shows a brief success toast notification.
- * @param {string} [message="Task gelöscht"]
- * @returns {void}
- */
-function showSuccessToast(message = 'Task gelöscht') {
-    const toast = document.getElementById('successToast');
-    toast.textContent = message;
-    toast.classList.remove('hidden');
-    setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.classList.add('hidden'), 250);
-    }, 2500);
+function showDeleteConfirm(onConfirm) {
+    const dialog = document.getElementById('delete-dialog');
+    dialog.querySelector('[data-confirm="delete"]').onclick = () => { dialog.close(); onConfirm(); };
+    dialog.querySelector('[data-confirm="cancel"]').onclick = () => dialog.close();
+    dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+    dialog.showModal();
 }

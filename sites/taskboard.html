@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="../styles/task-form.css">
 <link rel="stylesheet" href="../styles/taskboard_modal.css">
 <link rel="stylesheet" href="../styles/taskboard_responsive.css">
+<link rel="stylesheet" href="../styles/toast.css">
   <link rel="icon" href="../assets/img/join_logo_dark.svg" />
 
   <title>Join - Task Board</title>
@@ -245,18 +246,20 @@
     </div><!-- END modal-content -->
   </div><!-- END addTaskModal -->
   
-  <!-- Toast -->
- <div id="toastOverlay" class="toast-overlay hidden">
-    <div id="toast" class="toast">
-        <span>Really delete this task?</span>
-        <button id="toastConfirm">Delete</button>
-        <button id="toastCancel">Cancel</button>
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title">
+    <div class="confirm-dialog__content">
+      <p id="delete-dialog-title" class="confirm-dialog__text">Delete this task?</p>
+      <div class="confirm-dialog__actions">
+        <button type="button" class="clear_btn" data-confirm="cancel">Cancel</button>
+        <button type="button" class="create_btn" data-confirm="delete">Delete</button>
+      </div>
     </div>
-</div>
-<div id="successToast" class="success-toast hidden">
-    Task gelöscht
-</div>
-<!--  -->
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="toast__text"></span>
+    <span class="toast__icon" aria-hidden="true"></span>
+  </div>
   
 <div id="profile-menu" class="profile-overlay">
     <nav class="profile-menu">
@@ -279,6 +282,7 @@
 <script src="../scripts/user-context.js"></script>
 <script src="../script.js"></script>
 <script src="../scripts/avatar-utils.js"></script>
+<script src="../scripts/toast.js"></script>
 <script src="../scripts/board-statuses.js"></script>
 <script src="../scripts/task-categories.js"></script>
 <script src="../scripts/taskboardTemplate.js"></script>

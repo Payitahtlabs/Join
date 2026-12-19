@@ -291,49 +291,44 @@
 }
 
 /* ==========================================================================
-   5. TOAST & NOTIFICATIONS
+   5. DELETE CONFIRMATION
    ========================================================================== */
-.toast-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.4);
-    align-items: center;
-    justify-content: center;
-    z-index: 999999;
+.confirm-dialog {
+    max-width: calc(100vw - 32px);
+    margin: auto;
+    padding: 0;
+    color: #000000;
+    background: var(--white);
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
 }
 
-.toast-overlay:not(.hidden) { display: flex; }
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.25); }
 
-.toast {
-    background: #333;
-    color: white;
-    padding: 20px 24px;
-    border-radius: 10px;
+.confirm-dialog__content {
     display: flex;
-    gap: 12px;
-    align-items: center;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    flex-direction: column;
+    gap: 32px;
+    padding: 48px;
 }
 
-.toast button             { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-.toast button:first-of-type { background: #e74c3c; color: white; }
-.toast button:last-of-type  { background: #777;    color: white; }
-
-.success-toast {
-    position: fixed;
-    top: 40px;
-    left: 50%;
-    transform: translateX(-50%) scale(0.9);
-    background: #2ecc71;
-    color: white;
-    padding: 14px 22px;
-    border-radius: 8px;
-    font-weight: 500;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
-    opacity: 0;
-    transition: all 0.25s ease;
-    z-index: 999999;
+.confirm-dialog__text {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 120%;
 }
 
-.success-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+@media (max-width: 576px) {
+    .confirm-dialog { border-radius: 20px; }
+    .confirm-dialog__content { gap: 24px; padding: 32px 24px; }
+    .confirm-dialog__text { font-size: 24px; }
+}

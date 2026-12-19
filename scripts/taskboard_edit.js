@@ -105,6 +105,7 @@ async function saveTaskEdit(taskId) {
         renderBoard();
     } catch (e) {
         console.error('Error saving task:', e);
+        showErrorToast('Task could not be saved');
         okButton.disabled = false;
     }
 }
@@ -141,10 +142,13 @@ function buildTaskObject() {
 
 /**
  * Callback for successful task creation on the board page.
+ * @param {HTMLButtonElement} createButton - Create Task button, locked while saving.
  * @returns {void}
  */
-function handleTaskCreatedSuccess() {
+function handleTaskCreatedSuccess(createButton) {
     closeAddTaskModal();
+    createButton.disabled = false;
+    showToast('Task added to board', { icon: true });
 }
 
 /* ==========================================================================
@@ -326,21 +330,22 @@ function clearTaskFromCache(taskId) {
 }
 
 /**
- * Shows a confirmation toast, then deletes the task on confirm.
+ * Asks for confirmation, then deletes the task.
+ * The task leaves the cache only after Firebase removed it.
  * @async
  * @param {string} taskId
  * @returns {Promise<void>}
  */
 async function deleteTask(taskId) {
-    showDeleteToast(async () => {
+    showDeleteConfirm(async () => {
         try {
             await firebase.database().ref('tasks/' + taskId).remove();
-            showSuccessToast('Task gelöscht');
+            clearTaskFromCache(taskId);
+            showToast('Task deleted');
         } catch (error) {
             console.error('Failed to delete task:', error);
-            showSuccessToast('Task konnte nicht gelöscht werden');
+            showErrorToast('Task could not be deleted');
         } finally {
-            clearTaskFromCache(taskId);
             closeTaskDetail();
             renderBoard();
         }

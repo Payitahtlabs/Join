@@ -157,27 +157,6 @@ body {
 }
 
 /* =========================================================
-   SUCCESS TOAST
-========================================================= */
-.task_success_toast {
-    position: fixed;
-    left: 50%;
-    bottom: -120px;
-    transform: translateX(-50%);
-    padding: 16px 32px;
-    border-radius: 12px;
-    background: #2A3647;
-    color: white;
-    font-size: 18px;
-    z-index: 9999;
-    transition: bottom 300ms ease;
-}
-
-.task_success_toast.show {
-    bottom: 50%;
-}
-
-/* =========================================================
    RESPONSIBILITY
 ========================================================= */
 @media (max-width: 1280px) {

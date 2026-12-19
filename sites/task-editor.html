@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../styles/summary.css" />
   <link rel="stylesheet" href="../styles/task-form.css" />
   <link rel="stylesheet" href="../styles/task-editor.css" />
+  <link rel="stylesheet" href="../styles/toast.css" />
   <link rel="stylesheet" href="../styles/sidebar.css" />
   <link rel="stylesheet" href="../styles/fonts.css" />
   <link rel="stylesheet" href="../style.css">
@@ -203,8 +204,9 @@
     </nav>
   </div>
 
-  <div id="taskSuccessToast" class="task_success_toast" role="status" aria-live="polite">
-    Task added to board
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="toast__text"></span>
+    <span class="toast__icon" aria-hidden="true"></span>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -216,6 +218,7 @@
   <script src="../scripts/user-context.js"></script>
   <script src="../scripts/board-statuses.js"></script>
   <script src="../scripts/task-categories.js"></script>
+  <script src="../scripts/toast.js"></script>
   <script src="../scripts/taskeditor.js"></script>
   <script src="../scripts/taskeditorSelections.js"></script>
   <script src="../scripts/taskeditorSubtasks.js"></script>

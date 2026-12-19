@@ -165,10 +165,10 @@ function handleCreateTaskClick(e, form) {
     let btn = e.currentTarget;
 
     btn.disabled = true;
-    saveTaskToFirebase(task)
-        .then(handleTaskCreatedSuccess)
-        .catch(handleFirebaseError)
-        .finally(() => { btn.disabled = false; });
+    saveTaskToFirebase(task).then(
+        () => handleTaskCreatedSuccess(btn),
+        error => handleTaskSaveError(error, btn)
+    );
 }
 
 /**
@@ -231,48 +231,39 @@ function buildTaskObject() {
 }
 
 /**
- * Handles the successful task creation workflow.
- * Closes the modal, displays a success notification,
- * and redirects the user to the task board.
+ * Handles the successful task creation on the add task page.
+ * Create Task stays locked until the board opens, so a second click saves nothing.
  *
  * @returns {void}
  */
 function handleTaskCreatedSuccess() {
     closeAddTaskModal();
-    showTaskSuccessToast();
+    showToast("Task added to board", { icon: true, slide: true, duration: 0 });
     redirectToBoardAfterDelay();
 }
 
 /**
- * Displays the task creation success toast notification.
- *
- * @returns {void}
- */
-function showTaskSuccessToast() {
-    let toast = document.getElementById("taskSuccessToast");
-    toast.classList.add("show");
-    document.body.style.pointerEvents = "none";
-}
-
-/**
- * Redirects the user to the task board after a short delay.
+ * Opens the task board once the success message has been visible long enough.
  *
  * @returns {void}
  */
 function redirectToBoardAfterDelay() {
     setTimeout(() => {
         window.location.href = "./taskboard.html";
-    }, 2200);
+    }, getToastSuccessDuration());
 }
 
 /**
- * Handles Firebase save errors by logging them to the console.
+ * Tells the user that the task was not saved and unlocks Create Task again.
  *
- * @param {Error} err - Error object returned by Firebase.
+ * @param {Error} error - Error object returned by Firebase.
+ * @param {HTMLButtonElement} createButton - Create Task button, locked while saving.
  * @returns {void}
  */
-function handleFirebaseError(err) {
-    console.error("Firebase error:", err);
+function handleTaskSaveError(error, createButton) {
+    console.error("Firebase error:", error);
+    showErrorToast("Task could not be saved");
+    createButton.disabled = false;
 }
 
 // MODAL
