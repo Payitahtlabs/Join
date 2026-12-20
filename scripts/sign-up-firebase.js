@@ -1,3 +1,5 @@
+const SIGNUP_SUCCESS_MS = 1000;
+
 /**
  * Builds user data for persistence after successful sign-up.
  * @param {SignupFields} fields - Collected sign-up form fields.
@@ -11,7 +13,7 @@ function buildSignupUserData(fields, userId) {
 	return {
 		displayName,
 		userId,
-		email: fields.emailInput.value.trim(),
+		email: fields.emailInput.value.trim().toLowerCase(),
 		color: getAvatarColorFromName(displayName),
 		createdAt: Date.now(),
 	};
@@ -48,7 +50,7 @@ async function persistSignupUser(credential, fields) {
  */
 async function performSignup(fields) {
 	const credential = await firebase.auth().createUserWithEmailAndPassword(
-		fields.emailInput.value.trim(),
+		fields.emailInput.value.trim().toLowerCase(),
 		fields.passwordInput.value.trim()
 	);
 	await persistSignupUser(credential, fields);
@@ -60,32 +62,13 @@ async function performSignup(fields) {
 
 
 /**
- * Displays the success overlay and redirects back to login.
+ * Shows the success message and returns to the login page afterwards.
  * @category Sign-Up
  * @subcategory UI & Init
  */
 function showSuccessAnimation() {
-	const overlay = document.getElementById('success-overlay');
-	if (!overlay) {
-		redirectToLoginWithSplashSkip();
-		return;
-	}
-
-	overlay.classList.remove('d-none');
-	animateSignupSuccessMessage(overlay);
-	setTimeout(redirectToLoginWithSplashSkip, 1000);
-}
-
-
-/**
- * Starts the success message animation in the overlay.
- * @param {HTMLElement} overlay - Success overlay element.
- * @category Sign-Up
- * @subcategory UI & Init
- */
-function animateSignupSuccessMessage(overlay) {
-	const message = overlay.querySelector('.success-message');
-	if (message) message.classList.add('slide-in-bottom');
+	showToast('You Signed Up successfully', { slide: true, duration: 0 });
+	setTimeout(redirectToLoginWithSplashSkip, SIGNUP_SUCCESS_MS);
 }
 
 

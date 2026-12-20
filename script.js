@@ -47,25 +47,25 @@ function clearFieldError(input, message) {
  * @subcategory UI & Init
  */
 function initPasswordToggles() {
-	document.querySelectorAll('input[type="password"]').forEach(setupPasswordToggle);
+	document.querySelectorAll('.password-toggle').forEach(setupPasswordToggle);
 }
 
 
 /**
- * Wires a password input with toggle icons.
- * @param {HTMLInputElement} input - Password input to toggle.
+ * Wires a toggle button with its password input.
+ * @param {HTMLButtonElement} toggle - Button that shows or hides the password.
  * @category Shared
  * @subcategory UI & Init
  */
-function setupPasswordToggle(input) {
-	const wrapper = input.closest('.input-field');
-	const iconBox = wrapper ? wrapper.querySelector('.input-icon') : null;
-	const icon = iconBox ? iconBox.querySelector('img') : null;
-	if (!iconBox || !icon) return;
+function setupPasswordToggle(toggle) {
+	const wrapper = toggle.closest('.input-field');
+	const input = wrapper ? wrapper.querySelector('input') : null;
+	const icon = toggle.querySelector('img');
+	if (!input || !icon) return;
+
 	const iconSources = getPasswordIconSources(icon);
-	iconBox.classList.add('password-toggle');
-	bindPasswordToggleEvents(iconBox, input, icon, iconSources);
-	updatePasswordIcon(input, icon, iconSources);
+	bindPasswordToggleEvents(toggle, input, icon, iconSources);
+	updatePasswordToggle(toggle, input, icon, iconSources);
 }
 
 
@@ -94,38 +94,40 @@ function getPasswordIconSources(icon) {
 
 
 /**
- * Updates the password icon based on current input value and visibility state.
+ * Updates button state and icon for the current input value and visibility.
+ * @param {HTMLButtonElement} toggle - Button that shows or hides the password.
  * @param {HTMLInputElement} input - Password input element.
  * @param {HTMLImageElement} icon - Icon element to update.
  * @param {PasswordIconSources} iconSources - Icon source map.
  * @category Shared
  * @subcategory UI & Init
  */
-function updatePasswordIcon(input, icon, iconSources) {
-	if (!input.value) {
-		icon.src = iconSources.lockSrc;
-		return;
-	}
-	icon.src = input.type === 'password' ? iconSources.offSrc : iconSources.onSrc;
+function updatePasswordToggle(toggle, input, icon, iconSources) {
+	if (!input.value) input.type = 'password';
+	const isVisible = input.type === 'text';
+	toggle.disabled = !input.value;
+	toggle.setAttribute('aria-pressed', String(isVisible));
+	if (!input.value) icon.src = iconSources.lockSrc;
+	else icon.src = isVisible ? iconSources.onSrc : iconSources.offSrc;
 }
 
 
 /**
- * Binds click and input events for password visibility toggling.
- * @param {HTMLElement} iconBox - Clickable icon wrapper.
+ * Binds press, click and input events for password visibility toggling.
+ * @param {HTMLButtonElement} toggle - Button that shows or hides the password.
  * @param {HTMLInputElement} input - Password input element.
  * @param {HTMLImageElement} icon - Icon element to update.
  * @param {PasswordIconSources} iconSources - Icon source map.
  * @category Shared
  * @subcategory UI & Init
  */
-function bindPasswordToggleEvents(iconBox, input, icon, iconSources) {
-	iconBox.addEventListener('click', () => {
-		if (!input.value) return;
+function bindPasswordToggleEvents(toggle, input, icon, iconSources) {
+	toggle.addEventListener('mousedown', (event) => event.preventDefault());
+	toggle.addEventListener('click', () => {
 		input.type = input.type === 'password' ? 'text' : 'password';
-		updatePasswordIcon(input, icon, iconSources);
+		updatePasswordToggle(toggle, input, icon, iconSources);
 	});
-	input.addEventListener('input', () => updatePasswordIcon(input, icon, iconSources));
+	input.addEventListener('input', () => updatePasswordToggle(toggle, input, icon, iconSources));
 }
 
 

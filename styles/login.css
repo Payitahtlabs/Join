@@ -245,7 +245,17 @@ button {
 }
 
 .input-icon.password-toggle {
+	border-radius: 4px;
 	cursor: pointer;
+}
+
+.input-icon.password-toggle:disabled {
+	pointer-events: none;
+}
+
+.input-icon.password-toggle:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
 .input-icon img {
@@ -277,46 +287,6 @@ button {
 
 .d-none {
 	display: none !important;
-}
-
-#success-overlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	z-index: 9999;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background-color: rgba(0, 0, 0, 0.1);
-}
-
-#success-overlay .success-message {
-	background: #2a3647;
-	color: #ffffff;
-	padding: 14px 24px;
-	border-radius: 20px;
-	box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
-	font-size: 20px;
-	font-weight: 400;
-	max-width: 80%;
-	text-align: center;
-}
-
-.slide-in-bottom {
-	animation: slide-up 0.5s ease-in-out forwards;
-}
-
-@keyframes slide-up {
-	0% {
-		transform: translateY(100vh);
-		opacity: 0;
-	}
-	100% {
-		transform: translateY(0);
-		opacity: 1;
-	}
 }
 
 .login-actions {

@@ -52,6 +52,7 @@
 .checkbox-row {
 	display: flex;
 	align-items: center;
+	align-self: center;
 	justify-content: center;
 	gap: 8px;
 	margin-top: 14px;
@@ -60,6 +61,7 @@
 	color: var(--muted);
 	cursor: pointer;
 	flex-wrap: wrap;
+	-webkit-tap-highlight-color: transparent;
 }
 
 .checkbox-input {
@@ -114,7 +116,17 @@
 }
 
 .signup-actions {
+	position: relative;
 	margin-top: calc(var(--card-gap) - 24px);
+}
+
+.signup-page .toast {
+	width: min(312px, calc(100vw - 16px));
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.15), 0 0 0 100vmax rgba(0, 0, 0, 0.25);
+}
+
+.signup-page .toast--slide {
+	animation-duration: 200ms;
 }
 
 .signup-actions .btn {
@@ -185,23 +197,15 @@
 		margin-top: 30px;
 	}
 
-	#success-overlay .success-message {
-		--success-stop-offset: 300px;
+	.signup-page .page-shell {
+		overflow-y: clip;
 	}
 
-	.slide-in-bottom {
-		animation: slide-up-mobile 0.5s ease-in-out forwards;
-	}
-
-	@keyframes slide-up-mobile {
-		0% {
-			transform: translateY(100vh);
-			opacity: 0;
-		}
-		100% {
-			transform: translateY(var(--success-stop-offset));
-			opacity: 1;
-		}
+	.signup-page .toast {
+		position: absolute;
+		top: calc(50% - 11px);
+		width: min(326px, calc(100vw - 16px));
+		box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
 	}
 }
 

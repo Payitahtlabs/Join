@@ -1,18 +1,21 @@
 /**
- * Validates sign-up inputs and shows inline errors.
+ * Validates all sign-up fields and focuses the first invalid one.
  * @param {SignupFields} fields - Collected sign-up form fields.
- * @returns {boolean} True if all sign-up fields are valid.
+ * @returns {boolean} True when every field is valid.
  * @category Sign-Up
  * @subcategory Validation
  */
 function validateSignupFields(fields) {
-	let isValid = true;
-	if (!validateNameField(fields)) isValid = false;
-	if (!validateEmailField(fields)) isValid = false;
-	if (!validatePasswordField(fields)) isValid = false;
-	if (!validateConfirmField(fields)) isValid = false;
-	if (!validatePrivacyField(fields)) isValid = false;
-	return isValid;
+	const checks = [
+		[validateNameField, fields.nameInput],
+		[validateEmailField, fields.emailInput],
+		[validatePasswordField, fields.passwordInput],
+		[validateConfirmField, fields.confirmInput],
+		[validatePrivacyField, fields.privacyInput],
+	];
+	const invalidInputs = checks.filter(([validate]) => !validate(fields)).map(([, input]) => input);
+	if (invalidInputs.length) invalidInputs[0].focus();
+	return invalidInputs.length === 0;
 }
 
 
@@ -92,7 +95,7 @@ function validateConfirmField(fields) {
 		return false;
 	}
 	if (password !== confirmPassword) {
-		setFieldError(fields.confirmInput, fields.confirmMessage, 'Passwords do not match.');
+		setFieldError(fields.confirmInput, fields.confirmMessage, "Your passwords don't match. Please try again.");
 		return false;
 	}
 	clearFieldError(fields.confirmInput, fields.confirmMessage);

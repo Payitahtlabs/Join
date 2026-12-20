@@ -95,107 +95,75 @@ function initMessageVisibility(fields) {
 
 
 /**
- * Binds input handling for one sign-up field.
- * @param {HTMLInputElement} input - Input element to bind.
- * @param {HTMLElement} message - Matching validation message element.
- * @param {() => void} updateState - Callback to refresh submit state.
+ * Clears a field error as soon as the user types.
+ * @param {HTMLInputElement} input - Input to observe.
+ * @param {HTMLElement} message - Field-level message element.
  * @category Sign-Up
  * @subcategory UI & Init
  */
-function bindSignupInputField(input, message, updateState) {
-	input.addEventListener('input', () => {
-		clearFieldError(input, message);
-		updateState();
-	});
+function bindSignupInputField(input, message) {
+	input.addEventListener('input', () => clearFieldError(input, message));
 }
 
 
 /**
- * Binds blur validation for one sign-up input.
- * @param {HTMLInputElement} input - Input element to validate on blur.
+ * Validates a filled field as soon as the user leaves it.
+ * @param {HTMLInputElement} input - Input to observe.
  * @param {(fields: SignupFields) => boolean} validateField - Field validator.
- * @param {SignupFields} fields - Full sign-up field set.
- * @param {() => void} updateState - Callback to refresh submit state.
+ * @param {SignupFields} fields - Collected sign-up form fields.
  * @category Sign-Up
  * @subcategory UI & Init
  */
-function bindSignupBlurField(input, validateField, fields, updateState) {
+function bindSignupBlurField(input, validateField, fields) {
 	input.addEventListener('blur', () => {
-		validateField(fields);
-		updateState();
+		if (input.value.trim()) validateField(fields);
 	});
 }
 
 
 /**
- * Binds privacy checkbox behavior and button state updates.
+ * Binds the privacy checkbox to the submit button state.
  * @param {SignupFields} fields - Collected sign-up form fields.
- * @param {() => void} updateState - Callback to refresh submit state.
  * @category Sign-Up
  * @subcategory UI & Init
  */
-function bindPrivacyField(fields, updateState) {
+function bindPrivacyField(fields) {
 	fields.privacyInput.addEventListener('change', () => {
 		if (fields.privacyInput.checked) clearFieldError(fields.privacyInput, fields.privacyMessage);
-		updateState();
+		updateSignupButtonState(fields);
 	});
 }
 
 
 /**
- * Binds events to update sign-up form button state.
+ * Binds all sign-up field events.
  * @param {SignupFields} fields - Collected sign-up form fields.
  * @category Sign-Up
  * @subcategory UI & Init
  */
 function bindSignupFieldEvents(fields) {
-	const updateState = () => updateSignupButtonState(fields);
 	initMessageVisibility(fields);
-	bindSignupInputField(fields.nameInput, fields.nameMessage, updateState);
-	bindSignupInputField(fields.emailInput, fields.emailMessage, updateState);
-	bindSignupInputField(fields.passwordInput, fields.passwordMessage, updateState);
-	bindSignupInputField(fields.confirmInput, fields.confirmMessage, updateState);
-	bindSignupBlurField(fields.nameInput, validateNameField, fields, updateState);
-	bindSignupBlurField(fields.emailInput, validateEmailField, fields, updateState);
-	bindSignupBlurField(fields.passwordInput, validatePasswordField, fields, updateState);
-	bindSignupBlurField(fields.confirmInput, validateConfirmField, fields, updateState);
-	bindPrivacyField(fields, updateState);
+	bindSignupInputField(fields.nameInput, fields.nameMessage);
+	bindSignupInputField(fields.emailInput, fields.emailMessage);
+	bindSignupInputField(fields.passwordInput, fields.passwordMessage);
+	bindSignupInputField(fields.confirmInput, fields.confirmMessage);
+	bindSignupBlurField(fields.emailInput, validateEmailField, fields);
+	bindSignupBlurField(fields.passwordInput, validatePasswordField, fields);
+	bindSignupBlurField(fields.confirmInput, validateConfirmField, fields);
+	bindPrivacyField(fields);
 	updateSignupButtonState(fields);
 }
 
 
 /**
- * Enables/disables the sign-up button based on form validity.
+ * Locks the submit button until the privacy policy is accepted.
  * @param {SignupFields} fields - Collected sign-up form fields.
  * @category Sign-Up
  * @subcategory UI & Init
  */
 function updateSignupButtonState(fields) {
-	const isValid = isSignupInputReady(fields);
 	const isLoading = fields.submitButton.dataset.loading === '1';
-	fields.submitButton.disabled = isLoading || !isValid;
-}
-
-
-/**
- * Checks if required inputs are filled and valid.
- * @param {SignupFields} fields - Collected sign-up form fields.
- * @returns {boolean} True if all required inputs are valid.
- * @category Sign-Up
- * @subcategory Validation
- */
-function isSignupInputReady(fields) {
-	const name = fields.nameInput.value.trim();
-	const email = fields.emailInput.value.trim();
-	const password = fields.passwordInput.value.trim();
-	const confirmPassword = fields.confirmInput.value.trim();
-
-	return (
-		name.length > 0 &&
-		isEmailValid(email) &&
-		password.length >= 6 &&
-		password === confirmPassword
-	);
+	fields.submitButton.disabled = isLoading || !fields.privacyInput.checked;
 }
 
 

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../styles/fonts.css" />
     <link rel="stylesheet" href="../styles/assets.css" />
+    <link rel="stylesheet" href="../styles/toast.css" />
     <link rel="stylesheet" href="../styles/login.css" />
     <link rel="stylesheet" href="../styles/login-responsive.css" />
     <link rel="stylesheet" href="../styles/signup.css" />
@@ -46,17 +47,17 @@
 
             <label class="input-field">
               <input type="password" name="password" placeholder="Password" autocomplete="new-password" aria-label="Password" />
-              <span class="input-icon" aria-hidden="true">
+              <button class="input-icon password-toggle" type="button" aria-label="Show password" aria-pressed="false" disabled>
                 <img src="../assets/icons/lock.svg" alt="" />
-              </span>
+              </button>
               <p id="msg-password" class="field-message" role="alert"></p>
             </label>
 
             <label class="input-field">
               <input type="password" name="confirmPassword" placeholder="Confirm Password" autocomplete="new-password" aria-label="Confirm password" />
-              <span class="input-icon" aria-hidden="true">
+              <button class="input-icon password-toggle" type="button" aria-label="Show password" aria-pressed="false" disabled>
                 <img src="../assets/icons/lock.svg" alt="" />
-              </span>
+              </button>
               <p id="msg-confirmPassword" class="field-message" role="alert"></p>
             </label>
 
@@ -72,6 +73,10 @@
 
             <div class="login-actions signup-actions">
               <button class="btn btn-dark" type="submit" disabled>Sign up</button>
+              <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+                <span class="toast__text"></span>
+                <span class="toast__icon" aria-hidden="true"></span>
+              </div>
             </div>
           </form>
         </section>
@@ -83,10 +88,6 @@
       </footer>
     </div>
 
-    <div id="success-overlay" class="d-none" aria-hidden="true">
-      <span class="success-message">You signed up successfully</span>
-    </div>
-
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -95,6 +96,7 @@
     <script src="../scripts/db.js"></script>
     <script src="../script.js"></script>
     <script src="../scripts/avatar-utils.js"></script>
+    <script src="../scripts/toast.js"></script>
     <script src="../scripts/sign-up-fields.js"></script>
     <script src="../scripts/sign-up-validation.js"></script>
     <script src="../scripts/sign-up-firebase.js"></script>

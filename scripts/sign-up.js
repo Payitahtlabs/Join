@@ -74,7 +74,6 @@ async function submitSignupWithLoading(fields) {
 		await performSignup(fields);
 	} catch (error) {
 		setFieldError(fields.emailInput, fields.emailMessage, getAuthErrorMessage(error));
-	} finally {
 		setLoadingState(fields, false);
 	}
 }

@@ -47,19 +47,17 @@ function getLoginFields(form) {
 
 
 /**
- * Binds events to update login form button state.
+ * Binds events that reset login feedback while typing.
  * @param {LoginFields} fields - Collected login form fields.
  * @category Login
  * @subcategory UI & Init
  */
 function bindLoginFieldEvents(fields) {
-	const updateState = () => updateLoginButtonState(fields);
 	initLoginMessageVisibility(fields);
-	bindLoginInputField(fields.emailInput, fields.emailMessage, fields, updateState);
-	bindLoginInputField(fields.passwordInput, fields.passwordMessage, fields, updateState);
-	bindLoginBlurField(fields.emailInput, validateLoginEmailField, fields, updateState);
-	bindLoginBlurField(fields.passwordInput, validateLoginPasswordField, fields, updateState);
-	updateLoginButtonState(fields);
+	bindLoginInputField(fields.emailInput, fields.emailMessage, fields);
+	bindLoginInputField(fields.passwordInput, fields.passwordMessage, fields);
+	bindLoginBlurField(fields.emailInput, validateLoginEmailField, fields);
+	bindLoginBlurField(fields.passwordInput, validateLoginPasswordField, fields);
 }
 
 
@@ -77,36 +75,32 @@ function initLoginMessageVisibility(fields) {
 
 
 /**
- * Binds a login input to reset feedback and re-evaluate submit state.
+ * Binds a login input to reset feedback while typing.
  * @param {HTMLInputElement} input - Input to observe.
  * @param {HTMLElement} message - Field-level message element.
  * @param {LoginFields} fields - Collected login form fields.
- * @param {() => void} updateState - Callback to refresh submit state.
  * @category Login
  * @subcategory UI & Init
  */
-function bindLoginInputField(input, message, fields, updateState) {
+function bindLoginInputField(input, message, fields) {
 	input.addEventListener('input', () => {
 		clearFieldError(input, message);
 		setFormMessage(fields.authMessage, '');
-		updateState();
 	});
 }
 
 
 /**
- * Binds on-blur validation for a login input field.
- * @param {HTMLInputElement} input - Input to validate.
+ * Validates a filled login field as soon as the user leaves it.
+ * @param {HTMLInputElement} input - Input to observe.
  * @param {(fields: LoginFields) => boolean} validateField - Field validator.
  * @param {LoginFields} fields - Collected login form fields.
- * @param {() => void} updateState - Callback to refresh submit state.
  * @category Login
  * @subcategory UI & Init
  */
-function bindLoginBlurField(input, validateField, fields, updateState) {
+function bindLoginBlurField(input, validateField, fields) {
 	input.addEventListener('blur', () => {
-		validateField(fields);
-		updateState();
+		if (input.value.trim()) validateField(fields);
 	});
 }
 
@@ -121,31 +115,6 @@ function clearLoginFeedback(fields) {
 	clearFieldError(fields.emailInput, fields.emailMessage);
 	clearFieldError(fields.passwordInput, fields.passwordMessage);
 	setFormMessage(fields.authMessage, '');
-}
-
-
-/**
- * Enables/disables the login button based on form validity.
- * @param {LoginFields} fields - Collected login form fields.
- * @category Login
- * @subcategory UI & Init
- */
-function updateLoginButtonState(fields) {
-	const isValid = isLoginInputValid(fields);
-	const isLoading = fields.submitButton.dataset.loading === '1';
-	fields.submitButton.disabled = isLoading || !isValid;
-}
-
-
-/**
- * Validates login inputs.
- * @param {LoginFields} fields - Collected login form fields.
- * @returns {boolean} True if the login inputs are valid.
- * @category Login
- * @subcategory Validation
- */
-function isLoginInputValid(fields) {
-	return isEmailValid(fields.emailInput.value) && fields.passwordInput.value.trim().length >= 6;
 }
 
 
@@ -173,19 +142,18 @@ async function handleLoginSubmit(event, fields) {
 
 
 /**
- * Performs pre-submit validation and sets UI feedback on failure.
+ * Validates both fields before submit and focuses the first invalid one.
  * @param {LoginFields} fields - Collected login form fields.
  * @returns {boolean} True when login can be submitted.
  * @category Login
  * @subcategory Validation
  */
 function validateLoginBeforeSubmit(fields) {
-	let isValid = true;
-	if (!validateLoginEmailField(fields)) isValid = false;
-	if (!validateLoginPasswordField(fields)) isValid = false;
-	if (isValid) return true;
-	setFormMessage(fields.authMessage, 'Please fix the highlighted fields.');
-	return false;
+	const isEmailOk = validateLoginEmailField(fields);
+	const isPasswordOk = validateLoginPasswordField(fields);
+	if (!isEmailOk) fields.emailInput.focus();
+	else if (!isPasswordOk) fields.passwordInput.focus();
+	return isEmailOk && isPasswordOk;
 }
 
 
@@ -297,8 +265,7 @@ function setLoginFieldErrorState(fields, hasError) {
  * @subcategory UI & Init
  */
 function setLoadingState(fields, isLoading) {
-	fields.submitButton.dataset.loading = isLoading ? '1' : '0';
-	updateLoginButtonState(fields);
+	fields.submitButton.disabled = isLoading;
 }
 
 
