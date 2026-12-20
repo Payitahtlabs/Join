@@ -148,26 +148,26 @@ function setContactFormMessage(text) {
 
 
 /**
- * Computes a stable avatar color for a contact name.
- * @param {string} name - Contact name.
+ * Returns the avatar color of a contact: the stored one, else the color of its name.
+ * @param {{name?: string, color?: string} | null} contact - Contact data.
  * @returns {string} Hex color string.
  * @category Contacts
  * @subcategory UI & Init
  */
-function getContactAvatarColor(name) {
-	return getAvatarColorFromName(name);
+function getContactAvatarColor(contact) {
+	return getStoredAvatarColor(contact);
 }
 
 
 /**
  * Updates the avatar for add/edit modes.
  * @param {{avatar: HTMLElement | null, avatarText: HTMLElement | null} | null} elements - Overlay elements.
- * @param {string} name - Contact name.
+ * @param {{name?: string, color?: string} | null} contact - Contact data.
  * @param {boolean} useInitials - Whether to show initials.
  * @category Contacts
  * @subcategory UI & Init
  */
-function updateContactAvatar(elements, name, useInitials) {
+function updateContactAvatar(elements, contact, useInitials) {
 	if (!elements?.avatar || !elements.avatarText) return;
 	if (!useInitials) {
 		elements.avatar.classList.remove('has-initials');
@@ -175,14 +175,14 @@ function updateContactAvatar(elements, name, useInitials) {
 		elements.avatar.style.backgroundColor = '';
 		return;
 	}
-	const parts = name.trim().split(/\s+/).filter(Boolean);
+	const parts = String(contact?.name || '').trim().split(/\s+/).filter(Boolean);
 	let initials = '';
 	if (parts.length === 1) initials = parts[0].slice(0, 2);
 	if (parts.length > 1) initials = `${parts[0][0]}${parts[parts.length - 1][0]}`;
 	initials = initials.toUpperCase();
 	elements.avatarText.textContent = initials || 'U';
 	elements.avatar.classList.add('has-initials');
-	elements.avatar.style.backgroundColor = getContactAvatarColor(name);
+	elements.avatar.style.backgroundColor = getContactAvatarColor(contact);
 }
 
 
@@ -250,7 +250,7 @@ function prepareEditContactForm(fields, contactId) {
 async function hydrateEditContactForm(fields, contactId, contact) {
 	const data = contact || (await fetchContact(contactId));
 	applyContactToForm(fields, data);
-	updateContactAvatar(getContactOverlayElements(), data?.name || '', true);
+	updateContactAvatar(getContactOverlayElements(), data, true);
 }
 
 

@@ -50,3 +50,15 @@ function getAvatarColorFromName(name) {
 	const colorIndex = getAvatarNameHash(normalizedName) % AVATAR_COLOR_PALETTE.length;
 	return AVATAR_COLOR_PALETTE[colorIndex];
 }
+
+
+/**
+ * Returns the stored avatar color of an entry, or the color derived from its name.
+ * @param {{name?: string, color?: string} | null} entry - Contact or user data.
+ * @returns {string} Hex color string.
+ */
+function getStoredAvatarColor(entry) {
+	const storedColor = String(entry?.color || '').trim();
+	if (/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(storedColor)) return storedColor;
+	return getAvatarColorFromName(entry?.name);
+}

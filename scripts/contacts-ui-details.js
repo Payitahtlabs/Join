@@ -163,7 +163,7 @@ function createContactDetailsProfile(contact) {
   profile.className = "contact-details-profile";
   const avatar = document.createElement("div");
   avatar.className = "contact-details-avatar";
-  avatar.style.background = getContactAvatarColor(contact.name);
+  avatar.style.background = getContactAvatarColor(contact);
   avatar.textContent = getContactInitials(contact.name);
   profile.appendChild(avatar);
   profile.appendChild(createContactDetailsProfileInfo(contact));

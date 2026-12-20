@@ -58,8 +58,8 @@ async function resolveCurrentUserIdForContacts() {
 /**
  * Maps a user profile into a synthetic own-account contact object.
  * @param {string} userId - Firebase user id.
- * @param {{name?: string, email?: string, phone?: string, createdAt?: number} | null} userProfile - User profile data.
- * @returns {{id: string, name: string, email: string, phone: string, createdAt: number}} Own-account contact.
+ * @param {{name?: string, email?: string, phone?: string, color?: string, createdAt?: number} | null} userProfile - User profile data.
+ * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Own-account contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -69,6 +69,7 @@ function toOwnAccountContact(userId, userProfile) {
 		name: userProfile?.name || '',
 		email: userProfile?.email || '',
 		phone: userProfile?.phone || '',
+		color: userProfile?.color || '',
 		createdAt: userProfile?.createdAt || 0,
 	};
 }
@@ -113,7 +114,7 @@ function mergeOwnAccountContact(contacts, ownAccountContact) {
 /**
  * Updates the user profile behind an own-account contact.
  * @param {string} contactId - Own-account contact id.
- * @param {{name?: string, email?: string, phone?: string}} contact - Updated contact values.
+ * @param {{name?: string, email?: string, phone?: string, color?: string}} contact - Updated contact values.
  * @returns {Promise<void>} Resolves after update.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -126,6 +127,7 @@ async function updateOwnAccountContact(contactId, contact) {
 		email: contact?.email || '',
 		phone: contact?.phone || '',
 	};
+	if (contact?.color) payload.color = contact.color;
 	await db.ref(`users/${userId}`).update(payload);
 }
 
@@ -133,7 +135,7 @@ async function updateOwnAccountContact(contactId, contact) {
 /**
  * Fetches own-account contact fields by synthetic contact id.
  * @param {string} contactId - Own-account contact id.
- * @returns {Promise<{name: string, email: string, phone: string} | null>} Contact data.
+ * @returns {Promise<{id: string, name: string, email: string, phone: string, color: string, createdAt: number} | null>} Contact data.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -144,11 +146,7 @@ async function fetchOwnAccountContactById(contactId) {
 		const snapshot = await db.ref(`users/${userId}`).get();
 		const userProfile = snapshot.val();
 		if (!userProfile) return null;
-		return {
-			name: userProfile.name || '',
-			email: userProfile.email || '',
-			phone: userProfile.phone || '',
-		};
+		return toOwnAccountContact(userId, userProfile);
 	} catch (error) {
 		return null;
 	}

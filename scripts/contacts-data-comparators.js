@@ -12,6 +12,7 @@ function areContactsEqualByFields(leftContact, rightContact) {
 	if (leftContact.name !== rightContact.name) return false;
 	if (leftContact.email !== rightContact.email) return false;
 	if (leftContact.phone !== rightContact.phone) return false;
+	if ((leftContact.color || '') !== (rightContact.color || '')) return false;
 	return (leftContact.createdAt || 0) === (rightContact.createdAt || 0);
 }
 

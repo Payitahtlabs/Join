@@ -1,12 +1,12 @@
 /**
- * Validates email address format.
+ * Validates email address format: one @, no empty domain part, ending of two or more characters.
  * @param {string} value - Email address to validate.
  * @returns {boolean} True if the email format is valid.
  * @category Shared
  * @subcategory Validation
  */
 function isEmailValid(value) {
-	return /^\S+@\S+\.\S+$/.test((value || '').trim());
+	return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test((value || '').trim());
 }
 
 

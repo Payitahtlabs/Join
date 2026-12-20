@@ -43,8 +43,8 @@ function writeLocalContactsMap(contactsMap) {
 
 /**
  * Normalizes one cached contact item.
- * @param {{id: string, name?: string, email?: string, phone?: string, createdAt?: number}} item - Cached contact item.
- * @returns {{id: string, name: string, email: string, phone: string, createdAt: number}} Normalized cached contact.
+ * @param {{id: string, name?: string, email?: string, phone?: string, color?: string, createdAt?: number}} item - Cached contact item.
+ * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Normalized cached contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -54,6 +54,7 @@ function normalizeCachedContact(item) {
     name: item.name || "",
     email: item.email || "",
     phone: item.phone || "",
+    color: item.color || "",
     createdAt: item.createdAt || 0,
   };
 }
@@ -233,8 +234,8 @@ function sortContactsByName(contacts) {
 /**
  * Normalizes one contact map entry to render-safe fields.
  * @param {string} id - Contact id.
- * @param {{name?: string, email?: string, phone?: string, createdAt?: number}} value - Raw contact value.
- * @returns {{id: string, name: string, email: string, phone: string, createdAt: number}} Normalized contact.
+ * @param {{name?: string, email?: string, phone?: string, color?: string, createdAt?: number}} value - Raw contact value.
+ * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Normalized contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -244,13 +245,14 @@ function toNormalizedContact(id, value) {
     name: value?.name || "",
     email: value?.email || "",
     phone: value?.phone || "",
+    color: value?.color || "",
     createdAt: value?.createdAt || 0,
   };
 }
 
 /**
  * Initializes validation for the name input field.
- * Prevents entry of numbers and special characters, allowing only letters and hyphens.
+ * Prevents entry of numbers and special characters; letters of any language, spaces, hyphens, apostrophes and dots stay.
  * @category Contacts
  * @subcategory UI & Validation
  */
@@ -264,7 +266,7 @@ function initNameValidation() {
     const input = e.target;
     const cursorPosition = input.selectionStart;
 
-    const newValue = input.value.replace(/[^a-zA-ZäöüÄÖÜß \-]/g, "");
+    const newValue = input.value.replace(/[^\p{L}\p{M} '.\-]/gu, "");
 
     if (input.value !== newValue) {
       input.value = newValue;

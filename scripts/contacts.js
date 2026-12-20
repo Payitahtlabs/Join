@@ -69,13 +69,14 @@ function prepareAddContactForm(fields) {
 	fields.form.dataset.contactId = '';
 	fields.form.reset();
 	clearContactErrors(fields);
-	updateContactAvatar(getContactOverlayElements(), '', false);
+	updateContactAvatar(getContactOverlayElements(), null, false);
 	setContactFormMessage('');
 }
 
 
 /**
  * Builds a normalized payload from current form values.
+ * An existing contact keeps its avatar color; a new one gets the color of its name.
  * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
  * @returns {{name: string, email: string, phone: string, color: string}} Normalized contact payload.
  * @category Contacts
@@ -83,9 +84,10 @@ function prepareAddContactForm(fields) {
  */
 function getContactFormPayload(fields) {
 	const name = fields.nameInput.value.trim();
-	const email = fields.emailInput.value.trim();
+	const email = fields.emailInput.value.trim().toLowerCase();
 	const phone = fields.phoneInput.value.trim();
-	const color = getContactAvatarColor(name);
+	const existing = contactsState.find((contact) => contact.id === fields.form.dataset.contactId);
+	const color = getContactAvatarColor(existing || { name });
 	return { name, email, phone, color };
 }
 

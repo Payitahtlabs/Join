@@ -70,7 +70,7 @@ function bindContactSelection(box, contactId) {
 
 /**
  * Creates the avatar node for a contact list row.
- * @param {{name?: string}} contact - Contact data.
+ * @param {{name?: string, color?: string}} contact - Contact data.
  * @returns {HTMLDivElement} Avatar element.
  * @category Contacts
  * @subcategory UI & Init
@@ -78,7 +78,7 @@ function bindContactSelection(box, contactId) {
 function createContactAvatarNode(contact) {
   const avatar = document.createElement("div");
   avatar.className = "contact-logo";
-  avatar.style.background = getContactAvatarColor(contact.name);
+  avatar.style.background = getContactAvatarColor(contact);
   avatar.textContent = getContactInitials(contact.name);
   return avatar;
 }
