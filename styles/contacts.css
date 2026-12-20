@@ -1,4 +1,5 @@
 @import url('./contacts-core.css');
+@import url('./contacts-overlay.css');
 @import url('./contacts-layout.css');
 @import url('./contacts-breakpoints-desktop.css');
 @import url('./contacts-breakpoints-mobile.css');

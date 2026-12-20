@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="../styles/sidebar.css" />
     <link rel="stylesheet" href="../styles/fonts.css" />
     <link rel="stylesheet" href="../styles/assets.css" />
+    <link rel="stylesheet" href="../styles/toast.css" />
+    <link rel="stylesheet" href="../styles/confirm-dialog.css" />
     <link rel="stylesheet" href="../styles/contacts.css" />
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../assets/img/join_logo_dark.svg" />
@@ -74,14 +76,8 @@
         </div>
       </section>
     </main>
-    <div id="contact-overlay" class="contact-overlay" aria-hidden="true">
-      <div class="contact-overlay__backdrop" data-contact-overlay-close></div>
-      <div
-        class="contact-overlay__panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="contact-overlay-title"
-      >
+    <dialog id="contact-overlay" class="contact-overlay" aria-labelledby="contact-overlay-title">
+      <div class="contact-overlay__panel">
         <button
           class="contact-overlay__close"
           type="button"
@@ -162,9 +158,19 @@
           </div>
         </div>
       </div>
-    </div>
-    <div id="contact-success-toast" class="contact-toast" role="status" aria-live="polite" aria-hidden="true">
-      Contact successfully created
+    </dialog>
+    <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title">
+      <div class="confirm-dialog__content">
+        <p id="delete-dialog-title" class="confirm-dialog__text">Delete this contact?</p>
+        <div class="confirm-dialog__actions">
+          <button type="button" class="contact-overlay__btn contact-overlay__btn--ghost" data-confirm="cancel">Cancel</button>
+          <button type="button" class="contact-overlay__btn contact-overlay__btn--primary" data-confirm="delete">Delete</button>
+        </div>
+      </div>
+    </dialog>
+    <div id="toast" class="toast toast--contact" role="status" aria-live="polite" hidden>
+      <span class="toast__text"></span>
+      <span class="toast__icon" aria-hidden="true"></span>
     </div>
 
     <aside>
@@ -222,6 +228,8 @@
     <script defer src="../scripts/contacts-data-task-cleanup.js"></script>
     <script defer src="../scripts/contacts-data-comparators.js"></script>
     <script defer src="../scripts/contacts-data.js"></script>
+    <script defer src="../scripts/toast.js"></script>
+    <script defer src="../scripts/confirm-dialog.js"></script>
     <script defer src="../scripts/contacts-overlay-utils.js"></script>
     <script defer src="../scripts/contacts-ui-details.js"></script>
     <script defer src="../scripts/contacts-ui.js"></script>

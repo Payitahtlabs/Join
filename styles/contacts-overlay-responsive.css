@@ -36,12 +36,14 @@
     transform: translateY(100vh);
   }
 
-  .contact-overlay.is-open .contact-overlay__panel {
+  .contact-overlay[open] .contact-overlay__panel {
     transform: translateY(0);
   }
 
-  .contact-overlay.is-instant .contact-overlay__panel {
-    transition: none;
+  @starting-style {
+    .contact-overlay[open] .contact-overlay__panel {
+      transform: translateY(100vh);
+    }
   }
 
   .contact-overlay__close {
@@ -172,5 +174,22 @@
 @media (max-width: 576px) and (max-height: 639px) {
   .contact-overlay__panel {
     border-radius: 14px;
+  }
+}
+
+@media (pointer: coarse) {
+  .contact-overlay {
+    top: var(--contact-viewport-top, 0px);
+    bottom: auto;
+    height: var(--contact-viewport-height, 100%);
+  }
+
+  .contact-overlay.is-keyboard-open {
+    --contact-overlay-grow: 0px;
+    padding-block: 8px;
+  }
+
+  .contact-overlay.is-keyboard-open .contact-overlay__panel {
+    max-height: 100%;
   }
 }

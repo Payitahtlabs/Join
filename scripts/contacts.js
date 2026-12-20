@@ -1,3 +1,6 @@
+const CONTACT_TOAST_MS = 800;
+
+
 /**
  * Validates contact form fields and shows errors.
  * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
@@ -97,35 +100,63 @@ function getContactFormPayload(fields) {
  * @param {'add' | 'edit'} mode - Active form mode.
  * @param {string} contactId - Contact id for edit mode.
  * @param {{name: string, email: string, phone: string, color: string}} payload - Form payload.
- * @returns {Promise<boolean>} True when persistence succeeded.
+ * @returns {Promise<string>} Id of the saved contact, empty when nothing was saved.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function persistContactForm(mode, contactId, payload) {
-	if (mode !== 'edit') {
-		await saveContact({ ...payload, createdAt: Date.now() });
-		return true;
-	}
-	if (!contactId) return false;
+	if (mode !== 'edit') return saveContact({ ...payload, createdAt: Date.now() });
+	if (!contactId) return '';
 	await updateContact(contactId, payload);
-	return true;
+	return contactId;
 }
 
 
 /**
- * Deletes the current contact from the edit overlay context.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
- * @returns {Promise<void>} Resolves after delete flow completes.
+ * Shows a message next to the contact details.
+ * @param {string} message - Text to show.
+ * @param {number} [duration=CONTACT_TOAST_MS] - Visible time in ms.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function showContactToast(message, duration = CONTACT_TOAST_MS) {
+	const toast = document.getElementById('toast');
+	const details = document.getElementById('contact-details');
+	if (!toast || !details) return;
+	toast.style.setProperty('--contact-toast-left', `${details.getBoundingClientRect().left}px`);
+	showToast(message, { duration });
+}
+
+
+/**
+ * Scrolls the selected contact into view and moves the focus to its row.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function revealSelectedContact() {
+	const row = document.querySelector('.contact-box.is-selected');
+	if (!row) return;
+	row.scrollIntoView({ block: 'nearest' });
+	row.focus({ preventScroll: true });
+}
+
+
+/**
+ * Asks for confirmation, then deletes the contact and reports the result.
+ * @param {string} contactId - Contact id.
  * @category Contacts
  * @subcategory Firebase Logic
  */
-async function handleDeleteContactFromOverlay(fields) {
-	const contactId = fields.form.dataset.contactId;
+function requestContactDelete(contactId) {
 	if (!contactId) return;
-	await deleteContact(contactId);
-	await refreshContactsList();
-	fields.form.reset();
-	closeContactOverlay(true);
+	showDeleteConfirm(async () => {
+		await deleteContact(contactId);
+		await refreshContactsList();
+		closeContactOverlay(true);
+		const isDeleted = !contactsState.some((contact) => contact.id === contactId);
+		if (isDeleted) showContactToast('Contact deleted');
+		else showContactToast('The contact could not be deleted.', TOAST_ERROR_MS);
+	});
 }
 
 
@@ -139,13 +170,14 @@ async function handleDeleteContactFromOverlay(fields) {
 async function submitContactForm(fields) {
 	const mode = fields.form.dataset.mode || 'add';
 	const payload = getContactFormPayload(fields);
-	const contactId = fields.form.dataset.contactId;
-	const isPersisted = await persistContactForm(mode, contactId, payload);
-	if (!isPersisted) return false;
+	const savedId = await persistContactForm(mode, fields.form.dataset.contactId, payload);
+	if (!savedId) return false;
+	if (mode !== 'edit') selectedContactId = savedId;
 	await refreshContactsList();
 	fields.form.reset();
 	closeContactOverlay(true);
-	if (mode !== 'edit') showSuccessToast();
+	if (mode !== 'edit') showContactToast('Contact successfully created');
+	revealSelectedContact();
 	return true;
 }
 
@@ -159,19 +191,46 @@ function initContactOverlay() {
 	const trigger = document.getElementById('add-contact-btn');
 	const overlay = document.getElementById('contact-overlay');
 	if (!trigger || !overlay) return;
-
-	const closeTargets = overlay.querySelectorAll('[data-contact-overlay-close]');
-
 	trigger.addEventListener('click', () => {
 		setContactOverlayMode('add');
 		prepareAddContactForm(getContactFields());
 		openContactOverlay();
 	});
-
+	const closeTargets = overlay.querySelectorAll('[data-contact-overlay-close]');
 	closeTargets.forEach((node) => node.addEventListener('click', () => closeContactOverlay()));
-	window.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape') closeContactOverlay();
+	overlay.addEventListener('close', () => document.body.classList.remove('contact-overlay-open'));
+	bindContactOverlayOutsideClose(overlay);
+	bindContactOverlayViewport();
+}
+
+
+/**
+ * Closes the overlay on a click beside the panel; a drag that started inside does not count.
+ * @param {HTMLDialogElement} overlay - Contact overlay element.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function bindContactOverlayOutsideClose(overlay) {
+	let pressedOutside = false;
+	overlay.addEventListener('pointerdown', (event) => {
+		pressedOutside = event.target === overlay;
 	});
+	overlay.addEventListener('click', (event) => {
+		if (pressedOutside && event.target === overlay) closeContactOverlay();
+	});
+}
+
+
+/**
+ * Keeps the overlay inside the visible area while it changes.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function bindContactOverlayViewport() {
+	if (!window.visualViewport) return;
+	window.visualViewport.addEventListener('resize', syncContactOverlayViewport);
+	window.visualViewport.addEventListener('scroll', syncContactOverlayViewport);
+	syncContactOverlayViewport();
 }
 
 
@@ -186,7 +245,7 @@ function initContactForm() {
 	bindContactFieldEvents(fields);
 	const elements = getContactOverlayElements();
 	if (elements?.deleteButton) {
-		elements.deleteButton.addEventListener('click', () => handleDeleteContactFromOverlay(fields));
+		elements.deleteButton.addEventListener('click', () => requestContactDelete(fields.form.dataset.contactId));
 	}
 	initializeContactFormSubmit(fields);
 }

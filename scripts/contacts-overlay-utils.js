@@ -1,3 +1,7 @@
+const CONTACT_KEYBOARD_DEVICE_QUERY = '(hover: hover) and (pointer: fine)';
+const CONTACT_KEYBOARD_MIN_HEIGHT = 150;
+
+
 /**
  * Returns overlay elements used for add/edit states.
  * @returns {{overlay: HTMLElement, title: HTMLElement | null, subtitle: HTMLElement | null, submitLabel: HTMLElement | null, deleteButton: HTMLButtonElement | null, cancelButton: HTMLButtonElement | null, formMessage: HTMLElement | null, avatar: HTMLElement | null, avatarIcon: HTMLElement | null, avatarText: HTMLElement | null} | null}
@@ -23,76 +27,62 @@ function getContactOverlayElements() {
 
 
 /**
- * Opens the add contact overlay.
+ * Opens the contact overlay as a modal dialog.
  * @category Contacts
  * @subcategory UI & Init
  */
 function openContactOverlay() {
 	const overlay = document.getElementById('contact-overlay');
-	if (!overlay) return;
-	overlay.querySelector('.contact-overlay__panel').scrollTop = 0;
+	if (!overlay || overlay.open) return;
 	overlay.classList.remove('is-instant');
-	overlay.classList.add('is-open');
-	overlay.setAttribute('aria-hidden', 'false');
+	overlay.showModal();
+	overlay.querySelector('.contact-overlay__panel').scrollTop = 0;
 	document.body.classList.add('contact-overlay-open');
+	focusContactNameField(overlay);
 }
 
 
 /**
- * Closes the add contact overlay.
+ * Closes the contact overlay.
+ * @param {boolean} [immediate=false] - Skips the closing transition.
  * @category Contacts
  * @subcategory UI & Init
  */
 function closeContactOverlay(immediate = false) {
 	const overlay = document.getElementById('contact-overlay');
-	if (!overlay) return;
-	releaseContactOverlayFocus(overlay);
-	if (immediate) {
-		overlay.classList.add('is-instant');
-	}
-	overlay.classList.remove('is-open');
-	overlay.setAttribute('aria-hidden', 'true');
-	document.body.classList.remove('contact-overlay-open');
+	if (!overlay || !overlay.open) return;
+	overlay.classList.toggle('is-instant', immediate);
+	overlay.close();
 }
 
 
 /**
- * Moves focus out of the contact overlay before hiding it from assistive tech.
- * @param {HTMLElement} overlay - Contact overlay element.
+ * Puts the cursor behind the name on devices with a keyboard; touch devices keep their keyboard closed.
+ * @param {HTMLDialogElement} overlay - Contact overlay element.
  * @category Contacts
  * @subcategory UI & Init
  */
-function releaseContactOverlayFocus(overlay) {
-	const activeElement = document.activeElement;
-	if (!activeElement || !overlay.contains(activeElement)) return;
-
-	if (typeof activeElement.blur === 'function') {
-		activeElement.blur();
-	}
-
-	if (overlay.contains(document.activeElement)) {
-		const addContactButton = document.getElementById('add-contact-btn');
-		if (addContactButton && typeof addContactButton.focus === 'function') {
-			addContactButton.focus();
-		}
-	}
+function focusContactNameField(overlay) {
+	if (!window.matchMedia(CONTACT_KEYBOARD_DEVICE_QUERY).matches) return;
+	const nameInput = overlay.querySelector('input[name="name"]');
+	nameInput.focus();
+	nameInput.setSelectionRange(nameInput.value.length, nameInput.value.length);
 }
 
 
 /**
- * Shows a temporary success toast after creating a contact.
+ * Fits the overlay into the visible area, which shrinks while an on-screen keyboard is open.
  * @category Contacts
  * @subcategory UI & Init
  */
-function showSuccessToast() {
-	const toast = document.getElementById('contact-success-toast');
-	if (!toast) return;
-	toast.setAttribute('aria-hidden', 'false');
-	toast.classList.add('show');
-	setTimeout(() => {
-		toast.classList.remove('show');
-		toast.setAttribute('aria-hidden', 'true');
-	}, 2000);
+function syncContactOverlayViewport() {
+	const overlay = document.getElementById('contact-overlay');
+	const viewport = window.visualViewport;
+	if (!overlay || !viewport) return;
+	overlay.style.setProperty('--contact-viewport-top', `${viewport.offsetTop}px`);
+	overlay.style.setProperty('--contact-viewport-height', `${viewport.height}px`);
+	const coveredHeight = document.documentElement.clientHeight - viewport.height;
+	overlay.classList.toggle('is-keyboard-open', coveredHeight > CONTACT_KEYBOARD_MIN_HEIGHT);
 }
 
 
@@ -189,10 +179,11 @@ function updateContactAvatar(elements, contact, useInitials) {
 /**
  * Updates overlay copy and actions for add/edit modes.
  * @param {'add' | 'edit'} mode - Overlay mode.
+ * @param {boolean} [canDelete=true] - Whether the edit mode offers "Delete".
  * @category Contacts
  * @subcategory UI & Init
  */
-function setContactOverlayMode(mode) {
+function setContactOverlayMode(mode, canDelete = true) {
 	const elements = getContactOverlayElements();
 	if (!elements) return;
 	const isEdit = mode === 'edit';
@@ -203,7 +194,7 @@ function setContactOverlayMode(mode) {
 		elements.subtitle.classList.toggle('is-hidden', isEdit);
 	}
 	if (elements.submitLabel) elements.submitLabel.textContent = isEdit ? 'Save' : 'Create contact';
-	elements.deleteButton?.classList.toggle('is-hidden', !isEdit);
+	elements.deleteButton?.classList.toggle('is-hidden', !isEdit || !canDelete);
 	elements.cancelButton?.classList.toggle('is-hidden', isEdit);
 }
 
@@ -263,7 +254,7 @@ async function hydrateEditContactForm(fields, contactId, contact) {
  * @subcategory UI & Init
  */
 async function openEditContactOverlay(contactId, contact) {
-	setContactOverlayMode('edit');
+	setContactOverlayMode('edit', !isSelfContactId(contactId));
 	const fields = getContactFields();
 	if (fields) {
 		prepareEditContactForm(fields, contactId);

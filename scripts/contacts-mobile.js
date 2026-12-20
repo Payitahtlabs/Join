@@ -116,6 +116,8 @@ function bindMobileMenuToggle(menuButton, actionMenu) {
 	if (!menuButton || !actionMenu) return;
 	menuButton.addEventListener('click', () => {
 		const isOpen = actionMenu.classList.contains('is-open');
+		const isOwnAccount = Boolean(isOwnAccountContact(getSelectedContact()));
+		document.getElementById('mobile-contact-menu-delete')?.classList.toggle('is-hidden', isOwnAccount);
 		setMobileContactActionMenuState(!isOpen);
 	});
 }
@@ -163,12 +165,11 @@ function bindMobileEditButton(editButton) {
  */
 function bindMobileDeleteButton(deleteButton) {
 	if (!deleteButton) return;
-	deleteButton.addEventListener('click', async () => {
+	deleteButton.addEventListener('click', () => {
 		const selectedContact = getSelectedContact();
 		if (!selectedContact) return;
 		setMobileContactActionMenuState(false);
-		await deleteContact(selectedContact.id);
-		await refreshContactsList();
+		requestContactDelete(selectedContact.id);
 	});
 }
 

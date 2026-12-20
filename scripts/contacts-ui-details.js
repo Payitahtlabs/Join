@@ -137,14 +137,10 @@ function createContactDetailsActions(contact) {
       openEditContactOverlay(contact.id, contact),
     ),
   );
+  if (isOwnAccountContact(contact)) return actions;
   actions.appendChild(
-    createContactDetailsAction(
-      "Delete",
-      "delete",
-      async () => {
-        await deleteContact(contact.id);
-        await refreshContactsList();
-      },
+    createContactDetailsAction("Delete", "delete", () =>
+      requestContactDelete(contact.id),
     ),
   );
   return actions;

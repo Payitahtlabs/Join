@@ -129,20 +129,22 @@ function createLocalContactId() {
 /**
  * Saves a new contact to the database.
  * @param {{name: string, email: string, phone: string}} contact - Contact data.
- * @returns {Promise<void>} Resolves after saving completes.
+ * @returns {Promise<string>} Id of the new contact.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function saveContact(contact) {
   if (hasDb()) {
     try {
-      await db.ref("contacts").push(contact);
-      return;
+      const reference = await db.ref("contacts").push(contact);
+      return reference.key;
     } catch (error) {}
   }
+  const contactId = createLocalContactId();
   const contactsMap = readLocalContactsMap();
-  contactsMap[createLocalContactId()] = contact;
+  contactsMap[contactId] = contact;
   writeLocalContactsMap(contactsMap);
+  return contactId;
 }
 
 /**
