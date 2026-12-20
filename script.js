@@ -294,3 +294,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	initLogoutLinks();
 });
+
+
+/**
+ * Lets iOS Safari end the pressed state of a button when the touch ends.
+ * @category Shared
+ * @subcategory UI & Init
+ */
+function enableTouchPressedState() {
+	document.addEventListener('touchstart', () => {}, { passive: true });
+}
+
+enableTouchPressedState();

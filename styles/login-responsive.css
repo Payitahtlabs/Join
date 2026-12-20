@@ -1,12 +1,12 @@
 @media (max-width: 768px) {
-	body.login-page {
-		min-height: 100vh;
-		height: auto;
-		overflow-y: auto;
-	}
-
-	.login-page .page-shell {
-		min-height: 100vh;
+	.login-page {
+		--head-top: 37px;
+		--top-min: calc(var(--head-top) + 94px);
+		--card-pad-y: 32px;
+		--card-gap: 32px;
+		--actions-gap: 56px;
+		--foot-top: 42px;
+		--foot-bottom: 22px;
 	}
 
 	.login-page .login-splash {
@@ -21,28 +21,14 @@
 		width: 76px;
 	}
 
-	.login-page .login-header {
-		display: contents;
-	}
-
 	.login-page .login-logo {
-		order: 1;
-		align-self: flex-start;
+		left: clamp(16px, 8.9vw, 38px);
 		width: 64px;
-		margin: 32px 0 0 24px;
-	}
-
-	.login-page .login-main {
-		order: 2;
-		flex: 1;
-		padding: 48px 16px 24px;
 	}
 
 	.login-page .login-card {
-		width: 100%;
 		max-width: 396px;
-		padding: 32px 20px;
-		border-radius: 30px;
+		padding: var(--card-pad-y) 16px;
 	}
 
 	.login-page .login-card h1 {
@@ -53,92 +39,62 @@
 		width: 88px;
 	}
 
-	.login-page .login-form {
-		gap: 18px;
-	}
-
-	.login-page .input-field input {
-		height: 48px;
-		font-size: 20px;
-	}
-
 	.login-page .login-actions {
-		margin-top: 18px;
-		gap: 18px;
 		flex-direction: column;
 		align-items: center;
+		gap: 21px;
 	}
 
 	.login-page .login-actions .btn {
 		width: 180px;
-		height: 48px;
+		height: 51px;
 		font-size: 16px;
 	}
 
 	.login-page .login-header-actions {
-		order: 3;
 		position: static;
-		transform: none;
-		width: 100%;
-		display: flex;
+		order: 2;
+		flex: 1 1 0;
+		align-items: flex-end;
 		justify-content: center;
-		margin: 20px auto 0;
-		gap: 24px;
-		font-size: 20px;
+		min-height: 65px;
 	}
 
-	.login-page .login-header-text {
-		font-size: 20px;
-	}
-
-	.login-page .login-header-signup {
-		font-size: 16px;
-		height: 49px;
-	}
-
-	.login-page .login-footer {
-		order: 4;
-		position: static;
-		transform: none;
-		padding: 20px 0 28px;
-		gap: 28px;
-		font-size: 16px;
-	}
-}
-
-@media (max-width: 420px) {
-	.login-page .login-logo {
-		margin: 24px 0 0 16px;
+	.login-page .page-shell::before {
+		flex-basis: calc(var(--foot-top) + 35px + var(--foot-bottom));
 	}
 
 	.login-page .login-main {
-		padding: 40px 12px 20px;
-	}
-
-	.login-page .login-card {
-		padding: 28px 16px;
-	}
-
-	.login-page .login-card h1 {
-		font-size: 40px;
-	}
-
-	.login-page .input-field input {
-		font-size: 18px;
-	}
-
-	.login-page .login-header-actions {
-		gap: 16px;
-		margin-top: 16px;
-	}
-
-	.login-page .login-header-text {
-		font-size: 20px;
+		order: 1;
 	}
 
 	.login-page .login-footer {
-		gap: 20px;
-		font-size: 14px;
-		padding-bottom: 20px;
+		order: 3;
+		flex: none;
+	}
+
+	.login-page .login-header-text {
+		line-height: 49px;
+	}
+
+	.login-page .login-header-signup {
+		width: 104px;
+	}
+}
+
+@media (max-width: 768px) and (max-height: 769px) {
+	.login-page {
+		--head-top: 16px;
+		--card-pad-y: 16px;
+		--card-gap: 16px;
+		--actions-gap: 32px;
+		--foot-top: 16px;
+		--foot-bottom: 8px;
+	}
+}
+
+@media (max-width: 360px) {
+	.login-page .login-header-actions {
+		gap: 16px;
 	}
 }
