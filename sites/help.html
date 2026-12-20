@@ -1,9 +1,12 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex">
+    <script>
+      document.documentElement.classList.add('auth-check-pending');
+    </script>
     <link rel="stylesheet" href="../styles/summary.css" />
     <link rel="stylesheet" href="../styles/sidebar.css" />
     <link rel="stylesheet" href="../styles/fonts.css" />
@@ -285,6 +288,7 @@
    
     <script src="../scripts/firebaseConfig.js"></script>
     <script src="../scripts/db.js"></script>
+    <script src="../scripts/auth-guard.js"></script>
     <script src="../scripts/user-context.js"></script>
     <script src="../script.js"></script>
   </body>
