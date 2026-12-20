@@ -20,7 +20,7 @@
  * @subcategory UI & Init
  */
 function initSignupBackButton() {
-	const backButton = document.querySelector('.signup-back');
+	const backButton = document.querySelector('.card-back');
 	if (!backButton) return;
 
 	backButton.addEventListener('click', () => {

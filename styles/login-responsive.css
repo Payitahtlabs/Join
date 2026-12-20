@@ -31,6 +31,11 @@
 		padding: var(--card-pad-y) 16px;
 	}
 
+	.login-page .card-back {
+		top: calc(var(--card-pad-y) + 8px);
+		left: 40px;
+	}
+
 	.login-page .login-card h1 {
 		font-size: 47px;
 	}
@@ -96,5 +101,17 @@
 @media (max-width: 360px) {
 	.login-page .login-header-actions {
 		gap: 16px;
+	}
+
+	.login-page .card-back {
+		left: 16px;
+	}
+}
+
+@media (pointer: coarse) {
+	.login-page .card-back::after {
+		content: "";
+		position: absolute;
+		inset: -6px;
 	}
 }

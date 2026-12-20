@@ -1,12 +1,6 @@
 /* Sign-up page styles */
 
-.signup-header .login-logo {
-	opacity: 1;
-	animation: none;
-}
-
 .signup-card {
-	position: relative;
 	width: 598px;
 	padding-inline: 88px;
 }
@@ -17,36 +11,6 @@
 
 .signup-card .field-message {
 	margin: 3px 0 -22px;
-}
-
-.signup-back {
-	position: absolute;
-	top: calc(var(--card-pad-y) + 16px);
-	left: 48px;
-	width: 32px;
-	height: 32px;
-	border-radius: 50%;
-	color: var(--primary-hover);
-	transition: background-color var(--transition);
-}
-
-.signup-back::before {
-	content: "";
-	display: block;
-	width: 32px;
-	height: 32px;
-	background-color: currentColor;
-	-webkit-mask: url("../assets/icons/left_default.svg") no-repeat center / contain;
-	mask: url("../assets/icons/left_default.svg") no-repeat center / contain;
-}
-
-.signup-back:active {
-	background-color: #eeeeee;
-}
-
-.signup-back:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
 }
 
 .checkbox-row {
@@ -134,10 +98,6 @@
 }
 
 @media (hover: hover) {
-	.signup-back:hover {
-		background-color: #eeeeee;
-	}
-
 	.checkbox-row:hover .checkbox-box {
 		background-image: url("../assets/icons/checkBox_hover%20disable.svg");
 	}
@@ -188,11 +148,6 @@
 		margin-bottom: 22.5px;
 	}
 
-	.signup-back {
-		top: calc(var(--card-pad-y) + 8px);
-		left: 40px;
-	}
-
 	.checkbox-row {
 		margin-top: 30px;
 	}
@@ -206,12 +161,6 @@
 		top: calc(50% - 11px);
 		width: min(326px, calc(100vw - 16px));
 		box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
-	}
-}
-
-@media (max-width: 360px) {
-	.signup-back {
-		left: 16px;
 	}
 }
 

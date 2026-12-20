@@ -5,7 +5,7 @@
  * @subcategory Navigation
  */
 function getAuthGuardLoginPath() {
-	return '../index.html';
+	return '../login.html';
 }
 
 

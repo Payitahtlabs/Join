@@ -167,7 +167,7 @@ function clearUserSession() {
  * @subcategory UI & Init
  */
 function getLoginPath() {
-	return window.location.pathname.includes('/sites/') ? '../index.html' : './index.html';
+	return window.location.pathname.includes('/sites/') ? '../login.html' : './login.html';
 }
 
 

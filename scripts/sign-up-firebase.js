@@ -79,7 +79,7 @@ function showSuccessAnimation() {
  */
 function redirectToLoginWithSplashSkip() {
 	sessionStorage.setItem('skipSplash', '1');
-	window.location.href = '../index.html';
+	window.location.href = '../login.html';
 }
 
 

@@ -14,19 +14,6 @@
   </head>
 
   <body class="login-page">
-    <script>
-      const skipSplashImmediately =
-        sessionStorage.getItem('skipSplash') === '1' ||
-        sessionStorage.getItem('animationPlayed') === 'true';
-
-      if (skipSplashImmediately) {
-        document.documentElement.classList.add('skip-splash');
-      }
-    </script>
-    <div class="login-splash" aria-hidden="true"></div>
-    <img class="login-splash-logo" src="./assets/img/join_logo_dark.svg" alt="" />
-    <img class="login-splash-logo-end" src="./assets/img/join_logo_dark.svg" alt="" />
-
     <div class="page-shell">
       <header class="login-header">
         <img class="login-logo" src="./assets/img/join_logo_dark.svg" alt="Join" />
@@ -39,6 +26,8 @@
 
       <main class="login-main">
         <section class="login-card" aria-labelledby="login-title">
+          <a class="card-back" href="./index.html" aria-label="Back to welcome page"></a>
+
           <h1 id="login-title">Log in</h1>
           <div class="login-underline"></div>
 
@@ -81,7 +70,6 @@
     <script src="./scripts/firebaseConfig.js"></script>
     <script src="./scripts/db.js"></script>
     <script src="./script.js"></script>
-    <script src="./scripts/login.js"></script>
     <script src="./scripts/login-auth.js"></script>
   </body>
 </html>
