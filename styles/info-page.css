@@ -1,0 +1,216 @@
+.info-content {
+    --info-accent: #177da8;
+    --info-pad-x: clamp(40px, calc((100vw - 232px) * 0.0795), 96px);
+    --info-pad-top: clamp(48px, calc((100dvh - 96px) * 0.1185), 110px);
+    position: fixed;
+    top: 96px;
+    right: 0;
+    bottom: 0;
+    left: 232px;
+    padding: var(--info-pad-top) var(--info-pad-x) var(--info-pad-x);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: #f6f7f8;
+    color: #000000;
+    font-size: 16px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.info-content > * {
+    max-width: 1016px;
+}
+
+.info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.info-head h1 {
+    font-size: 61px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-back {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--info-accent);
+    transition: background-color 100ms;
+}
+
+.info-back::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    -webkit-mask: url("../assets/icons/left_default.svg") no-repeat center / contain;
+    mask: url("../assets/icons/left_default.svg") no-repeat center / contain;
+}
+
+@media (pointer: coarse) {
+    .info-back::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+    }
+}
+
+.info-back:active {
+    background-color: #eeeeee;
+}
+
+.info-back:focus-visible {
+    outline: 2px solid #29abe2;
+    outline-offset: 2px;
+}
+
+.info-back--mobile {
+    display: none;
+}
+
+.info-content h2 {
+    margin: 24px 0 16px;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-head + h2,
+.info-head + .section > h2:first-child {
+    margin-top: 0;
+}
+
+.info-content h3 {
+    margin-top: 24px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-content h2 + h3,
+.info-content h2 + .subsection > h3:first-child {
+    margin-top: 0;
+}
+
+.info-content h4 {
+    margin-top: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-content p + p,
+.info-content p + ul,
+.info-content ul + p {
+    margin-top: 1.2em;
+}
+
+.info-content .list {
+    padding-left: 24px;
+}
+
+.info-content .highlight,
+.info-content a {
+    color: var(--info-accent);
+}
+
+.info-content a {
+    text-decoration: underline transparent;
+    transition: text-decoration-color 100ms;
+}
+
+.info-content a:focus-visible {
+    outline: 2px solid #29abe2;
+    outline-offset: 2px;
+}
+
+.info-steps {
+    margin-top: 16px;
+    list-style: none;
+    counter-reset: info-step;
+}
+
+.info-steps > li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: start;
+    counter-increment: info-step;
+}
+
+.info-steps > li + li {
+    margin-top: 16px;
+}
+
+.info-steps > li::before {
+    content: counter(info-step) ".";
+    grid-row: 1 / span 4;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-steps > li > * {
+    grid-column: 2;
+}
+
+.info-steps h3 {
+    margin-top: 0;
+}
+
+@media (hover: hover) {
+    .info-back:hover {
+        background-color: #eeeeee;
+    }
+
+    .info-content a:hover {
+        text-decoration-color: currentColor;
+    }
+}
+
+@media (min-width: 993px) {
+    header {
+        z-index: 1;
+    }
+}
+
+@media (max-width: 992px) {
+    main {
+        overflow: hidden;
+    }
+
+    .info-content {
+        --info-pad-x: 16px;
+        --info-pad-top: 48px;
+        top: var(--mobile-header-height);
+        bottom: calc(var(--mobile-footer-height) + env(safe-area-inset-bottom));
+        left: 0;
+        padding-bottom: 32px;
+    }
+
+    .info-head {
+        align-items: flex-start;
+    }
+
+    .info-head h1 {
+        font-size: 47px;
+    }
+
+    .info-back {
+        width: 28px;
+        height: 28px;
+        margin: 2px;
+    }
+
+    .info-back--mobile {
+        display: block;
+    }
+}

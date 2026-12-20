@@ -267,6 +267,44 @@ function insertMobileHelpLink(list, helpItem) {
 
 
 /**
+ * Checks whether the previous page in this tab belongs to this site.
+ * @returns {boolean} True when going back stays inside the app.
+ * @category Shared
+ * @subcategory Navigation
+ */
+function canGoBackInApp() {
+	if (!document.referrer || window.history.length < 2) return false;
+	return new URL(document.referrer).origin === window.location.origin;
+}
+
+
+/**
+ * Returns to the previous page, or follows the link's own target when there is none.
+ * @param {MouseEvent} event - Click on a back link.
+ * @category Shared
+ * @subcategory Navigation
+ */
+function handlePageBackClick(event) {
+	const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+	if (hasModifier || !canGoBackInApp()) return;
+	event.preventDefault();
+	window.history.back();
+}
+
+
+/**
+ * Wires every back link of the page.
+ * @category Shared
+ * @subcategory Navigation
+ */
+function initPageBackLinks() {
+	document.querySelectorAll('[data-page-back]').forEach((link) => {
+		link.addEventListener('click', handlePageBackClick);
+	});
+}
+
+
+/**
  * Initializes the profile menu toggle functionality.
  * @category Shared
  * @subcategory UI & Init
@@ -308,3 +346,4 @@ function enableTouchPressedState() {
 }
 
 enableTouchPressedState();
+document.addEventListener('DOMContentLoaded', initPageBackLinks);
