@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="preload" href="../assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles/fonts.css" />
+    <link rel="stylesheet" href="../styles/assets.css" />
+    <link rel="stylesheet" href="../styles/login.css" />
+    <link rel="stylesheet" href="../styles/stakeholder.css" />
+    <link rel="icon" href="../assets/img/join_logo_dark.svg" />
+    <script src="../scripts/firebaseConfig.js"></script>
+    <script src="../scripts/stakeholder.js"></script>
+    <title>Create a request - Join</title>
+  </head>
+
+  <body class="login-page stakeholder-page">
+    <div class="page-shell">
+      <header>
+        <img class="stakeholder-logo" src="../assets/img/join_logo_dark.svg" alt="Join" />
+      </header>
+
+      <main class="stakeholder-main">
+        <div class="stakeholder-head">
+          <a class="card-back" href="../index.html" aria-label="Back to welcome page"></a>
+          <h1>Welcome</h1>
+          <p class="request-counter">
+            <span data-counter="live" hidden>
+              <span class="request-counter__value"><strong id="request-count">0</strong> of <strong>10</strong></span>
+              requests used today
+            </span>
+            <span data-counter="fallback"><strong>10</strong> requests per day</span>
+          </p>
+        </div>
+
+        <div class="stakeholder-content">
+          <h2 class="stakeholder-lead" data-state="open">Easily create a ticket by sending a request — no extra steps needed.</h2>
+          <p class="stakeholder-notice" data-state="limit">The daily 10-request limit has been reached!</p>
+
+          <img class="stakeholder-image" data-state="open" src="../assets/img/stakeholder.webp" width="999" height="672" alt="" />
+          <img class="stakeholder-image" data-state="limit" src="../assets/img/stakeholder-limit.webp" width="999" height="680" alt="" loading="lazy" />
+
+          <div class="stakeholder-text">
+            <p data-state="open">
+              On this platform, you can submit your feature requests via a request form. Our AI system will automatically
+              generate a ticket with a deadline and priority level.
+            </p>
+            <p data-state="open">
+              A total of 10 requests can be created per day. After this limit, requests can still be sent, but they will be
+              manually reviewed by our team instead of generating AI tickets.
+            </p>
+            <p data-state="limit">
+              Need more? No worries — you can still send requests, but our team will review them manually instead of using AI
+              to create tickets.
+            </p>
+            <p class="stakeholder-mail">
+              Prefer email? Send your request to
+              <a href="mailto:requests@example.com">requests@example.com</a>.
+            </p>
+          </div>
+
+          <a class="btn btn-dark" href="./request.html">Create a request</a>
+        </div>
+      </main>
+
+      <footer class="login-footer">
+        <a href="./logout-privacy.html" data-label="Privacy Policy">Privacy Policy</a>
+        <a href="./logout-legal.html" data-label="Legal Notice">Legal Notice</a>
+      </footer>
+    </div>
+
+    <script src="../script.js"></script>
+  </body>
+</html>
