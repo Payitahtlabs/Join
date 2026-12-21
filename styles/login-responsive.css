@@ -9,18 +9,6 @@
 		--foot-bottom: 22px;
 	}
 
-	.login-page .login-splash {
-		background: var(--primary);
-	}
-
-	.login-page .login-splash-logo {
-		width: 76px;
-	}
-
-	.login-page .login-splash-logo-end {
-		width: 76px;
-	}
-
 	.login-page .login-logo {
 		left: clamp(16px, 8.9vw, 38px);
 		width: 64px;

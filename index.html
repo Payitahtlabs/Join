@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./styles/fonts.css" />
+    <link rel="stylesheet" href="./styles/assets.css" />
+    <link rel="stylesheet" href="./styles/login.css" />
+    <link rel="stylesheet" href="./styles/welcome.css" />
+    <link rel="icon" href="./assets/img/join_logo_dark.svg" />
+    <script src="./scripts/welcome.js"></script>
+    <title>Join</title>
+  </head>
+
+  <body class="login-page welcome-page">
+    <div class="welcome-splash" aria-hidden="true">
+      <img src="./assets/img/join_logo_dark.svg" alt="" />
+    </div>
+
+    <div class="page-shell">
+      <header class="login-header">
+        <img class="login-logo" src="./assets/img/join_logo.svg" alt="Join" />
+
+        <div class="login-header-actions">
+          <span class="login-header-text">Not a Join user?</span>
+          <a class="welcome-signup" href="./sites/sign-up.html">Sign up</a>
+        </div>
+      </header>
+
+      <main class="login-main">
+        <section class="login-card welcome-card" aria-labelledby="welcome-title">
+          <h1 id="welcome-title">Welcome</h1>
+          <div class="login-underline"></div>
+
+          <p class="welcome-text">
+            Pick the option that suits your role:<br />
+            create a request as a stakeholder or log in if you’re part of the team.
+          </p>
+
+          <div class="welcome-options">
+            <section class="welcome-option" aria-labelledby="welcome-stakeholder">
+              <h2 id="welcome-stakeholder" class="welcome-option__label welcome-option__label--stakeholder">Are you a stakeholder?</h2>
+              <a class="btn btn-dark" href="./sites/stakeholder.html">Create a request</a>
+            </section>
+
+            <section class="welcome-option" aria-labelledby="welcome-member">
+              <h2 id="welcome-member" class="welcome-option__label welcome-option__label--member">Are you a team member?</h2>
+              <a class="btn btn-light" href="./login.html">Member log in</a>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="login-footer">
+        <a href="./sites/logout-privacy.html" data-label="Privacy Policy">Privacy Policy</a>
+        <a href="./sites/logout-legal.html" data-label="Legal Notice">Legal Notice</a>
+      </footer>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

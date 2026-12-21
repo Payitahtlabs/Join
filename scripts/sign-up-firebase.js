@@ -56,7 +56,6 @@ async function performSignup(fields) {
 	await persistSignupUser(credential, fields);
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
-	sessionStorage.setItem('skipSplash', '1');
 	showSuccessAnimation();
 }
 
@@ -68,17 +67,16 @@ async function performSignup(fields) {
  */
 function showSuccessAnimation() {
 	showToast('You Signed Up successfully', { slide: true, duration: 0 });
-	setTimeout(redirectToLoginWithSplashSkip, SIGNUP_SUCCESS_MS);
+	setTimeout(redirectToLogin, SIGNUP_SUCCESS_MS);
 }
 
 
 /**
- * Redirects back to login while keeping splash animation disabled once.
+ * Redirects to the login page.
  * @category Sign-Up
  * @subcategory UI & Init
  */
-function redirectToLoginWithSplashSkip() {
-	sessionStorage.setItem('skipSplash', '1');
+function redirectToLogin() {
 	window.location.href = '../login.html';
 }
 

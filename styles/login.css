@@ -47,16 +47,6 @@ body {
 	--foot-bottom: 40px;
 }
 
-.skip-splash .login-splash,
-.skip-splash .login-splash-logo,
-.skip-splash .login-splash-logo-end {
-	display: none;
-}
-
-.skip-splash .login-logo {
-	opacity: 1;
-}
-
 .page-shell {
 	position: relative;
 	width: 100%;
@@ -72,44 +62,6 @@ body {
 	content: "";
 	flex: 1 1 0;
 	min-height: var(--top-min);
-}
-
-/* Splash animation for the logo and overlay */
-
-.login-splash {
-	position: fixed;
-	inset: 0;
-	background: #ffffff;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 998;
-	pointer-events: none;
-}
-
-.login-splash-logo {
-	position: fixed;
-	left: 50%;
-	top: 50%;
-	width: 100px;
-	height: auto;
-	transform: translate(-50%, -50%);
-	transform-origin: center;
-	z-index: 999;
-	pointer-events: none;
-}
-
-.login-splash-logo-end {
-	position: fixed;
-	left: 50%;
-	top: 50%;
-	width: 100px;
-	height: auto;
-	transform: translate(-50%, -50%);
-	transform-origin: center;
-	z-index: 1000;
-	pointer-events: none;
-	opacity: 0;
 }
 
 a {

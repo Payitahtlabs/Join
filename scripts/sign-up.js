@@ -15,21 +15,6 @@
  */
 
 /**
- * Sets a flag to skip the splash animation when returning to the login page.
- * @category Sign-Up
- * @subcategory UI & Init
- */
-function initSignupBackButton() {
-	const backButton = document.querySelector('.card-back');
-	if (!backButton) return;
-
-	backButton.addEventListener('click', () => {
-		sessionStorage.setItem('skipSplash', '1');
-	});
-}
-
-
-/**
  * Initializes Firebase registration handling for the sign-up form.
  * @category Sign-Up
  * @subcategory UI & Init
@@ -93,7 +78,6 @@ function setLoadingState(fields, isLoading) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-	initSignupBackButton();
 	initSignupForm();
 	initPasswordToggles();
 });

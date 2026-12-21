@@ -154,7 +154,6 @@ function clearUserSession() {
 	sessionStorage.removeItem('userId');
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
-	sessionStorage.removeItem('skipSplash');
 	sessionStorage.removeItem('showGreeting');
 	USER_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
 }

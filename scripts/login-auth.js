@@ -225,7 +225,6 @@ function handleSuccessfulLogin(credential) {
 	sessionStorage.setItem('userId', credential.user.uid);
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
-	sessionStorage.setItem('skipSplash', '1');
 	sessionStorage.setItem('showGreeting', '1');
 	window.location.href = './sites/summary.html';
 }
