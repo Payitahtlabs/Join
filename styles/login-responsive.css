@@ -77,12 +77,10 @@
 
 @media (max-width: 768px) and (max-height: 769px) {
 	.login-page {
-		--head-top: 16px;
 		--card-pad-y: 16px;
 		--card-gap: 16px;
 		--actions-gap: 32px;
-		--foot-top: 16px;
-		--foot-bottom: 8px;
+		--foot-top: 8px;
 	}
 }
 

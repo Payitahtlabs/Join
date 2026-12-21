@@ -166,9 +166,7 @@
 
 @media (max-width: 768px) and (max-height: 798px) {
 	.signup-page {
-		--head-top: 16px;
 		--card-pad-y: 16px;
 		--card-gap: 16px;
-		--foot-bottom: 8px;
 	}
 }
