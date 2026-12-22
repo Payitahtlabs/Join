@@ -1,5 +1,5 @@
 const REQUEST_ENDPOINT = 'https://join.mustafa-impis.de/api/request-mail.php';
-const REQUEST_MAIL_ADDRESS = 'requests@example.com';
+const REQUEST_MAIL_ADDRESS = 'requests@mustafa-impis.de';
 const REQUEST_SUCCESS_MS = 1000;
 const REQUEST_FIELD_NAMES = ['name', 'email', 'subject', 'message'];
 const REQUEST_EMPTY_TEXTS = {
