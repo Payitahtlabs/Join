@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="preload" href="../assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles/fonts.css" />
+    <link rel="stylesheet" href="../styles/assets.css" />
+    <link rel="stylesheet" href="../styles/toast.css" />
+    <link rel="stylesheet" href="../styles/login.css" />
+    <link rel="stylesheet" href="../styles/login-responsive.css" />
+    <link rel="stylesheet" href="../styles/request.css" />
+    <link rel="icon" href="../assets/img/join_logo_dark.svg" />
+    <title>Your request - Join</title>
+  </head>
+
+  <body class="login-page request-page">
+    <div class="page-shell">
+      <header class="login-header">
+        <img class="login-logo" src="../assets/img/join_logo_dark.svg" alt="Join" />
+      </header>
+
+      <main class="login-main">
+        <section class="login-card request-card" aria-labelledby="request-title">
+          <a class="card-back" href="../index.html" aria-label="Back" data-page-back></a>
+
+          <div class="request-head">
+            <h1 id="request-title">Your Request</h1>
+          </div>
+          <div class="login-underline"></div>
+
+          <form class="login-form request-form" action="#" novalidate>
+            <label class="input-field">
+              <input type="text" name="name" placeholder="Name" autocomplete="name" maxlength="80" aria-label="Name" />
+              <span class="input-icon" aria-hidden="true">
+                <img src="../assets/icons/person.svg" alt="" />
+              </span>
+              <p id="msg-name" class="field-message" role="alert"></p>
+            </label>
+
+            <label class="input-field">
+              <input type="email" name="email" placeholder="Email" autocomplete="email" maxlength="254" aria-label="Email" />
+              <span class="input-icon" aria-hidden="true">
+                <img src="../assets/icons/mail.svg" alt="" />
+              </span>
+              <p id="msg-email" class="field-message" role="alert"></p>
+            </label>
+
+            <label class="input-field input-field--plain">
+              <input type="text" name="subject" placeholder="Subject" autocomplete="off" maxlength="120" aria-label="Subject" />
+              <p id="msg-subject" class="field-message" role="alert"></p>
+            </label>
+
+            <label class="input-field">
+              <textarea name="message" placeholder="Your Request..." maxlength="5000" aria-label="Your request"></textarea>
+              <p id="msg-message" class="field-message" role="alert"></p>
+            </label>
+
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+
+            <div class="login-actions request-actions">
+              <p id="msg-form" class="form-message" role="alert"></p>
+              <button class="btn btn-dark" type="submit">Send request</button>
+              <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+                <span class="toast__text"></span>
+                <span class="toast__icon" aria-hidden="true"></span>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="login-footer">
+        <a href="./logout-privacy.html" data-label="Privacy Policy">Privacy Policy</a>
+        <a href="./logout-legal.html" data-label="Legal Notice">Legal Notice</a>
+      </footer>
+    </div>
+
+    <script src="../script.js"></script>
+    <script src="../scripts/toast.js"></script>
+    <script src="../scripts/request.js"></script>
+  </body>
+</html>

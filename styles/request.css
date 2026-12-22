@@ -1,0 +1,161 @@
+.request-page {
+	--card-pad-y: clamp(24px, calc((100svh - 665px) / 3), 48px);
+	--foot-bottom: clamp(16px, calc((100svh - 689px) / 3), 40px);
+	--request-inner: 364px;
+	--request-text-max: 234px;
+	--request-rest: calc(var(--top-min) + 2 * var(--card-pad-y) + var(--request-inner) + var(--foot-top) + 35px + var(--foot-bottom));
+}
+
+.request-card {
+	width: 598px;
+	padding-inline: 88px;
+}
+
+.request-head {
+	container-type: inline-size;
+}
+
+.request-card h1 {
+	font-size: 47px;
+	font-weight: 500;
+	line-height: 45px;
+	letter-spacing: 0;
+}
+
+.request-card .login-underline {
+	margin: 14.5px auto;
+}
+
+.request-form {
+	gap: 22px;
+}
+
+.request-card .field-message,
+.request-card .form-message {
+	min-height: 16px;
+	margin: 3px 0 -19px;
+	font-size: 14px;
+	line-height: 16px;
+}
+
+.input-field--plain input {
+	padding-right: 21px;
+}
+
+.input-field textarea {
+	display: block;
+	width: 100%;
+	height: clamp(120px, calc(100svh - var(--request-rest)), var(--request-text-max));
+	padding: 11px 21px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #ffffff;
+	color: var(--text);
+	font-size: 20px;
+	line-height: 24px;
+	resize: none;
+	transition: border-color var(--transition);
+}
+
+.input-field textarea::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+.input-field textarea:focus {
+	outline: none;
+	border-color: var(--primary-hover);
+}
+
+.input-field textarea.input-error {
+	border-color: var(--error);
+}
+
+.login-page .request-actions {
+	position: relative;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	margin-top: 0;
+}
+
+.request-card .form-message {
+	flex: 1 1 0;
+	min-height: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.request-actions .btn {
+	flex: none;
+	width: 184px;
+	height: 55px;
+	padding: 0;
+}
+
+.request-page .toast {
+	width: min(312px, calc(100vw - 16px));
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.15), 0 0 0 100vmax rgba(0, 0, 0, 0.25);
+}
+
+.request-page .toast--slide {
+	animation-duration: 200ms;
+}
+
+@media (min-width: 1000px) {
+	.request-page {
+		--top-min: 24px;
+	}
+}
+
+@media (max-width: 768px) {
+	.request-page {
+		--card-pad-y: clamp(16px, calc(40svh - 274.8px), 32px);
+		--foot-top: clamp(8px, calc(20svh - 137.4px), 16px);
+		--foot-bottom: 22px;
+		--request-inner: 363px;
+		--request-text-max: 136px;
+	}
+
+	.request-page .page-shell {
+		overflow-y: clip;
+	}
+
+	.request-page .page-shell::before {
+		flex-basis: 0;
+	}
+
+	.request-page .login-footer {
+		flex: 1 1 0;
+	}
+
+	.login-page .request-card .card-back {
+		left: 19px;
+	}
+
+	.login-page .request-card h1 {
+		padding: 0 19px 0 52px;
+		font-size: clamp(22px, calc((100cqw - 71px) / 6.3), 40px);
+		line-height: 48px;
+	}
+
+	.request-card .login-underline {
+		margin: 10px auto 19px;
+	}
+
+	.login-page .request-actions {
+		flex-wrap: wrap;
+	}
+
+	.request-card .form-message {
+		flex-basis: 100%;
+	}
+
+	.request-page .toast {
+		position: absolute;
+		top: calc(50% - 11px);
+		width: min(326px, calc(100vw - 16px));
+		box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
+	}
+}
