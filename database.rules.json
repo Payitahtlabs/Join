@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "contacts": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$contactId": { ".validate": "$contactId.matches(/^[A-Za-z0-9_-]+$/)" }
+    },
+    "tasks": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$taskId": {
+        ".validate": "$taskId.matches(/^[A-Za-z0-9_-]+$/) && newData.hasChildren(['title', 'status', 'category', 'creator'])",
+        "status": { ".validate": "newData.isString() && newData.val().matches(/^(triage|todo|in-progress|await-feedback|done)$/)" },
+        "priority": { ".validate": "newData.isString() && newData.val().matches(/^(urgent|medium|low)$/)" },
+        "category": { ".validate": "newData.isString() && newData.val().matches(/^(user-story|technical-task|bug)$/)" },
+        "creator": {
+          "type": { ".validate": "newData.isString() && newData.val().matches(/^(intern|extern)$/)" }
+        },
+        "aiGenerated": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'" }
+      }
+    },
+    "requestCounter": {
+      ".read": true,
+      "$day": {
+        ".write": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+      }
+    }
+  }
+}
