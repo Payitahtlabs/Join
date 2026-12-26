@@ -22,7 +22,8 @@
         "priority": { ".validate": "newData.isString() && newData.val().matches(/^(urgent|medium|low)$/)" },
         "category": { ".validate": "newData.isString() && newData.val().matches(/^(user-story|technical-task|bug)$/)" },
         "creator": {
-          "type": { ".validate": "newData.isString() && newData.val().matches(/^(intern|extern)$/)" }
+          "type": { ".validate": "newData.isString() && newData.val().matches(/^(intern|extern)$/)" },
+          "email": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753' || data.parent().parent().child('aiGenerated').val() !== true" }
         },
         "aiGenerated": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'" }
       }
@@ -36,6 +37,13 @@
         "day": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
         "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
         "$other": { ".validate": false }
+      }
+    },
+    "statusMailCounter": {
+      "$day": {
+        ".read": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
+        ".write": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15"
       }
     },
     "requestCounter": {
