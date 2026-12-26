@@ -1,5 +1,8 @@
 node_modules
 
+# Generated JSDoc output (npm run doc)
+out/
+
 # macOS
 .DS_Store
 
