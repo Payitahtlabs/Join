@@ -1,0 +1,795 @@
+{
+  "name": "Join – Status Mail",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "join-status-changed",
+        "options": {
+          "allowedOrigins": "https://join.mustafa-impis.de,http://127.0.0.1:5501,http://localhost:5501",
+          "noResponseBody": true,
+          "onlyRunIf": "={{ /^[A-Za-z0-9_-]+$/.test(String($json.body?.taskId ?? \"\")) && String($json.body?.taskId).length <= 64 }}"
+        }
+      },
+      "id": "54cea9f4-6590-4d27-b9fe-fd0248b413a0",
+      "name": "Status Changed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b71de48c-1562-4e29-b559-cb8c6c22e88d"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "a875f2b2-7239-4510-8e18-dc7d63fc4cd7",
+      "name": "Wait For Final Status",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "fe202591-0450-4fe6-9c41-c31aa70cc654"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"returnSecureToken\": true}",
+        "options": {}
+      },
+      "id": "ecc88b70-952a-4c0f-839d-8472d165933f",
+      "name": "Bot Sign In",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        496,
+        128
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "DqwtsLiIekgdRgqr",
+          "name": "Join Firebase Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/tasks/{{ $(\"Status Changed\").item.json.body.taskId }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "8af62c7d-7303-4cff-9173-e5ee4ae56da1",
+      "name": "Read Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/statusMails/{{ $(\"Status Changed\").item.json.body.taskId }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Firebase-ETag",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "eb69ec07-5425-4677-abd9-e3e23c46d820",
+      "name": "Read Mail State",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        944,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const OWN_DOMAIN = '@mustafa-impis.de';\nconst RESERVED_DOMAINS = ['example.com', 'example.org', 'example.net'];\nconst EMAIL_PATTERN = /^[^\\s@]+@[^\\s@.]+(\\.[^\\s@.]+)*\\.[^\\s@.]{2,}$/u;\nconst UNSAFE_ADDRESS_CHARACTERS = /[,;:<>()\"'\\\\]/;\nconst CONTROL_CHARACTERS = /[\\u0000-\\u001f\\u007f]+/g;\nconst DEFAULT_STATUS = 'triage';\nconst MAIL_CREATOR_TYPE = 'extern';\nconst STATUS_LABELS = {\n  'triage': 'Triage',\n  'todo': 'To do',\n  'in-progress': 'In progress',\n  'await-feedback': 'Await feedback',\n  'done': 'Done',\n};\nconst MAX_MAILS_PER_DAY = 5;\nconst MAX_NAME_LENGTH = 80;\nconst MAX_TITLE_LENGTH = 120;\n\n/**\n * Turns foreign text into one clean line for a mail header or mail line.\n * @param {unknown} value - Text from the database.\n * @param {number} maxLength - Longest allowed result.\n * @returns {string} Text without control characters, cut to the limit.\n */\nfunction cleanLine(value, maxLength) {\n  return String(value ?? '').replace(CONTROL_CHARACTERS, ' ').trim().slice(0, maxLength);\n}\n\n/**\n * Reads the mail address of the ticket creator.\n * @param {Object} ticket - Ticket from the database.\n * @returns {string} Lower-case address, empty if missing.\n */\nfunction readCreatorEmail(ticket) {\n  return String(ticket.creator?.email ?? '').trim().toLowerCase();\n}\n\n/**\n * Tells whether a status mail may go to this address.\n * @param {string} email - Lower-case address of the creator.\n * @returns {string} Reason key, empty if the address is fine.\n */\nfunction findAddressProblem(email) {\n  if (!EMAIL_PATTERN.test(email) || UNSAFE_ADDRESS_CHARACTERS.test(email)) return 'no-address';\n  const domain = email.split('@')[1];\n  const isReserved = RESERVED_DOMAINS.some((name) => domain === name || domain.endsWith('.' + name));\n  return isReserved || email.endsWith(OWN_DOMAIN) ? 'excluded-address' : '';\n}\n\n/**\n * Tells whether the ticket was created from an e-mail by the bot.\n * @param {Object} ticket - Ticket from the database.\n * @returns {boolean} True for mail tickets, false for tickets created in the app.\n */\nfunction isMailTicket(ticket) {\n  return ticket.aiGenerated === true && ticket.creator?.type === MAIL_CREATOR_TYPE;\n}\n\n/**\n * Counts the status mails already sent for this ticket today.\n * @param {Object|null} state - Stored mail state of the ticket.\n * @param {string} day - Current day as YYYY-MM-DD.\n * @returns {number} Mails sent today.\n */\nfunction countMailsToday(state, day) {\n  return state?.day === day ? Number(state.count) || 0 : 0;\n}\n\n/**\n * Finds the reason why no status mail must be sent.\n * @param {Object|null} ticket - Ticket from the database, null if it was deleted.\n * @param {Object|null} state - Stored mail state of the ticket.\n * @param {string} day - Current day as YYYY-MM-DD.\n * @returns {string} Reason key, empty if a mail is due.\n */\nfunction findSkipReason(ticket, state, day) {\n  if (!ticket || typeof ticket !== 'object') return 'no-ticket';\n  if (!STATUS_LABELS[ticket.status]) return 'invalid-status';\n  if (!isMailTicket(ticket)) return 'not-mail-ticket';\n  const addressProblem = findAddressProblem(readCreatorEmail(ticket));\n  if (addressProblem) return addressProblem;\n  if (ticket.status === (state?.status ?? DEFAULT_STATUS)) return 'unchanged';\n  return countMailsToday(state, day) >= MAX_MAILS_PER_DAY ? 'daily-limit' : '';\n}\n\n/**\n * Builds everything the mail and the new mail state need.\n * @param {Object} ticket - Ticket from the database.\n * @param {Object|null} state - Stored mail state of the ticket.\n * @param {string} day - Current day as YYYY-MM-DD.\n * @returns {Object} Recipient, mail texts and the state to store.\n */\nfunction buildNotice(ticket, state, day) {\n  const email = readCreatorEmail(ticket);\n  return {\n    to: email,\n    name: cleanLine(ticket.creator.name, MAX_NAME_LENGTH) || email.split('@')[0],\n    title: cleanLine(ticket.title, MAX_TITLE_LENGTH),\n    statusLabel: STATUS_LABELS[ticket.status],\n    previousLabel: STATUS_LABELS[state?.status ?? DEFAULT_STATUS] ?? STATUS_LABELS[DEFAULT_STATUS],\n    newState: { status: ticket.status, day, count: countMailsToday(state, day) + 1 },\n  };\n}\n\nconst ticket = $('Read Ticket').item.json.body ?? null;\nconst stateResponse = $('Read Mail State').item.json;\nconst state = stateResponse.body && typeof stateResponse.body === 'object' ? stateResponse.body : null;\nconst day = $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd');\nconst skipReason = findSkipReason(ticket, state, day);\n\nreturn {\n  json: {\n    skipReason,\n    etag: stateResponse.headers?.etag ?? '',\n    previousState: state,\n    ...(skipReason ? {} : buildNotice(ticket, state, day)),\n  },\n};\n"
+      },
+      "id": "657d4238-0001-448a-85fc-3a335d6ec1c4",
+      "name": "Check Status Change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skipReason }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11448f2e-9757-444c-a991-5c9aaf63ec61",
+      "name": "Mail Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        976,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/statusMails/{{ $(\"Status Changed\").item.json.body.taskId }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "if-match",
+              "value": "={{ $(\"Check Status Change\").item.json.etag }}"
+            },
+            {
+              "name": "X-Firebase-ETag",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($(\"Check Status Change\").item.json.newState) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "c1fae9ee-5fdd-4425-8a6b-c297392813cc",
+      "name": "Reserve Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        1248,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 200
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8325afa3-2243-477e-a7aa-62d98d11580f",
+      "name": "Notice Reserved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1472,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Join Requests <requests@mustafa-impis.de>",
+        "toEmail": "={{ $(\"Check Status Change\").item.json.to }}",
+        "subject": "=Your ticket moved to {{ $(\"Check Status Change\").item.json.statusLabel }}: {{ $(\"Check Status Change\").item.json.title }}",
+        "emailFormat": "text",
+        "text": "=Hello {{ $(\"Check Status Change\").item.json.name }},\n\nthe status of your ticket on the Join board has changed.\n\nTitle: {{ $(\"Check Status Change\").item.json.title }}\nNew status: {{ $(\"Check Status Change\").item.json.statusLabel }}\nPrevious status: {{ $(\"Check Status Change\").item.json.previousLabel }}\n\nIf you have questions, just reply to this e-mail.\n\nBest regards\nThe Join team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "adf44176-cbdc-4176-8048-8e6c37045a2d",
+      "name": "Send Status Mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.2,
+      "position": [
+        2144,
+        128
+      ],
+      "webhookId": "2bfaeb30-f473-4228-9df3-6fd8f94997ff",
+      "credentials": {
+        "smtp": {
+          "id": "3A0TYUhfrLamZD9x",
+          "name": "Join Postfach SMTP"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/statusMails/{{ $(\"Status Changed\").item.json.body.taskId }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "if-match",
+              "value": "={{ $(\"Reserve Notice\").item.json.headers.etag }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($(\"Check Status Change\").item.json.previousState ?? null) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "cb5da73d-7dba-439e-8812-199acbae8086",
+      "name": "Restore Mail State",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        2368,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/statusMailCounter/{{ $(\"Check Status Change\").item.json.newState.day }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "{\".sv\": {\"increment\": 1}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3fe9d000-3d9b-4f83-80bc-df2824858fd8",
+      "name": "Count Status Mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        1696,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "operation": "equals",
+                "type": "number"
+              },
+              "rightValue": 200
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "4177ec55-68a9-4fdd-b9e1-90e298f56bc5",
+      "name": "Mail Counted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1920,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Count Status Mail\").item.json.statusCode }}",
+              "operator": {
+                "operation": "equals",
+                "type": "number"
+              },
+              "rightValue": 401
+            },
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "operation": "equals",
+                "type": "number"
+              },
+              "rightValue": 200
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "91acc508-516a-4695-937f-fc428ee1a157",
+      "name": "Daily Total Reached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2368,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=No status mail was sent: the daily counter answered {{ $(\"Count Status Mail\").item.json.statusCode }}, releasing the mail state answered {{ $json.statusCode }}."
+      },
+      "id": "e4685843-2b64-4e04-8363-e1732ba8b665",
+      "name": "Counter Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2592,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "operation": "equals",
+                "type": "number"
+              },
+              "rightValue": 412
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "4ad2fc94-8528-4076-9016-cfaaa90d22ef",
+      "name": "Lost The Race?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1696,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "The mail state of the ticket could not be stored."
+      },
+      "id": "3bc3d687-35d1-41a1-825a-6d9a830aaa0f",
+      "name": "Reserve Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=The status mail could not be sent. Restoring the mail state answered {{ $json.statusCode }}."
+      },
+      "id": "750af70f-5af9-4d8a-ac52-acc10d2d4b84",
+      "name": "Mail Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2592,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/statusMails/{{ $(\"Status Changed\").item.json.body.taskId }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $(\"Bot Sign In\").item.json.idToken }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "if-match",
+              "value": "={{ $(\"Reserve Notice\").item.json.headers.etag }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($(\"Check Status Change\").item.json.previousState ?? null) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "13d6e9ad-e06e-449a-a517-a88b2b717145",
+      "name": "Release Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        2144,
+        352
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Status Changed": {
+      "main": [
+        [
+          {
+            "node": "Wait For Final Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Final Status": {
+      "main": [
+        [
+          {
+            "node": "Bot Sign In",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Sign In": {
+      "main": [
+        [
+          {
+            "node": "Read Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ticket": {
+      "main": [
+        [
+          {
+            "node": "Read Mail State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Mail State": {
+      "main": [
+        [
+          {
+            "node": "Check Status Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status Change": {
+      "main": [
+        [
+          {
+            "node": "Mail Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve Notice": {
+      "main": [
+        [
+          {
+            "node": "Notice Reserved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notice Reserved?": {
+      "main": [
+        [
+          {
+            "node": "Count Status Mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lost The Race?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Status Mail": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Restore Mail State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Status Mail": {
+      "main": [
+        [
+          {
+            "node": "Mail Counted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Total Reached?": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Counter Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lost The Race?": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Reserve Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Mail State": {
+      "main": [
+        [
+          {
+            "node": "Mail Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail Needed?": {
+      "main": [
+        [
+          {
+            "node": "Reserve Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail Counted?": {
+      "main": [
+        [
+          {
+            "node": "Send Status Mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Release Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Notice": {
+      "main": [
+        [
+          {
+            "node": "Daily Total Reached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin",
+    "availableInMCP": true
+  },
+  "versionId": "1748830a-ef19-4b4e-be4a-c321cde07e60",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "c3c913d7db631eb7662cbe37bae41f45ad9b159be49929ccddb88f2a544e5a68"
+  },
+  "nodeGroups": [
+    {
+      "id": "90f855dc-44c9-4917-8722-e70ca5bcb2b8",
+      "name": "Read current state",
+      "nodeIds": [
+        "ecc88b70-952a-4c0f-839d-8472d165933f",
+        "8af62c7d-7303-4cff-9173-e5ee4ae56da1",
+        "eb69ec07-5425-4677-abd9-e3e23c46d820",
+        "657d4238-0001-448a-85fc-3a335d6ec1c4"
+      ],
+      "description": "Signs in as bot, reads the ticket and the last reported status, then decides whether a mail is due."
+    },
+    {
+      "id": "245c8fa5-8f0a-4179-8290-70bcb3caf2e2",
+      "name": "Send notice",
+      "nodeIds": [
+        "c1fae9ee-5fdd-4425-8a6b-c297392813cc",
+        "8325afa3-2243-477e-a7aa-62d98d11580f",
+        "4ad2fc94-8528-4076-9016-cfaaa90d22ef",
+        "3bc3d687-35d1-41a1-825a-6d9a830aaa0f",
+        "3fe9d000-3d9b-4f83-80bc-df2824858fd8",
+        "4177ec55-68a9-4fdd-b9e1-90e298f56bc5",
+        "13d6e9ad-e06e-449a-a517-a88b2b717145",
+        "91acc508-516a-4695-937f-fc428ee1a157",
+        "e4685843-2b64-4e04-8363-e1732ba8b665",
+        "adf44176-cbdc-4176-8048-8e6c37045a2d",
+        "cb5da73d-7dba-439e-8812-199acbae8086",
+        "750af70f-5af9-4d8a-ac52-acc10d2d4b84"
+      ],
+      "description": "Reserves the new status, counts the run against the daily total, then mails the creator."
+    }
+  ],
+  "id": "XHDF1T8gqSVUCHZi",
+  "tags": []
+}
