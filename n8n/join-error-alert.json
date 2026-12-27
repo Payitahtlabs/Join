@@ -1,0 +1,99 @@
+{
+  "name": "Join – Error Alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "122be74d-9dba-4342-ab39-ef0dc07787bb",
+      "name": "Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ ($json.workflow?.id ?? 'unknown') + '|' + $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd HH') }}",
+        "options": {}
+      },
+      "id": "3bcf7c1a-e793-4893-a4ad-7161d7f5809f",
+      "name": "First Alert This Hour?",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Join Requests <requests@mustafa-impis.de>",
+        "toEmail": "requests@mustafa-impis.de",
+        "subject": "=Join workflow failed: {{ $json.workflow?.name ?? 'unknown workflow' }}",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $json.workflow?.name ?? 'unknown' }}\nNode: {{ $json.execution?.lastNodeExecuted ?? 'unknown' }}\nError: {{ String($json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'unknown').replace(/auth=[A-Za-z0-9._-]+/g, 'auth=[removed]').slice(0, 300) }}\nExecution: {{ $json.execution?.url ?? 'not saved' }}\nTime: {{ $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd HH:mm') }}\n\nThis alert is sent at most once per workflow and hour.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f32c3033-6186-4264-b060-99aa5194d2e8",
+      "name": "Send Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "9b267aac-0f2f-4221-b6b0-341ce3b77717",
+      "credentials": {
+        "smtp": {
+          "id": "3A0TYUhfrLamZD9x",
+          "name": "Join Postfach SMTP"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "First Alert This Hour?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Alert This Hour?": {
+      "main": [
+        [
+          {
+            "node": "Send Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin",
+    "availableInMCP": true
+  },
+  "versionId": "9348d8e5-5ceb-4418-8d62-4c5ebb9651aa",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "c3c913d7db631eb7662cbe37bae41f45ad9b159be49929ccddb88f2a544e5a68"
+  },
+  "nodeGroups": [],
+  "id": "cxV6B1O9IDic5WZ7",
+  "tags": []
+}

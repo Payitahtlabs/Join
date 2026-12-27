@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "amount": 30
+        "amount": 10
       },
       "id": "a875f2b2-7239-4510-8e18-dc7d63fc4cd7",
       "name": "Wait For Final Status",
@@ -750,9 +750,10 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timezone": "Europe/Berlin",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "errorWorkflow": "cxV6B1O9IDic5WZ7"
   },
-  "versionId": "1748830a-ef19-4b4e-be4a-c321cde07e60",
+  "versionId": "51653270-ed5e-41f9-8e66-9f26f526e5a0",
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp",

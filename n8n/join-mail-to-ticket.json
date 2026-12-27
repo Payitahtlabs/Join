@@ -424,7 +424,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.6,
       "position": [
-        3440,
+        4320,
         480
       ],
       "credentials": {
@@ -509,7 +509,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.2,
       "position": [
-        1760,
+        2640,
         -272
       ],
       "webhookId": "4c48edb8-248a-47d3-8687-48a2b4820802",
@@ -537,7 +537,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.2,
       "position": [
-        3216,
+        4096,
         480
       ],
       "webhookId": "755a9325-b668-4dda-99bf-1278da458878",
@@ -624,6 +624,290 @@
         480
       ],
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"returnSecureToken\": true}",
+        "options": {}
+      },
+      "id": "3987afeb-444f-4fbd-a927-3bf3b5915ab8",
+      "name": "Limit Notice Sign In",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        1760,
+        -272
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "DqwtsLiIekgdRgqr",
+          "name": "Join Firebase Bot"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/noticeCounter/{{ $('Read Sender').item.json.day }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $json.idToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "{\".sv\": {\"increment\": 1}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3c8bc943-8317-493b-a113-cf6efd0c6309",
+      "name": "Count Limit Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        1984,
+        -272
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode === 401 }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "1a7a9c47-15db-48d5-842b-9fe5304c9698",
+      "name": "Limit Notice Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2208,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"returnSecureToken\": true}",
+        "options": {}
+      },
+      "id": "bece41d1-6f15-49dd-ae50-8fa6fd9c0840",
+      "name": "Error Notice Sign In",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        3216,
+        480
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "DqwtsLiIekgdRgqr",
+          "name": "Join Firebase Bot"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://join-teamprojekt-default-rtdb.europe-west1.firebasedatabase.app/noticeCounter/{{ $('Read Sender').item.json.day }}.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "auth",
+              "value": "={{ $json.idToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "{\".sv\": {\"increment\": 1}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "bcb08e46-366b-4ba5-9a69-6997fcfbd702",
+      "name": "Count Error Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        3440,
+        480
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode === 401 }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "e249c3c0-c8a1-4271-845e-54acd37fd74d",
+      "name": "Error Notice Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3664,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode === 200 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "809c7995-c8a4-411e-98c9-bda15a99203f",
+      "name": "Limit Notice Counted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2416,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd HH') }}",
+        "options": {}
+      },
+      "id": "6ddaa6be-6603-40b9-a588-8b4e121d870b",
+      "name": "First Uncounted Limit Notice This Hour?",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode === 200 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "fd9b07e2-d750-4726-b746-df82edfe700d",
+      "name": "Error Notice Counted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3888,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd HH') }}",
+        "options": {}
+      },
+      "id": "9f3900fd-1e5c-470c-916d-f1070339d7db",
+      "name": "First Uncounted Error Notice This Hour?",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        3888,
+        704
+      ]
     }
   ],
   "pinData": {},
@@ -843,7 +1127,7 @@
       "main": [
         [
           {
-            "node": "Send Limit Notice",
+            "node": "Limit Notice Sign In",
             "type": "main",
             "index": 0
           }
@@ -923,7 +1207,7 @@
       "main": [
         [
           {
-            "node": "Send Error Notice",
+            "node": "Error Notice Sign In",
             "type": "main",
             "index": 0
           }
@@ -969,6 +1253,172 @@
           }
         ]
       ]
+    },
+    "Limit Notice Sign In": {
+      "main": [
+        [
+          {
+            "node": "Count Limit Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "First Uncounted Limit Notice This Hour?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Limit Notice": {
+      "main": [
+        [
+          {
+            "node": "Limit Notice Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Notice Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Limit Notice Counted?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move To Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Notice Sign In": {
+      "main": [
+        [
+          {
+            "node": "Count Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "First Uncounted Error Notice This Hour?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Error Notice": {
+      "main": [
+        [
+          {
+            "node": "Error Notice Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Notice Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Error Notice Counted?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move To Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Notice Counted?": {
+      "main": [
+        [
+          {
+            "node": "Send Limit Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "First Uncounted Limit Notice This Hour?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Uncounted Limit Notice This Hour?": {
+      "main": [
+        [
+          {
+            "node": "Send Limit Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move To Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Notice Counted?": {
+      "main": [
+        [
+          {
+            "node": "Send Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "First Uncounted Error Notice This Hour?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Uncounted Error Notice This Hour?": {
+      "main": [
+        [
+          {
+            "node": "Send Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move To Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -976,9 +1426,10 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timezone": "Europe/Berlin",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "errorWorkflow": "cxV6B1O9IDic5WZ7"
   },
-  "versionId": "7ddc2f45-c267-42fa-957b-cd2aa6a014da",
+  "versionId": "4ea15900-2221-4f97-bb68-3daf127c49d1",
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp",
