@@ -100,7 +100,7 @@ function activateEditMode(li) {
     let span = li.querySelector(".subtask_text");
     let old = getSubtaskTitle(span);
 
-    span.innerHTML = `<input class="subtask_edit_input" aria-label="Edit subtask" autocomplete="off" value="${escapeHtml(old)}">`;
+    span.innerHTML = `<input class="subtask_edit_input" aria-label="Edit subtask" autocomplete="off" maxlength="120" value="${escapeHtml(old)}">`;
 
     let input = span.querySelector("input");
     input.focus();

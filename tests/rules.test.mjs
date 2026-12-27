@@ -15,6 +15,10 @@ const DAY = '2026-12-27';
 const MAX_TITLE_LENGTH = 120;
 const MAX_DESCRIPTION_LENGTH = 2000;
 const MAX_NAME_LENGTH = 80;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_PHONE_LENGTH = 30;
+const MAX_LIST_ENTRIES = 100;
+const MAX_ID_LENGTH = 128;
 const EMOJI_UNITS = 2;
 
 const MANUAL_TICKET = {
@@ -27,6 +31,9 @@ const MANUAL_TICKET = {
     creator: { type: 'intern', name: 'Member One', email: 'member@example.com', uid: MEMBER_UID },
     createdAt: 1798329600000
 };
+
+const CONTACT = { name: 'Bea Example', email: 'bea@example.com', phone: '+49 111 222 333', color: '#FF7A00', createdAt: 1798329600000 };
+const ASSIGNEE = { id: 'contact1', name: 'Anna Example', color: '#FF7A00', initials: 'AE' };
 
 const MAIL_TICKET = {
     title: 'Export tickets as CSV',
@@ -119,7 +126,54 @@ const CASES = [
     ['bot starts the notice counter of a new day', 'bot', 'set', 'noticeCounter/2026-12-28', INCREMENT, true],
     ['notice counter stops at 20', 'bot', 'set', `noticeCounter/${DAY}`, INCREMENT, false],
     ['guest cannot read the notice counter', 'guest', 'get', `noticeCounter/${DAY}`, null, false],
-    ['guest cannot write the notice counter', 'guest', 'set', 'noticeCounter/2026-12-28', 1, false]
+    ['guest cannot write the notice counter', 'guest', 'set', 'noticeCounter/2026-12-28', 1, false],
+
+    ['contacts as plain text are rejected', 'guest', 'set', 'contacts', 'x'.repeat(500), false],
+    ['tickets as plain text are rejected', 'guest', 'set', 'tasks', 'x'.repeat(500), false],
+    ['creator address as an object is rejected', 'guest', 'set', 'tasks/manual1/creator/email', { a: 1 }, false],
+    ['creator address with 255 characters is rejected', 'member', 'set', 'tasks/manual1/creator/email', 'a'.repeat(MAX_EMAIL_LENGTH + 1), false],
+
+    ['guest creates a full contact', 'guest', 'set', 'contacts/new1', CONTACT, true],
+    ['guest edits a contact', 'guest', 'update', 'contacts/contact1', { name: 'Anna B', email: '', phone: '', color: '#abc' }, true],
+    ['guest deletes a contact', 'guest', 'remove', 'contacts/contact1', null, true],
+    ['contact name with 80 characters is accepted', 'guest', 'update', 'contacts/contact1', { name: 'a'.repeat(MAX_NAME_LENGTH) }, true],
+    ['contact name with 81 characters is rejected', 'guest', 'update', 'contacts/contact1', { name: 'a'.repeat(MAX_NAME_LENGTH + 1) }, false],
+    ['contact without name is rejected', 'guest', 'set', 'contacts/new1', { email: 'bea@example.com' }, false],
+    ['contact as plain text is rejected', 'guest', 'set', 'contacts/new1', 'x', false],
+    ['contact email with 255 characters is rejected', 'guest', 'update', 'contacts/contact1', { email: 'a'.repeat(MAX_EMAIL_LENGTH + 1) }, false],
+    ['contact phone with 30 characters is accepted', 'guest', 'update', 'contacts/contact1', { phone: '1'.repeat(MAX_PHONE_LENGTH) }, true],
+    ['contact phone with 31 characters is rejected', 'guest', 'update', 'contacts/contact1', { phone: '1'.repeat(MAX_PHONE_LENGTH + 1) }, false],
+    ['contact phone as a number is rejected', 'guest', 'update', 'contacts/contact1', { phone: 49111 }, false],
+    ['contact color without hash is rejected', 'guest', 'update', 'contacts/contact1', { color: 'red' }, false],
+    ['contact color with 9 hex digits is rejected', 'guest', 'update', 'contacts/contact1', { color: '#123456789' }, false],
+    ['contact created date as text is rejected', 'guest', 'update', 'contacts/contact1', { createdAt: 'now' }, false],
+    ['unknown contact field is rejected', 'guest', 'update', 'contacts/contact1', { hack: 'x' }, false],
+
+    ['guest assigns a full contact entry', 'guest', 'set', 'tasks/manual1/assignedTo', [ASSIGNEE], true],
+    ['guest clears the assigned contacts', 'guest', 'set', 'tasks/manual1/assignedTo', [], true],
+    ['assigned contacts as plain text are rejected', 'guest', 'set', 'tasks/manual1/assignedTo', 'x'.repeat(500), false],
+    ['assigned contact as plain text is rejected', 'guest', 'set', 'tasks/manual1/assignedTo', ['Anna Example'], false],
+    ['assigned contact without id is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { name: 'Anna Example' }, false],
+    ['assigned contact id with 129 characters is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { ...ASSIGNEE, id: 'a'.repeat(MAX_ID_LENGTH + 1) }, false],
+    ['assigned contact color without hash is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { ...ASSIGNEE, color: 'red' }, false],
+    ['assigned contact name with 81 characters is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { ...ASSIGNEE, name: 'a'.repeat(MAX_NAME_LENGTH + 1) }, false],
+    ['assigned contact initials with 5 characters are rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { ...ASSIGNEE, initials: 'ABCDE' }, false],
+    ['unknown assigned contact field is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/0', { ...ASSIGNEE, hack: 'x' }, false],
+    ['assigned contact at index 99 is accepted', 'guest', 'set', `tasks/manual1/assignedTo/${MAX_LIST_ENTRIES - 1}`, ASSIGNEE, true],
+    ['assigned contact at index 100 is rejected', 'guest', 'set', `tasks/manual1/assignedTo/${MAX_LIST_ENTRIES}`, ASSIGNEE, false],
+    ['assigned contact at index 01 is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/01', ASSIGNEE, false],
+    ['assigned contact under a text key is rejected', 'guest', 'set', 'tasks/manual1/assignedTo/first', ASSIGNEE, false],
+
+    ['subtask title with 120 characters is accepted', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'a'.repeat(MAX_TITLE_LENGTH), completed: false }, true],
+    ['subtask title with 121 characters is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'a'.repeat(MAX_TITLE_LENGTH + 1), completed: false }, false],
+    ['subtask without title is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { completed: true }, false],
+    ['subtask as plain text is rejected', 'guest', 'set', 'tasks/manual1/subtasks', ['Step'], false],
+    ['subtasks as plain text are rejected', 'guest', 'set', 'tasks/manual1/subtasks', 'x'.repeat(500), false],
+    ['subtask state as text is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'Step', completed: 'yes' }, false],
+    ['unknown subtask field is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'Step', completed: false, hack: 'x' }, false],
+    ['removing a contact from two tickets in one write is accepted', 'guest', 'update', '', { 'tasks/manual1/assignedTo': [ASSIGNEE], 'tasks/mail1/assignedTo': null }, true],
+    ['subtask at index 01 is rejected', 'guest', 'set', 'tasks/manual1/subtasks/01', { title: 'Step', completed: false }, false],
+    ['subtask at index 100 is rejected', 'guest', 'set', `tasks/manual1/subtasks/${MAX_LIST_ENTRIES}`, { title: 'Step', completed: false }, false]
 ];
 
 /** @type {import('@firebase/rules-unit-testing').RulesTestEnvironment} */
@@ -144,7 +198,8 @@ function openDatabase(who) {
  * @returns {Promise<unknown>} Promise of the read or write.
  */
 function runCase([, who, action, path, data]) {
-    const reference = openDatabase(who).ref(path);
+    const database = openDatabase(who);
+    const reference = path ? database.ref(path) : database.ref();
     if (action === 'get') return reference.get();
     if (action === 'remove') return reference.remove();
     return reference[action](data);

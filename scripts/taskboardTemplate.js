@@ -275,7 +275,7 @@ function getEditTaskTemplate(task, id) {
       <div class="settings_block">
         <label for="edit-subtask-input">Subtasks</label>
         <div class="subtask_input">
-          <input id="edit-subtask-input" type="text" placeholder="Add new subtask" autocomplete="off">
+          <input id="edit-subtask-input" type="text" placeholder="Add new subtask" autocomplete="off" maxlength="120">
           <div class="subtask_actions">
             <button type="button" id="edit-subtask-clear" aria-label="Clear subtask"><span class="form_icon form_icon--close" aria-hidden="true"></span></button>
             <div class="separator"></div>
