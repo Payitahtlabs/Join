@@ -5,8 +5,7 @@
   "main": "script.js",
   "scripts": {
     "test:rules": "npx --yes firebase-tools@16 emulators:exec --only database --project demo-join \"node --test tests/rules.test.mjs\"",
-    "doc": "jsdoc -c jsdoc.json",
-    "doc-andi": "jsdoc -c jsdoc-andi.json"
+    "doc": "jsdoc -c jsdoc.json"
   },
   "repository": {
     "type": "git",
@@ -14,7 +13,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/Payitahtlabs/Join/issues"

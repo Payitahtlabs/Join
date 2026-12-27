@@ -8,7 +8,7 @@
  * @returns {void}
  */
 function loadContacts() {
-    let { dropdown, searchInput } = getContactElements();
+    const { dropdown, searchInput } = getContactElements();
     if (!dropdown || !searchInput) return;
 
     fetchContacts().then(contactsMap => {
@@ -81,7 +81,7 @@ function renderContacts(contactsMap, dropdown) {
     dropdown.innerHTML = "";
     const sortedEntries = getSortedAssignedContactEntries(contactsMap);
     sortedEntries.forEach(([contactId, contact]) => {
-        let label = createContactLabel(contactId, contact);
+        const label = createContactLabel(contactId, contact);
         if (!label) return;
         dropdown.appendChild(label);
     });
@@ -114,13 +114,13 @@ function getSortedAssignedContactEntries(contactsMap) {
  * @returns {HTMLLabelElement|null} Generated label element for the dropdown entry.
  */
 function createContactLabel(contactId, contact) {
-    let contactName = String(contact?.name || contact?.email || "").trim();
+    const contactName = String(contact?.name || contact?.email || "").trim();
     if (!contactName) return null;
-    let displayName = formatAssignedContactDisplayName(contactId, contactName);
-    let initials = getInitials(contactName);
-    let color = contact.color || getAvatarColorFromName(contactName);
+    const displayName = formatAssignedContactDisplayName(contactId, contactName);
+    const initials = getInitials(contactName);
+    const color = contact.color || getAvatarColorFromName(contactName);
 
-    let label = document.createElement("label");
+    const label = document.createElement("label");
     label.className = "dropdown_item";
     label.dataset.contactname = contactName.toLowerCase();
     label.innerHTML = buildContactTemplate(contactId, contactName, displayName, color, initials);
@@ -183,7 +183,7 @@ function buildContactTemplate(id, name, displayName, color, initials) {
  */
 function setupContactDropdownListeners(dropdown) {
     dropdown.addEventListener("change", e => {
-        let item = e.target.closest(".dropdown_item");
+        const item = e.target.closest(".dropdown_item");
         if (!item) return;
         item.classList.toggle("selected", e.target.checked);
         updateAssignedAvatars();
@@ -199,8 +199,8 @@ function setupContactDropdownListeners(dropdown) {
  * @returns {void}
  */
 function updateAssignedAvatars() {
-    let container = document.getElementById("assignedAvatars");
-    let checked = Array.from(getCheckedAssignedContacts());
+    const container = document.getElementById("assignedAvatars");
+    const checked = Array.from(getCheckedAssignedContacts());
 
     container.innerHTML = "";
 
@@ -210,10 +210,10 @@ function updateAssignedAvatars() {
         container.appendChild(createAvatar(cb));
     });
 
-    let remaining = checked.length - MAX_VISIBLE;
+    const remaining = checked.length - MAX_VISIBLE;
 
     if (remaining > 0) {
-        let more = document.createElement("div");
+        const more = document.createElement("div");
         more.className = "dropdown_avatar";
         more.textContent = `+${remaining}`;
 
@@ -239,11 +239,11 @@ function getCheckedAssignedContacts() {
  * @returns {HTMLDivElement} Generated avatar element.
  */
 function createAvatar(cb) {
-    let name = cb.dataset.contactname;
-    let initials = getInitials(name);
-    let color = cb.dataset.color || getAvatarColorFromName(name);
+    const name = cb.dataset.contactname;
+    const initials = getInitials(name);
+    const color = cb.dataset.color || getAvatarColorFromName(name);
 
-    let avatar = document.createElement("div");
+    const avatar = document.createElement("div");
     avatar.className = "dropdown_avatar";
     avatar.textContent = initials;
     avatar.style.backgroundColor = color;
@@ -259,10 +259,10 @@ function createAvatar(cb) {
  * @returns {void}
  */
 function filterAssignedContacts(searchInput, dropdown) {
-    let value = searchInput.value.trim().toLowerCase();
+    const value = searchInput.value.trim().toLowerCase();
 
     dropdown.querySelectorAll(".dropdown_item").forEach(item => {
-        let name = item.dataset.contactname;
+        const name = item.dataset.contactname;
         item.style.display = value === "" || name.includes(value) ? "flex" : "none";
     });
 }
@@ -273,7 +273,7 @@ function filterAssignedContacts(searchInput, dropdown) {
  * @returns {void}
  */
 function resetAssignedSearch() {
-    let { dropdown, searchInput } = getContactElements();
+    const { dropdown, searchInput } = getContactElements();
     searchInput.value = "";
     filterAssignedContacts(searchInput, dropdown);
 }
@@ -286,9 +286,9 @@ function resetAssignedSearch() {
  * @returns {void}
  */
 function setupAssignedSearch() {
-    let wrapper = document.getElementById("assignedSelect");
-    let searchInput = document.getElementById("assignedSearch");
-    let dropdown = document.getElementById("assignedDropdown");
+    const wrapper = document.getElementById("assignedSelect");
+    const searchInput = document.getElementById("assignedSearch");
+    const dropdown = document.getElementById("assignedDropdown");
 
     if (!searchInput || !dropdown) return;
 
@@ -355,7 +355,7 @@ function toggleAssignedDropdown(wrapper, dropdown) {
  * @returns {void}
  */
 function renderCategoryOptions() {
-    let dropdown = document.getElementById("categoryDropdown");
+    const dropdown = document.getElementById("categoryDropdown");
     if (!dropdown) return;
 
     dropdown.replaceChildren(...TASK_CATEGORIES.map(createCategoryOption));
@@ -368,7 +368,7 @@ function renderCategoryOptions() {
  * @returns {HTMLLabelElement} Dropdown item with the category label.
  */
 function createCategoryOption(category) {
-    let item = document.createElement("label");
+    const item = document.createElement("label");
     item.className = "dropdown_item";
     item.dataset.value = category;
     item.setAttribute("role", "option");
@@ -383,9 +383,9 @@ function createCategoryOption(category) {
  * @returns {void}
  */
 function setupCategoryDropdown() {
-    let wrapper = document.getElementById("categorySelectWrapper");
-    let input = document.getElementById("categoryInput");
-    let dropdown = document.getElementById("categoryDropdown");
+    const wrapper = document.getElementById("categorySelectWrapper");
+    const input = document.getElementById("categoryInput");
+    const dropdown = document.getElementById("categoryDropdown");
 
     if (!wrapper || !input || !dropdown) return;
 
@@ -534,7 +534,7 @@ function closeOpenDropdownOnEscape(event) {
  */
 function closeCoveredDropdowns() {
     document.querySelectorAll(".selector_dropdown:popover-open").forEach((dropdown) => {
-        let wrapper = dropdown.closest(".select_native");
+        const wrapper = dropdown.closest(".select_native");
         if (isFieldCovered(wrapper, dropdown)) setDropdownOpen(wrapper, dropdown, false);
     });
 }
@@ -548,11 +548,11 @@ function closeCoveredDropdowns() {
  * @returns {boolean} True if the field is at least partly covered.
  */
 function isFieldCovered(wrapper, dropdown) {
-    let field = wrapper.querySelector(".selector_input").getBoundingClientRect();
-    let centerX = field.left + field.width / 2;
+    const field = wrapper.querySelector(".selector_input").getBoundingClientRect();
+    const centerX = field.left + field.width / 2;
     return [field.top + 1, field.bottom - 1].some((edgeY) => {
-        let layers = document.elementsFromPoint(centerX, edgeY);
-        let topLayer = layers.find((element) => !dropdown.contains(element));
+        const layers = document.elementsFromPoint(centerX, edgeY);
+        const topLayer = layers.find((element) => !dropdown.contains(element));
         return !wrapper.contains(topLayer ?? null);
     });
 }
@@ -564,7 +564,7 @@ function isFieldCovered(wrapper, dropdown) {
  */
 function closeTaskEditorDropdowns() {
     document.querySelectorAll(".select_native").forEach((wrapper) => {
-        let dropdown = wrapper.querySelector(".selector_dropdown");
+        const dropdown = wrapper.querySelector(".selector_dropdown");
         if (dropdown) setDropdownOpen(wrapper, dropdown, false);
     });
 }

@@ -59,7 +59,7 @@ function setRequiredError(input, hasError) {
  * @returns {void}
  */
 function prioBtnActiveToggle() {
-    let prioButtons = document.querySelectorAll("#priorityRow .prio");
+    const prioButtons = document.querySelectorAll("#priorityRow .prio");
     prioButtons.forEach(btn => {
         btn.addEventListener("click", () => {
             prioButtons.forEach(b => setPrioActive(b, b === btn));
@@ -76,7 +76,7 @@ function prioBtnActiveToggle() {
  * @returns {string} Active priority value ("urgent" | "medium" | "low").
  */
 function getActivePriority() {
-    let activeBtn = document.querySelector("#priorityRow .prio.active");
+    const activeBtn = document.querySelector("#priorityRow .prio.active");
     return activeBtn ? activeBtn.dataset.prio : "medium";
 }
 
@@ -86,7 +86,7 @@ function getActivePriority() {
  * @returns {{id: string, name: string}[]} Array of assigned contact objects containing ID and name.
  */
 function getAssignedContacts() {
-    let checked = document.querySelectorAll(
+    const checked = document.querySelectorAll(
         "#assignedDropdown input[type='checkbox']:checked"
     );
 
@@ -106,7 +106,7 @@ function getAssignedContacts() {
 async function buildTaskCreator(user) {
     if (!user) return null;
     if (user.isAnonymous) return { type: "intern", name: "Guest", uid: user.uid };
-    let profile = await fetchUserProfile(user.uid);
+    const profile = await fetchUserProfile(user.uid);
     return {
         type: "intern",
         name: profile?.name || "User",
@@ -127,8 +127,8 @@ async function saveTaskToFirebase(task) {
     if (typeof window.waitForFirebaseAuthReady === "function") {
         user = await window.waitForFirebaseAuthReady();
     }
-    let creator = await buildTaskCreator(user);
-    let taskRef = firebase.database().ref("tasks").push();
+    const creator = await buildTaskCreator(user);
+    const taskRef = firebase.database().ref("tasks").push();
     await taskRef.set({ ...task, creator });
 }
 
@@ -139,8 +139,8 @@ async function saveTaskToFirebase(task) {
  * @returns {void}
  */
 function setupCreateTaskButton() {
-    let btn = document.querySelector(".footer_actions .create_btn");
-    let form = document.getElementById("taskForm");
+    const btn = document.querySelector(".footer_actions .create_btn");
+    const form = document.getElementById("taskForm");
 
     btn.addEventListener("click", e => handleCreateTaskClick(e, form));
 }
@@ -156,17 +156,17 @@ function setupCreateTaskButton() {
 function handleCreateTaskClick(e, form) {
     e.preventDefault();
 
-    let valid = validateTaskForm();
+    const valid = validateTaskForm();
     if (!valid) return showFirstInvalidField();
 
     commitPendingSubtasks();
-    let task = buildTaskObject();
-    let btn = e.currentTarget;
+    const task = buildTaskObject();
+    const btn = e.currentTarget;
 
     btn.disabled = true;
     saveTaskToFirebase(task).then(
         () => handleTaskCreatedSuccess(btn),
-        error => handleTaskSaveError(error, btn)
+        () => handleTaskSaveError(btn)
     );
 }
 
@@ -176,7 +176,7 @@ function handleCreateTaskClick(e, form) {
  * @returns {void}
  */
 function showFirstInvalidField() {
-    let field = document.querySelector(".has-error input");
+    const field = document.querySelector(".has-error input");
     if (!field) return;
 
     field.focus({ preventScroll: true });
@@ -189,8 +189,8 @@ function showFirstInvalidField() {
  * @returns {void}
  */
 function setupDateLimit() {
-    let dateInput = document.getElementById("dateInput");
-    let updateLimit = () => { dateInput.min = getLocalToday(); };
+    const dateInput = document.getElementById("dateInput");
+    const updateLimit = () => { dateInput.min = getLocalToday(); };
 
     updateLimit();
     dateInput.addEventListener("focus", updateLimit);
@@ -202,9 +202,9 @@ function setupDateLimit() {
  * @returns {string} Date as YYYY-MM-DD.
  */
 function getLocalToday() {
-    let now = new Date();
-    let month = String(now.getMonth() + 1).padStart(2, "0");
-    let day = String(now.getDate()).padStart(2, "0");
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
     return `${now.getFullYear()}-${month}-${day}`;
 }
 
@@ -255,12 +255,10 @@ function redirectToBoardAfterDelay() {
 /**
  * Tells the user that the task was not saved and unlocks Create Task again.
  *
- * @param {Error} error - Error object returned by Firebase.
  * @param {HTMLButtonElement} createButton - Create Task button, locked while saving.
  * @returns {void}
  */
-function handleTaskSaveError(error, createButton) {
-    console.error("Firebase error:", error);
+function handleTaskSaveError(createButton) {
     showErrorToast("Task could not be saved");
     createButton.disabled = false;
 }
@@ -274,7 +272,7 @@ function handleTaskSaveError(error, createButton) {
  * @returns {void}
  */
 function openAddTaskModal() {
-    let modal = document.getElementById("addTaskModal");
+    const modal = document.getElementById("addTaskModal");
     if (!modal) return;
 
     if (modal._closeTimeout) {
@@ -295,7 +293,7 @@ function openAddTaskModal() {
  * @returns {void}
  */
 function closeAddTaskModal() {
-    let modal = document.getElementById("addTaskModal");
+    const modal = document.getElementById("addTaskModal");
     if (!modal) return;
 
     modal.classList.remove("is-open");
@@ -376,7 +374,7 @@ function shouldInitTaskEditorOnLoad() {
  * @returns {boolean} True if every required input is filled.
  */
 function validateTaskForm() {
-    let inputs = getRequiredInputs();
+    const inputs = getRequiredInputs();
     inputs.forEach(input => setRequiredError(input, !isInputFilled(input)));
     return inputs.every(isInputFilled);
 }

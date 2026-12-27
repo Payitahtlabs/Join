@@ -103,8 +103,7 @@ async function saveTaskEdit(taskId) {
         boardTaskCache[taskId] = { ...boardTaskCache[taskId], ...updatedData };
         openTaskDetail(taskId);
         renderBoard();
-    } catch (e) {
-        console.error('Error saving task:', e);
+    } catch {
         showErrorToast('Task could not be saved');
         okButton.disabled = false;
     }
@@ -342,8 +341,7 @@ async function deleteTask(taskId) {
             await firebase.database().ref('tasks/' + taskId).remove();
             clearTaskFromCache(taskId);
             showToast('Task deleted');
-        } catch (error) {
-            console.error('Failed to delete task:', error);
+        } catch {
             showErrorToast('Task could not be deleted');
         } finally {
             closeTaskDetail();

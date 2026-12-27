@@ -77,9 +77,7 @@ async function renderBoard(options = {}) {
         boardTaskCache = nextCache;
         renderColumnHTML(columns);
         writeBoardCache(nextCache);
-    } catch (error) {
-        console.error('Error rendering board:', error);
-    }
+    } catch {}
 }
 
 /**

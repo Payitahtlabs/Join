@@ -8,11 +8,11 @@ const SUBTASK_BULLET = "• ";
  * @returns {void}
  */
 function setupSubtasks() {
-    let input = document.getElementById("subtaskInput");
-    let list = document.getElementById("subtaskList");
-    let wrapper = input?.closest(".subtask_input");
-    let addBtn = document.getElementById("subtaskAdd");
-    let clearBtn = document.getElementById("subtaskClear");
+    const input = document.getElementById("subtaskInput");
+    const list = document.getElementById("subtaskList");
+    const wrapper = input?.closest(".subtask_input");
+    const addBtn = document.getElementById("subtaskAdd");
+    const clearBtn = document.getElementById("subtaskClear");
 
     if (!input || !list) return;
 
@@ -38,10 +38,10 @@ function setupSubtasks() {
  * @returns {void}
  */
 function handleAddSubtask(input, list, wrapper) {
-    let value = input.value.trim();
+    const value = input.value.trim();
     if (!value) return;
 
-    let li = createSubtaskElement(value);
+    const li = createSubtaskElement(value);
     list.appendChild(li);
 
     input.value = "";
@@ -56,7 +56,7 @@ function handleAddSubtask(input, list, wrapper) {
  * @returns {HTMLLIElement} Generated subtask list item element.
  */
 function createSubtaskElement(value) {
-    let li = document.createElement("li");
+    const li = document.createElement("li");
     li.innerHTML = getSubtaskTemplate(value);
 
     li.querySelector(".delete_btn").addEventListener("click", () => li.remove());
@@ -97,12 +97,12 @@ function activateEditMode(li) {
     if (li.classList.contains("editing")) return;
     li.classList.add("editing");
 
-    let span = li.querySelector(".subtask_text");
-    let old = getSubtaskTitle(span);
+    const span = li.querySelector(".subtask_text");
+    const old = getSubtaskTitle(span);
 
     span.innerHTML = `<input class="subtask_edit_input" aria-label="Edit subtask" autocomplete="off" maxlength="120" value="${escapeHtml(old)}">`;
 
-    let input = span.querySelector("input");
+    const input = span.querySelector("input");
     input.focus();
     input.setSelectionRange(old.length, old.length);
 
@@ -133,7 +133,7 @@ function handleSubtaskEditKeydown(e) {
  * @returns {void}
  */
 function finishSubtaskEdit(li, input) {
-    let span = li.querySelector(".subtask_text");
+    const span = li.querySelector(".subtask_text");
     span.textContent = SUBTASK_BULLET + (input.value.trim() || input.defaultValue);
     li.classList.remove("editing");
 }
@@ -178,8 +178,8 @@ function getSubtaskTitle(span) {
  * @returns {void}
  */
 function commitPendingSubtasks() {
-    let input = document.getElementById("subtaskInput");
-    let list = document.getElementById("subtaskList");
+    const input = document.getElementById("subtaskInput");
+    const list = document.getElementById("subtaskList");
 
     finishOpenSubtaskEdits(list);
     handleAddSubtask(input, list, input.closest(".subtask_input"));
@@ -205,7 +205,7 @@ function finishOpenSubtaskEdits(list) {
  * @returns {{title: string, completed: boolean}[]} Array of subtask objects containing title and completion state.
  */
 function getSubtasks() {
-    let items = document.querySelectorAll("#subtaskList .subtask_text");
+    const items = document.querySelectorAll("#subtaskList .subtask_text");
 
     return Array.from(items).map(span => ({
         title: getSubtaskTitle(span),

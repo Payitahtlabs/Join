@@ -32,7 +32,7 @@ function resetBasicInputs() {
  * @returns {void}
  */
 function resetCategory() {
-    let categoryInput = document.getElementById("categoryInput");
+    const categoryInput = document.getElementById("categoryInput");
     if (!categoryInput) return;
 
     categoryInput.value = "";
@@ -63,7 +63,7 @@ function resetAssignedUsers() {
 function resetSubtasks() {
     document.getElementById("subtaskList").innerHTML = "";
 
-    let subtaskInput = document.getElementById("subtaskInput");
+    const subtaskInput = document.getElementById("subtaskInput");
     if (!subtaskInput) return;
 
     subtaskInput.value = "";
@@ -108,7 +108,7 @@ function resetErrorStates() {
  * @returns {void}
  */
 function setupClearButton() {
-    let btn = document.querySelector(".footer_actions .clear_btn");
+    const btn = document.querySelector(".footer_actions .clear_btn");
 
     btn.addEventListener("click", (e) => {
         e.preventDefault();

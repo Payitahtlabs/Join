@@ -37,7 +37,7 @@ async function loadSummary() {
         renderSummary(tasks);
         writeSummaryCache({ userName, tasks, updatedAt: Date.now() });
         updateMobileGreetingName(userName);
-    } catch (error) {console.error("Error in loadSummary:", error);}
+    } catch {}
 }
 
 /**
