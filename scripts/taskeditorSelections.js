@@ -193,6 +193,19 @@ function setupContactDropdownListeners(dropdown) {
 // ASSIGNED AVATARS
 
 /**
+ * Creates the avatar that shows how many selected contacts are not displayed.
+ *
+ * @param {number} remaining - Number of hidden contacts.
+ * @returns {HTMLDivElement} Avatar element with the text "+<remaining>".
+ */
+function createMoreAvatar(remaining) {
+    const more = document.createElement("div");
+    more.className = "dropdown_avatar";
+    more.textContent = `+${remaining}`;
+    return more;
+}
+
+/**
  * Updates the assigned avatars display.
  * Creates and renders avatar elements for all currently selected contacts.
  *
@@ -201,24 +214,13 @@ function setupContactDropdownListeners(dropdown) {
 function updateAssignedAvatars() {
     const container = document.getElementById("assignedAvatars");
     const checked = Array.from(getCheckedAssignedContacts());
-
-    container.innerHTML = "";
-
     const MAX_VISIBLE = 5;
-
+    const remaining = checked.length - MAX_VISIBLE;
+    container.innerHTML = "";
     checked.slice(0, MAX_VISIBLE).forEach(cb => {
         container.appendChild(createAvatar(cb));
     });
-
-    const remaining = checked.length - MAX_VISIBLE;
-
-    if (remaining > 0) {
-        const more = document.createElement("div");
-        more.className = "dropdown_avatar";
-        more.textContent = `+${remaining}`;
-
-        container.appendChild(more);
-    }
+    if (remaining > 0) container.appendChild(createMoreAvatar(remaining));
 }
 
 /**

@@ -2,6 +2,22 @@ const CONTACT_TOAST_MS = 800;
 
 
 /**
+ * Shows the error of one contact field when its value is not valid.
+ * @param {HTMLInputElement} input - Field input.
+ * @param {HTMLElement} message - Error element of the field.
+ * @param {boolean} isValid - Whether the field value is valid.
+ * @param {string} text - Error text to show.
+ * @returns {boolean} The given validity.
+ * @category Contacts
+ * @subcategory Validation
+ */
+function checkContactField(input, message, isValid, text) {
+	if (!isValid) setFieldError(input, message, text);
+	return isValid;
+}
+
+
+/**
  * Validates contact form fields and shows errors.
  * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
  * @returns {boolean} True if valid.
@@ -10,20 +26,13 @@ const CONTACT_TOAST_MS = 800;
  */
 function validateContactFields(fields) {
 	if (!fields) return false;
-	let isValid = true;
-	if (!fields.nameInput.value.trim()) {
-		setFieldError(fields.nameInput, fields.messages.name, 'Please enter a name.');
-		isValid = false;
-	}
-	if (!isEmailValid(fields.emailInput.value.trim())) {
-		setFieldError(fields.emailInput, fields.messages.email, 'Please enter a valid email.');
-		isValid = false;
-	}
-	if (!fields.phoneInput.value.trim()) {
-		setFieldError(fields.phoneInput, fields.messages.phone, 'Please enter a phone number.');
-		isValid = false;
-	}
-	return isValid;
+	const { nameInput, emailInput, phoneInput, messages } = fields;
+	const results = [
+		checkContactField(nameInput, messages.name, Boolean(nameInput.value.trim()), 'Please enter a name.'),
+		checkContactField(emailInput, messages.email, isEmailValid(emailInput.value.trim()), 'Please enter a valid email.'),
+		checkContactField(phoneInput, messages.phone, Boolean(phoneInput.value.trim()), 'Please enter a phone number.'),
+	];
+	return results.every(Boolean);
 }
 
 
@@ -252,6 +261,29 @@ function initContactForm() {
 
 
 /**
+ * Validates and submits the contact form, then re-enables the submit button.
+ * @param {SubmitEvent} event - Submit event of the contact form.
+ * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @returns {Promise<void>} Resolves after the submit attempt.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+async function handleContactFormSubmit(event, fields) {
+	event.preventDefault();
+	clearContactErrors(fields);
+	setContactFormMessage('');
+	if (!validateContactFields(fields)) return;
+	fields.submitButton.disabled = true;
+	try {
+		const isSubmitted = await submitContactForm(fields);
+		if (!isSubmitted) setContactFormMessage('Contact cannot be saved without an id.');
+	} finally {
+		fields.submitButton.disabled = false;
+	}
+}
+
+
+/**
  * Binds the contact form submit handler.
  * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
  * @category Contacts
@@ -259,23 +291,7 @@ function initContactForm() {
  */
 function initializeContactFormSubmit(fields) {
 	if (!fields) return;
-	fields.form.addEventListener('submit', async (event) => {
-		event.preventDefault();
-		clearContactErrors(fields);
-		setContactFormMessage('');
-		if (!validateContactFields(fields)) return;
-
-		fields.submitButton.disabled = true;
-		try {
-			const isSubmitted = await submitContactForm(fields);
-			if (!isSubmitted) {
-				setContactFormMessage('Contact cannot be saved without an id.');
-				return;
-			}
-		} finally {
-			fields.submitButton.disabled = false;
-		}
-	});
+	fields.form.addEventListener('submit', (event) => handleContactFormSubmit(event, fields));
 }
 
 

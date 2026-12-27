@@ -243,16 +243,9 @@ function createContactDetailsInfo(contact) {
  */
 function appendContactDetailsInfoContent(info, contact) {
   const emailValue = String(contact.email || "").trim();
-  const phone = createContactDetailsLabel(
-    contact.phone || "-",
-    "contact-details-phone",
-  );
-  info.appendChild(
-    createContactDetailsLabel(
-      "Contact Information",
-      "contact-details-info-title",
-    ),
-  );
+  const title = createContactDetailsLabel("Contact Information", "contact-details-info-title");
+  const phone = createContactDetailsLabel(contact.phone || "-", "contact-details-phone");
+  info.appendChild(title);
   info.appendChild(createContactDetailsLabel("Email"));
   info.appendChild(createContactDetailsEmailNode(emailValue));
   info.appendChild(createContactDetailsLabel("Phone"));

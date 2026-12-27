@@ -304,35 +304,45 @@ function initPageBackLinks() {
 
 
 /**
- * Initializes the profile menu toggle functionality.
+ * Toggles the profile menu on its button and closes it on a click outside.
+ * @param {HTMLElement} profileBtn - Button that opens the menu.
+ * @param {HTMLElement} profileMenu - Profile menu element.
+ * @returns {void}
  * @category Shared
  * @subcategory UI & Init
  */
-document.addEventListener('DOMContentLoaded', () => {
+function bindProfileMenuToggle(profileBtn, profileMenu) {
+	profileBtn.addEventListener('click', (event) => {
+		event.stopPropagation();
+		profileMenu.classList.toggle('is-open');
+	});
+	profileMenu.addEventListener('click', (event) => event.stopPropagation());
+	document.addEventListener('click', (event) => {
+		if (profileMenu.contains(event.target) || profileBtn.contains(event.target)) return;
+		profileMenu.classList.remove('is-open');
+	});
+}
+
+
+/**
+ * Initializes the profile menu toggle functionality.
+ * @returns {void}
+ * @category Shared
+ * @subcategory UI & Init
+ */
+function initProfileMenu() {
 	const profileBtn = document.getElementById('profile-btn');
 	const profileMenus = document.querySelectorAll('#profile-menu');
 	const profileMenu = profileMenus[profileMenus.length - 1] || null;
-
 	if (profileBtn && profileMenu) {
 		initMobileHelpLink(profileMenu);
-
-		profileBtn.addEventListener('click', (event) => {
-			event.stopPropagation();
-			profileMenu.classList.toggle('is-open');
-		});
-
-		profileMenu.addEventListener('click', (event) => {
-			event.stopPropagation();
-		});
-
-		document.addEventListener('click', (event) => {
-			if (profileMenu.contains(event.target) || profileBtn.contains(event.target)) return;
-			profileMenu.classList.remove('is-open');
-		});
+		bindProfileMenuToggle(profileBtn, profileMenu);
 	}
-
 	initLogoutLinks();
-});
+}
+
+
+document.addEventListener('DOMContentLoaded', initProfileMenu);
 
 
 /**

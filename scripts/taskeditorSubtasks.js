@@ -1,6 +1,21 @@
 const SUBTASK_BULLET = "• ";
 
 /**
+ * Adds the subtask when Enter is pressed in the subtask input.
+ *
+ * @param {KeyboardEvent} e - Keydown event of the subtask input.
+ * @param {HTMLInputElement} input - Subtask input field.
+ * @param {HTMLElement} list - Container element for the subtask list.
+ * @param {HTMLElement|null} wrapper - Wrapper element controlling the UI state.
+ * @returns {void}
+ */
+function handleSubtaskInputKeydown(e, input, list, wrapper) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    handleAddSubtask(input, list, wrapper);
+}
+
+/**
  * Initializes all subtask-related UI interactions.
  * Handles adding, editing, clearing, and keyboard input
  * for the subtask input field and list.
@@ -13,19 +28,11 @@ function setupSubtasks() {
     const wrapper = input?.closest(".subtask_input");
     const addBtn = document.getElementById("subtaskAdd");
     const clearBtn = document.getElementById("subtaskClear");
-
     if (!input || !list) return;
-
     addBtn.addEventListener("click", () => handleAddSubtask(input, list, wrapper));
     clearBtn.addEventListener("click", () => clearSubtaskInput(input, wrapper));
-
     input.addEventListener("input", () => toggleSubtaskActions(input, wrapper));
-    input.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            handleAddSubtask(input, list, wrapper);
-        }
-    });
+    input.addEventListener("keydown", e => handleSubtaskInputKeydown(e, input, list, wrapper));
 }
 
 /**

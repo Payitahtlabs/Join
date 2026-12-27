@@ -22,11 +22,7 @@ let summaryRefreshListenersBound = false;
 async function loadSummary() {
     bindSummaryRefreshListeners();
     setGreeting();
-    const cachedSummary = readSummaryCache();
-    if (cachedSummary) {
-        renderUserName(cachedSummary.userName);
-        renderSummary(cachedSummary.tasks);
-    }
+    renderCachedSummary();
     showMobileGreetingIfNeeded();
     try {
         const userIdPromise = resolveActiveUserId();
@@ -41,6 +37,17 @@ async function loadSummary() {
 }
 
 /**
+ * Renders the cached user name and task numbers, if a fresh cache exists.
+ * @returns {void}
+ */
+function renderCachedSummary() {
+    const cachedSummary = readSummaryCache();
+    if (!cachedSummary) return;
+    renderUserName(cachedSummary.userName);
+    renderSummary(cachedSummary.tasks);
+}
+
+/**
  * Reads cached summary payload from localStorage.
  *
  * @returns {{ userName: string, tasks: Object }|null} Cached summary payload or null.
@@ -52,10 +59,7 @@ function readSummaryCache() {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return null;
         const updatedAt = Number(parsed.updatedAt || 0);
-        if (!updatedAt || Date.now() - updatedAt > SUMMARY_CACHE_TTL_MS) {
-            return null;
-        }
-
+        if (!updatedAt || Date.now() - updatedAt > SUMMARY_CACHE_TTL_MS) return null;
         return {
             userName: typeof parsed.userName === "string" ? parsed.userName : "Guest",
             tasks: parsed.tasks && typeof parsed.tasks === "object" ? parsed.tasks : {},
@@ -393,5 +397,3 @@ function updateMobileGreetingName(name) {
     const nameEl = _mobileGreetingOverlay.querySelector('.overlay-name');
     if (nameEl) nameEl.innerText = name;
 }
-
-

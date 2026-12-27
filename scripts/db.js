@@ -12,6 +12,28 @@ const db = firebase.database();
 
 
 /**
+ * Resolves once with the first reported auth state or, after the timeout, with the current user.
+ * @param {function(firebase.User|null): void} resolve - Receives the user or null.
+ * @param {number} timeoutMs - Max wait time in milliseconds.
+ * @returns {void}
+ */
+function observeFirebaseAuthOnce(resolve, timeoutMs) {
+  let settled = false;
+  let timer = null;
+  let unsubscribe = () => {};
+  const finish = (user) => {
+    if (settled) return;
+    settled = true;
+    unsubscribe();
+    if (timer) clearTimeout(timer);
+    resolve(user || null);
+  };
+  unsubscribe = firebase.auth().onAuthStateChanged((user) => finish(user));
+  timer = setTimeout(() => finish(firebase.auth().currentUser), timeoutMs);
+}
+
+
+/**
  * Waits until Firebase auth state has been restored or timeout is reached.
  * This avoids DB permission race conditions right after page navigation.
  * @param {number} [timeoutMs=2500] - Max wait time in milliseconds.
@@ -21,33 +43,9 @@ window.waitForFirebaseAuthReady = function waitForFirebaseAuthReady(timeoutMs = 
   if (typeof firebase === "undefined" || typeof firebase.auth !== "function") {
     return Promise.resolve(null);
   }
-
   const currentUser = firebase.auth().currentUser;
-  if (currentUser) {
-    return Promise.resolve(currentUser);
-  }
-
-  return new Promise((resolve) => {
-    let settled = false;
-    let timer = null;
-    let unsubscribe = () => {};
-
-    const finish = (user) => {
-      if (settled) return;
-      settled = true;
-      unsubscribe();
-      if (timer) clearTimeout(timer);
-      resolve(user || null);
-    };
-
-    unsubscribe = firebase.auth().onAuthStateChanged((user) => {
-      finish(user);
-    });
-
-    timer = setTimeout(() => {
-      finish(firebase.auth().currentUser);
-    }, timeoutMs);
-  });
+  if (currentUser) return Promise.resolve(currentUser);
+  return new Promise((resolve) => observeFirebaseAuthOnce(resolve, timeoutMs));
 };
 
 

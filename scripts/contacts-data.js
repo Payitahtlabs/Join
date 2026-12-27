@@ -167,6 +167,18 @@ async function updateContact(contactId, contact) {
       return;
     } catch (error) {}
   }
+  updateLocalContact(contactId, contact);
+}
+
+/**
+ * Updates an existing contact in the local fallback storage.
+ * @param {string} contactId - Contact id.
+ * @param {{name: string, email: string, phone: string}} contact - Contact data.
+ * @returns {void}
+ * @category Contacts
+ * @subcategory Firebase Logic
+ */
+function updateLocalContact(contactId, contact) {
   const contactsMap = readLocalContactsMap();
   if (!contactsMap[contactId]) return;
   contactsMap[contactId] = { ...contactsMap[contactId], ...contact };
@@ -253,6 +265,22 @@ function toNormalizedContact(id, value) {
 }
 
 /**
+ * Removes disallowed characters from an input and keeps the cursor position.
+ * @param {HTMLInputElement} input - Input element to clean.
+ * @param {RegExp} disallowed - Global pattern matching the characters to remove.
+ * @returns {void}
+ * @category Contacts
+ * @subcategory UI & Validation
+ */
+function stripInputCharacters(input, disallowed) {
+  const cursorPosition = input.selectionStart;
+  const newValue = input.value.replace(disallowed, "");
+  if (input.value === newValue) return;
+  input.value = newValue;
+  input.setSelectionRange(cursorPosition, cursorPosition);
+}
+
+/**
  * Initializes validation for the name input field.
  * Prevents entry of numbers and special characters; letters of any language, spaces, hyphens, apostrophes and dots stay.
  * @category Contacts
@@ -263,18 +291,7 @@ function initNameValidation() {
     document.getElementById("name-input") ||
     document.querySelector('input[name="name"]');
   if (!nameInput) return;
-
-  nameInput.addEventListener("input", (e) => {
-    const input = e.target;
-    const cursorPosition = input.selectionStart;
-
-    const newValue = input.value.replace(/[^\p{L}\p{M} '.\-]/gu, "");
-
-    if (input.value !== newValue) {
-      input.value = newValue;
-      input.setSelectionRange(cursorPosition, cursorPosition);
-    }
-  });
+  nameInput.addEventListener("input", (e) => stripInputCharacters(e.target, /[^\p{L}\p{M} '.\-]/gu));
 }
 document.addEventListener("DOMContentLoaded", initNameValidation);
 
@@ -289,20 +306,7 @@ function initPhoneValidation() {
     document.getElementById("phone-input") ||
     document.querySelector('input[name="phone"]');
   if (!phoneInput) return;
-  /**
-   * Listens for input events to filter out disallowed characters in real-time.
-   */
-  phoneInput.addEventListener("input", (e) => {
-    const input = e.target;
-    const cursorPosition = input.selectionStart;
-
-    const newValue = input.value.replace(/[^0-9+]/g, "");
-    if (input.value !== newValue) {
-      input.value = newValue;
-
-      input.setSelectionRange(cursorPosition, cursorPosition);
-    }
-  });
+  phoneInput.addEventListener("input", (e) => stripInputCharacters(e.target, /[^0-9+]/g));
 }
 
 document.addEventListener("DOMContentLoaded", initPhoneValidation);

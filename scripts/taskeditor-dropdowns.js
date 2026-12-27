@@ -29,6 +29,22 @@ function createCategoryOption(category) {
 }
 
 /**
+ * Binds one category item: keeps the input focused and selects the category on click.
+ *
+ * @param {HTMLElement} item - Dropdown item of one category.
+ * @param {HTMLInputElement} input - Category input field.
+ * @param {HTMLElement} dropdown - Category dropdown element.
+ * @returns {void}
+ */
+function bindCategoryOption(item, input, dropdown) {
+    item.addEventListener("mousedown", (e) => e.preventDefault());
+    item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectCategory(item, input, dropdown);
+    });
+}
+
+/**
  * Initializes the category dropdown behavior.
  * Sets up toggling, category selection, and closing the dropdown on outside clicks.
  *
@@ -38,28 +54,11 @@ function setupCategoryDropdown() {
     const wrapper = document.getElementById("categorySelectWrapper");
     const input = document.getElementById("categoryInput");
     const dropdown = document.getElementById("categoryDropdown");
-
     if (!wrapper || !input || !dropdown) return;
-
     wrapper.addEventListener("click", () => toggleCategoryDropdown(wrapper, dropdown));
-
     dropdown.querySelectorAll(".dropdown_item")
-        .forEach(item => {
-
-            item.addEventListener("mousedown", (e) => {
-                e.preventDefault();
-            });
-
-            item.addEventListener("click", (e) => {
-                e.stopPropagation();
-                selectCategory(item, input, dropdown);
-            });
-
-        });
-
-    document.addEventListener("click", e =>
-        handleCategoryOutsideClick(e, wrapper, dropdown)
-    );
+        .forEach(item => bindCategoryOption(item, input, dropdown));
+    document.addEventListener("click", e => handleCategoryOutsideClick(e, wrapper, dropdown));
 }
 
 /**

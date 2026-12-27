@@ -149,18 +149,14 @@ function normalizeCachedCreator(creator) {
  */
 function normalizeCachedBoardTask(task) {
     if (!task || typeof task !== 'object') return null;
-    const status = BOARD_STATUSES.includes(task.status) ? task.status : DEFAULT_BOARD_STATUS;
-    const assignedTo = Array.isArray(task.assignedTo)
-        ? task.assignedTo.map(normalizeCachedBadge).filter(Boolean)
-        : [];
     return {
         title: task.title || '',
         description: task.description || '',
         dueDate: task.dueDate || '',
         priority: task.priority || 'low',
         category: task.category || '',
-        status,
-        assignedTo,
+        status: BOARD_STATUSES.includes(task.status) ? task.status : DEFAULT_BOARD_STATUS,
+        assignedTo: Array.isArray(task.assignedTo) ? task.assignedTo.map(normalizeCachedBadge).filter(Boolean) : [],
         subtasks: normalizeSubtasks(task.subtasks),
         createdAt: task.createdAt || 0,
         creator: normalizeCachedCreator(task.creator),

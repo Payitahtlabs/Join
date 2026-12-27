@@ -165,12 +165,7 @@ function updateContactAvatar(elements, contact, useInitials) {
 		elements.avatar.style.backgroundColor = '';
 		return;
 	}
-	const parts = String(contact?.name || '').trim().split(/\s+/).filter(Boolean);
-	let initials = '';
-	if (parts.length === 1) initials = parts[0].slice(0, 2);
-	if (parts.length > 1) initials = `${parts[0][0]}${parts[parts.length - 1][0]}`;
-	initials = initials.toUpperCase();
-	elements.avatarText.textContent = initials || 'U';
+	elements.avatarText.textContent = getContactInitials(contact?.name);
 	elements.avatar.classList.add('has-initials');
 	elements.avatar.style.backgroundColor = getContactAvatarColor(contact);
 }

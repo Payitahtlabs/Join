@@ -329,6 +329,20 @@ function initGuestLogin() {
 
 
 /**
+ * Marks the session as a guest session and requests the greeting on the summary page.
+ * @returns {void}
+ * @category Login
+ * @subcategory Firebase Logic
+ */
+function storeGuestSession() {
+	sessionStorage.setItem('guestLogin', '1');
+	localStorage.setItem('guestLogin', '1');
+	sessionStorage.removeItem('userId');
+	sessionStorage.setItem('showGreeting', '1');
+}
+
+
+/**
  * Signs in anonymously and navigates to the summary page for guest access.
  * @category Login
  * @subcategory Firebase Logic
@@ -336,16 +350,12 @@ function initGuestLogin() {
 async function handleGuestLogin() {
 	const authMessage = document.getElementById('login-error-message');
 	setFormMessage(authMessage, '');
-
 	try {
 		if (firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous) {
 			await firebase.auth().signOut();
 		}
 		await firebase.auth().signInAnonymously();
-		sessionStorage.setItem('guestLogin', '1');
-		localStorage.setItem('guestLogin', '1');
-		sessionStorage.removeItem('userId');
-		sessionStorage.setItem('showGreeting', '1');
+		storeGuestSession();
 		window.location.href = './sites/summary.html';
 	} catch (error) {
 		setFormMessage(authMessage, getGuestLoginErrorMessage(error));

@@ -54,6 +54,22 @@ function releaseAuthGuardVisibility() {
 
 
 /**
+ * Releases the page for a signed-in user or guest, otherwise redirects to login.
+ * @param {firebase.User|null} user - Restored Firebase user.
+ * @returns {void}
+ * @category Auth Guard
+ * @subcategory Lifecycle
+ */
+function handleAuthGuardState(user) {
+	if (user || isGuestSessionActive()) {
+		releaseAuthGuardVisibility();
+		return;
+	}
+	redirectToAuthGuardLogin();
+}
+
+
+/**
  * Enforces access control for protected pages.
  * Allows guest sessions, validates Firebase availability,
  * and redirects unauthenticated users to login.
@@ -70,13 +86,7 @@ function enforceAuthGuard() {
 		redirectToAuthGuardLogin();
 		return;
 	}
-	firebase.auth().onAuthStateChanged((user) => {
-		if (user || isGuestSessionActive()) {
-			releaseAuthGuardVisibility();
-			return;
-		}
-		redirectToAuthGuardLogin();
-	});
+	firebase.auth().onAuthStateChanged(handleAuthGuardState);
 }
 
 
