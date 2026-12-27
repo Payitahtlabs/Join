@@ -1,0 +1,177 @@
+@media (max-width: 992px) {
+    html,
+    body {
+        height: 100%;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: hidden;
+    }
+
+    main {
+        position: fixed;
+        top: var(--mobile-header-height);
+        right: 0;
+        bottom: var(--mobile-footer-height);
+        left: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #profile-menu {
+        display: block;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(110%);
+        transition: transform 0.1s ease-out, visibility 0s linear 0.1s;
+        will-change: transform;
+    }
+
+    #profile-menu.is-open {
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(0);
+        transition-delay: 0s;
+    }
+
+    header {
+        left: 0;
+        height: 80px;
+        z-index: 20;
+    }
+
+    header h2 {
+        display: none;
+    }
+
+    header::before {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px;
+        height: 39px;
+        background: url("../assets/img/join_logo_dark.svg") no-repeat center / contain;
+    }
+
+    .header-btn {
+        top: 20px;
+        right: 16px;
+        gap: 0;
+    }
+
+    .help-btn {
+        display: none;
+    }
+
+    .profile-btn {
+        width: 40px;
+        height: 40px;
+        border-width: 2px;
+        font-size: 18px;
+    }
+
+    .profile-overlay {
+        top: 80px;
+        right: 12px;
+        height: 204px;
+    }
+
+    aside {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        box-sizing: border-box;
+        z-index: 15;
+    }
+
+    aside > img,
+    .sidebar-legal-links {
+        display: none;
+    }
+
+    .sidebar-navigation {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+    }
+
+    .sidebar-navigation-item,
+    .sidebar-navigation-item.active {
+        flex: 0 1 80px;
+        height: 76px;
+        margin: 0;
+        padding-left: 0;
+        border-radius: 16px;
+    }
+
+    .sidebar-navigation-item a {
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        gap: 4px;
+        font-size: 16px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .sidebar-navigation-item a img,
+    .nav-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .mobile-help-link {
+        display: flex;
+    }
+
+    .mobile-footer-link {
+        display: flex;
+    }
+
+    .logout-footer-nav {
+        justify-content: flex-start;
+        gap: 4px;
+    }
+
+    .logout-footer-nav .sidebar-navigation-item {
+        flex: 0 0 auto;
+        min-width: max-content;
+        padding-inline: 8px;
+    }
+
+    .logout-footer-nav .sidebar-navigation-item a {
+        font-size: 14px;
+    }
+
+    .logout-footer-nav .sidebar-navigation-item:first-child {
+        padding-inline: 12px;
+    }
+
+    .logout-footer-nav .sidebar-navigation-item:nth-child(2) {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 317px) {
+    .sidebar-navigation-item a {
+        font-size: 14px;
+    }
+
+    .logout-footer-nav .sidebar-navigation-item a {
+        font-size: 13px;
+    }
+}

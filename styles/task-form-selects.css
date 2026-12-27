@@ -1,0 +1,224 @@
+/* =========================================================
+   SELECTS
+========================================================= */
+.select_native {
+    width: 100%;
+}
+
+#assignedSelect {
+    anchor-name: --assigned-field;
+}
+
+#categorySelectWrapper {
+    anchor-name: --category-field;
+}
+
+#assignedDropdown {
+    position-anchor: --assigned-field;
+}
+
+#categoryDropdown {
+    position-anchor: --category-field;
+}
+
+.selector_input input {
+    padding-right: 48px;
+
+    cursor: pointer;
+}
+
+.selector_input input::placeholder {
+    color: #000000;
+    opacity: 1;
+}
+
+.selector_input input:focus::placeholder {
+    color: transparent;
+}
+
+.selector_arrow {
+    position: absolute;
+    right: 15px;
+
+    width: 24px;
+    height: 24px;
+
+    color: #2A3647;
+
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 100ms ease-out, transform 100ms ease-out;
+}
+
+.selector_arrow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: currentColor;
+    -webkit-mask: url("../assets/icons/arrow_drop_down.png") no-repeat center;
+    mask: url("../assets/icons/arrow_drop_down.png") no-repeat center;
+}
+
+.select_native.open .selector_arrow {
+    transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+    .selector_arrow:hover {
+        background: #EEEEEE;
+    }
+}
+
+.selector_dropdown {
+    --dropdown-limit: 288px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, --dropdown-below-shrunk;
+
+    width: anchor-size(width);
+    max-height: var(--dropdown-limit);
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.14);
+
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #A8A8A8 transparent;
+    overscroll-behavior: contain;
+    transition: max-height 100ms ease-out;
+}
+
+.selector_dropdown:not(.open) {
+    display: none;
+}
+
+#assignedDropdown {
+    padding-right: 24px;
+}
+
+@starting-style {
+    .selector_dropdown.open {
+        max-height: 0;
+    }
+}
+
+@position-try --dropdown-below-shrunk {
+    position-area: bottom span-right;
+    max-height: min(var(--dropdown-limit), 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .selector_dropdown,
+    .selector_arrow {
+        transition: none;
+    }
+}
+
+.dropdown_item {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    min-height: 56px;
+    padding: 7px 16px;
+    gap: 16px;
+
+    font-size: var(--form-text);
+    line-height: 120%;
+    color: #000000;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+#categoryDropdown .dropdown_item {
+    min-height: 48px;
+}
+
+.dropdown_item span {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dropdown_item input {
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    -webkit-appearance: none;
+    appearance: none;
+    background: url("../assets/icons/checkbox_empty.svg") no-repeat center;
+    outline: none;
+
+    cursor: pointer;
+}
+
+.dropdown_item.selected {
+    color: #ffffff;
+    background: var(--dark-blue);
+}
+
+.dropdown_item.selected input {
+    background-image: url("../assets/icons/checkbox_white.svg");
+}
+
+.dropdown_item:has(input:focus-visible) {
+    outline: 2px solid var(--form-accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .dropdown_item:hover {
+        background: #EEEEEE;
+    }
+
+    .dropdown_item.selected:hover {
+        background: var(--form-pressed);
+    }
+}
+
+.assigned_avatars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.assigned_avatars:empty {
+    display: none;
+}
+
+.dropdown_avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    font-size: 12px;
+    font-weight: 400;
+    color: #ffffff;
+
+    background: var(--dark-blue);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+}
