@@ -151,16 +151,12 @@ function createLocalContactId() {
  * Saves a new contact to the database.
  * @param {ContactData} contact - Contact data.
  * @returns {Promise<string>} Id of the new contact.
+ * @throws {Error} If the database rejects the contact.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function saveContact(contact) {
-  if (hasDb()) {
-    try {
-      const reference = await db.ref("contacts").push(contact);
-      return reference.key;
-    } catch (error) {}
-  }
+  if (hasDb()) return (await db.ref("contacts").push(contact)).key;
   const contactId = createLocalContactId();
   const contactsMap = readLocalContactsMap();
   contactsMap[contactId] = contact;
@@ -173,6 +169,7 @@ async function saveContact(contact) {
  * @param {string} contactId - Contact id.
  * @param {ContactData} contact - Contact data.
  * @returns {Promise<void>} Resolves after update completes.
+ * @throws {Error} If the database rejects the update.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -182,12 +179,7 @@ async function updateContact(contactId, contact) {
     await updateOwnAccountContact(contactId, contact);
     return;
   }
-  if (hasDb()) {
-    try {
-      await db.ref(`contacts/${contactId}`).update(contact);
-      return;
-    } catch (error) {}
-  }
+  if (hasDb()) return db.ref(`contacts/${contactId}`).update(contact);
   updateLocalContact(contactId, contact);
 }
 
@@ -210,6 +202,7 @@ function updateLocalContact(contactId, contact) {
  * Deletes a contact from the database.
  * @param {string} contactId - Contact id.
  * @returns {Promise<void>} Resolves after delete completes.
+ * @throws {Error} If the database rejects the delete.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -218,11 +211,8 @@ async function deleteContact(contactId) {
   if (isSelfContactId(contactId)) return;
   const contactData = await fetchContact(contactId);
   if (hasDb()) {
-    try {
-      await cleanupDeletedContactAssignments(contactId, contactData);
-      await db.ref(`contacts/${contactId}`).remove();
-      return;
-    } catch (error) {}
+    await cleanupDeletedContactAssignments(contactId, contactData);
+    return db.ref(`contacts/${contactId}`).remove();
   }
   const contactsMap = readLocalContactsMap();
   delete contactsMap[contactId];

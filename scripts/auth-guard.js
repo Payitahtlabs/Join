@@ -41,7 +41,7 @@ function isGuestSessionActive() {
  * @subcategory Navigation
  */
 function redirectToAuthGuardLogin() {
-	window.location.href = getAuthGuardLoginPath();
+	window.location.replace(getAuthGuardLoginPath());
 }
 
 

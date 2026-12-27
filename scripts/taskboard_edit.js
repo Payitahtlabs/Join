@@ -208,7 +208,6 @@ function setEditContactListOpen(isOpen) {
     const search = document.getElementById('edit-assigned-search');
     if (!wrapper || !list) return;
     setDropdownOpen(wrapper, list, isOpen);
-    wrapper.setAttribute('aria-expanded', String(isOpen));
     if (isOpen) {
         list.scrollIntoView({ block: 'nearest' });
         return;
@@ -330,7 +329,7 @@ function clearTaskFromCache(taskId) {
 
 /**
  * Asks for confirmation, then deletes the task.
- * The task leaves the cache only after Firebase removed it.
+ * The task leaves the cache and its card closes only after Firebase removed it.
  * @async
  * @param {string} taskId
  * @returns {Promise<void>}
@@ -340,13 +339,12 @@ async function deleteTask(taskId) {
         try {
             await firebase.database().ref('tasks/' + taskId).remove();
             clearTaskFromCache(taskId);
+            closeTaskDetail();
             showToast('Task deleted');
         } catch {
             showErrorToast('Task could not be deleted');
-        } finally {
-            closeTaskDetail();
-            renderBoard();
         }
+        renderBoard();
     });
 }
 
@@ -371,14 +369,13 @@ async function updateSubtaskStatus(taskId, index, completed) {
 }
 
 /**
- * Finalizes task movement via drag-and-drop.
+ * Finalizes task movement via drag-and-drop; anything dropped that is not a card of the board is ignored.
  * @param {string} taskId
  * @param {string} newStatus
  * @returns {void}
  */
 function onDrop(taskId, newStatus) {
-    if (!taskId) return;
-    saveTaskStatus(taskId, newStatus).then(() => renderBoard());
+    if (boardTaskCache[taskId]) changeTaskStatus(taskId, newStatus);
 }
 
 /**
@@ -389,9 +386,5 @@ function onDrop(taskId, newStatus) {
  */
 function moveTaskToStatus(taskId, newStatus) {
     if (!taskId || !BOARD_STATUSES.includes(newStatus)) return;
-    saveTaskStatus(taskId, newStatus)
-        .then(() => {
-            closeTaskDetail();
-            renderBoard();
-        });
+    changeTaskStatus(taskId, newStatus).then(closeTaskDetail);
 }

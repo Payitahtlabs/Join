@@ -159,7 +159,7 @@ function revealSelectedContact() {
 function requestContactDelete(contactId) {
 	if (!contactId) return;
 	showDeleteConfirm(async () => {
-		await deleteContact(contactId);
+		await deleteContact(contactId).catch(() => {});
 		await refreshContactsList();
 		closeContactOverlay(true);
 		const isDeleted = !contactsState.some((contact) => contact.id === contactId);
@@ -277,6 +277,8 @@ async function handleContactFormSubmit(event, fields) {
 	try {
 		const isSubmitted = await submitContactForm(fields);
 		if (!isSubmitted) setContactFormMessage('Contact cannot be saved without an id.');
+	} catch {
+		setContactFormMessage('The contact could not be saved.');
 	} finally {
 		fields.submitButton.disabled = false;
 	}

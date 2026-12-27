@@ -268,12 +268,12 @@ function normalizeAssignedContact(entry, allContacts) {
 
 /**
  * Normalizes a single subtask entry.
- * @param {string|Object} st
+ * @param {string|Object|null} st - Stored subtask; null marks a gap in the list.
  * @returns {Object}
  */
 function normalizeSubtask(st) {
     if (typeof st === 'string') return { title: st, completed: false };
-    return { title: st.title || '', completed: st.completed || false };
+    return { title: st?.title || '', completed: st?.completed || false };
 }
 
 /**
@@ -380,6 +380,7 @@ function restoreCardFocus() {
 
 /**
  * Writes the completed state of one subtask; subtasks stored as plain text become objects.
+ * A subtask that no longer exists is left alone.
  * @async
  * @param {string} taskId
  * @param {number} index - Position of the subtask in the task.
@@ -389,6 +390,7 @@ function restoreCardFocus() {
 async function saveSubtaskStatus(taskId, index, completed) {
     const subtaskRef = firebase.database().ref(`tasks/${taskId}/subtasks/${index}`);
     const oldSubtask = (await subtaskRef.once('value')).val();
+    if (oldSubtask === null) return;
     const updatedSubtask = typeof oldSubtask === 'string' ? { title: oldSubtask, completed } : { ...oldSubtask, completed };
     await subtaskRef.set(updatedSubtask);
 }

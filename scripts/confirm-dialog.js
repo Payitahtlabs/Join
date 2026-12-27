@@ -12,14 +12,14 @@
  */
 function showDeleteConfirm(onConfirm) {
     const dialog = document.getElementById('delete-dialog');
+    let pressedOutside = false;
     /** Closes the dialog and runs the callback. */
     dialog.querySelector('[data-confirm="delete"]').onclick = () => { dialog.close(); onConfirm(); };
     /** Closes the dialog without deleting. */
     dialog.querySelector('[data-confirm="cancel"]').onclick = () => dialog.close();
-    /**
-     * Closes the dialog on a click beside it.
-     * @param {MouseEvent} event - Click inside the dialog element.
-     */
-    dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+    /** Remembers whether the press started beside the dialog. */
+    dialog.onpointerdown = event => { pressedOutside = event.target === dialog; };
+    /** Closes the dialog on a click that started and ended beside it. */
+    dialog.onclick = event => { if (pressedOutside && event.target === dialog) dialog.close(); };
     dialog.showModal();
 }

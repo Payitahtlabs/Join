@@ -124,6 +124,7 @@ function toggleCategoryDropdown(wrapper, dropdown) {
 function setDropdownOpen(wrapper, dropdown, isOpen) {
     dropdown.classList.toggle("open", isOpen);
     wrapper.classList.toggle("open", isOpen);
+    if (wrapper.hasAttribute("aria-expanded")) wrapper.setAttribute("aria-expanded", String(isOpen));
     if (!isOpen && wrapper.id === "assignedSelect") resetAssignedSearch();
     if (!dropdown.popover) return;
     if (isOpen) wrapper.scrollIntoView({ block: "nearest" });

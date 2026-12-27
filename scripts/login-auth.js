@@ -211,7 +211,7 @@ function validateLoginPasswordField(fields) {
  */
 async function signInWithCredentials(fields) {
 	const email = fields.emailInput.value.trim();
-	const password = fields.passwordInput.value;
+	const password = fields.passwordInput.value.trim();
 	return firebase.auth().signInWithEmailAndPassword(email, password);
 }
 

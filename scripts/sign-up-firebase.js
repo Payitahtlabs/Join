@@ -31,7 +31,6 @@ function buildSignupUserData(fields, userId) {
  */
 async function persistSignupUser(credential, fields) {
 	const userData = buildSignupUserData(fields, credential.user.uid);
-	sessionStorage.setItem('userId', userData.userId);
 	await credential.user.updateProfile({ displayName: userData.displayName });
 	await firebase.database().ref(`users/${userData.userId}`).set({
 		name: userData.displayName,

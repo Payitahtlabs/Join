@@ -59,14 +59,13 @@ async function fetchBoardData() {
 }
 
 /**
- * Loads data, normalizes it, and re-renders the entire board UI.
+ * Loads data, normalizes it, and re-renders the entire board UI; reports a failed load.
  * @async
  * @param {Object} [options]
  * @returns {Promise<void>}
  */
 async function renderBoard(options = {}) {
-    const preferCache = options?.preferCache !== false;
-    const cachedTasks = preferCache ? readBoardCache() : {};
+    const cachedTasks = options?.preferCache !== false ? readBoardCache() : {};
     if (Object.keys(cachedTasks).length) {
         boardTaskCache = cachedTasks;
         renderColumnHTML(buildColumnsFromCachedTasks(cachedTasks));
@@ -77,7 +76,9 @@ async function renderBoard(options = {}) {
         boardTaskCache = nextCache;
         renderColumnHTML(columns);
         writeBoardCache(nextCache);
-    } catch {}
+    } catch {
+        showErrorToast('Tasks could not be loaded');
+    }
 }
 
 /**
@@ -91,7 +92,7 @@ function renderColumnHTML(columns) {
         if (!col) return;
         col.innerHTML = columns[status] || `<div class="empty-msg">No tasks ${BOARD_STATUS_LABELS[status]}</div>`;
         col.parentElement.setAttribute('ondragover', 'event.preventDefault()');
-        col.parentElement.setAttribute('ondrop', `onDrop(event.dataTransfer.getData('text/plain'),'${status}')`);
+        col.parentElement.setAttribute('ondrop', `event.preventDefault();onDrop(event.dataTransfer.getData('text/plain'),'${status}')`);
     });
 }
 

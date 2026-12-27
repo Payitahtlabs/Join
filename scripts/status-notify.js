@@ -72,3 +72,19 @@ async function saveTaskStatus(taskId, newStatus) {
     writeBoardCache(boardTaskCache);
     if (AUTOMATION_ACTIVE && hasChanged && isMailTicket(task)) notifyStatusChange(taskId);
 }
+
+/**
+ * Saves a status change, reports a failed save and redraws the board.
+ * @async
+ * @param {string} taskId - Id of the moved ticket.
+ * @param {string} newStatus - Target board status.
+ * @returns {Promise<void>}
+ */
+async function changeTaskStatus(taskId, newStatus) {
+    try {
+        await saveTaskStatus(taskId, newStatus);
+    } catch {
+        showErrorToast('Task could not be moved');
+    }
+    renderBoard();
+}

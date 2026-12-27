@@ -61,7 +61,7 @@ function getContactInitials(name) {
 
 
 /**
- * Returns the visual group letter for a contact name.
+ * Returns the visual group letter for a contact name; other accented letters join their base letter.
  * @param {string} name - Contact name.
  * @returns {string} Group letter or '#'.
  * @category Contacts
@@ -71,7 +71,9 @@ function getContactGroupLetter(name) {
   const normalizedName = String(name || "").trim();
   if (!normalizedName) return "#";
   const firstCharacter = normalizedName.charAt(0).toLocaleUpperCase("de-DE");
-  return /[A-ZÄÖÜ]/.test(firstCharacter) ? firstCharacter : "#";
+  if (/[A-ZÄÖÜ]/.test(firstCharacter)) return firstCharacter;
+  const baseCharacter = firstCharacter.normalize("NFD").charAt(0);
+  return /[A-Z]/.test(baseCharacter) ? baseCharacter : "#";
 }
 
 

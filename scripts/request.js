@@ -9,6 +9,7 @@ const REQUEST_EMPTY_TEXTS = {
 	message: 'Please enter your request.',
 };
 const REQUEST_EMAIL_TEXT = 'Please enter a valid email address.';
+const REQUEST_SERVER_EMAIL_ERROR = 'Invalid email address';
 const REQUEST_OFFLINE_TEXT = `No connection to the server. Try again or email ${REQUEST_MAIL_ADDRESS}.`;
 const REQUEST_PAUSED_TEXT = 'Requests are paused and cannot be sent at the moment.';
 const REQUEST_FAILED_TEXT = `The server could not send your request. Try again or email ${REQUEST_MAIL_ADDRESS}.`;
@@ -144,7 +145,7 @@ function getRequestPayload(form) {
  * @param {RequestPayload} payload - Values of the form.
  * @returns {Promise<void>} Resolves when the script accepted the request.
  * @throws {TypeError} If the server cannot be reached.
- * @throws {Error} If the script rejects the request.
+ * @throws {Error} If the script rejects the request; the message is the reason the script names.
  * @category Request
  * @subcategory Sending
  */
@@ -154,7 +155,9 @@ async function sendRequest(payload) {
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(payload),
 	});
-	if (!response.ok) throw new Error('Request not sent');
+	if (response.ok) return;
+	const answer = await response.json().catch(() => ({}));
+	throw new Error(answer.error || 'Request not sent');
 }
 
 
@@ -204,6 +207,21 @@ function redirectToWelcome() {
 
 
 /**
+ * Shows why sending failed: at the e-mail field if the server rejected the address, otherwise below the form.
+ * @param {HTMLFormElement} form - The request form.
+ * @param {unknown} error - Error thrown while sending.
+ * @category Request
+ * @subcategory Sending
+ */
+function showRequestSendError(form, error) {
+	if (error?.message !== REQUEST_SERVER_EMAIL_ERROR) return setRequestFormMessage(form, getSendErrorText(error));
+	const { input, message } = getRequestField(form, 'email');
+	setFieldError(input, message, REQUEST_EMAIL_TEXT);
+	input.focus();
+}
+
+
+/**
  * Validates the form and sends the request.
  * @param {SubmitEvent} event - The form submit event.
  * @returns {Promise<void>} Resolves when the send attempt has finished.
@@ -220,7 +238,7 @@ async function handleRequestSubmit(event) {
 		await sendRequest(getRequestPayload(form));
 		showRequestSent();
 	} catch (error) {
-		setRequestFormMessage(form, getSendErrorText(error));
+		showRequestSendError(form, error);
 		setRequestSending(form, false);
 	}
 }
