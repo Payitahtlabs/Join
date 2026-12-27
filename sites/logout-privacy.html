@@ -346,6 +346,53 @@
           </div>
 
           <div class="subsection">
+            <h3>Requests by Form or Email and AI Ticket Automation</h3>
+            <p>Stakeholders can send a feature request via the request form or by
+              email to
+              <a href="mailto:requests@mustafa-impis.de">requests@mustafa-impis.de</a>.
+              The form transmits your name, your email address, the subject, and
+              your request to a script on the server of our hosting provider, which
+              forwards them as an email to this mailbox (hosted by ALL-INKL.COM).
+              While the automation is active, the following processing takes
+              place:</p>
+            <ul class="list">
+              <li><span class="highlight">n8n Cloud</span> (n8n GmbH, Berlin,
+                Germany; hosted in a data center in Frankfurt, Germany) retrieves
+                the email, controls the further steps, and stores the processed
+                data in its execution logs for a limited time.</li>
+              <li><span class="highlight">Google Gemini API</span> (Google Ireland
+                Limited): the sender, the subject, and the text of the request are
+                transmitted to this AI service, which suggests a title, a category,
+                a priority, and a due date for the ticket. We use the free tier of
+                this service; depending on Google's terms, submitted content may be
+                used by Google to improve its products (see the
+                <a href="https://ai.google.dev/gemini-api/terms" target="_blank"
+                  rel="noopener noreferrer">Gemini API Additional Terms of
+                  Service</a>).</li>
+              <li>The resulting ticket is stored in the Firebase Realtime Database
+                and marked as AI-generated. Your name and email address are shown as
+                the creator of the ticket and are visible to
+                <span class="highlight">all logged-in users, including guest
+                users</span>.</li>
+              <li>You receive emails at the address you used: a confirmation, a
+                notice if the daily limit has been reached or the request could not
+                be processed, and a notice when your ticket is moved to another
+                column of the board.</li>
+            </ul>
+            <p>When a ticket that was created by email is moved on the board, the
+              browser of the user who moves it calls n8n Cloud with the ID of the
+              ticket. In the process, the IP address of that user is processed and
+              stored in the execution logs.</p>
+            <p>Please do <span class="highlight">not</span> include real personal or
+              confidential information in a request; use fictitious content. The
+              legal bases are Art. 6 Para. 1 lit. b GDPR (processing of your
+              request) and Art. 6 Para. 1 lit. f GDPR (demonstration of the
+              application). The automation is operated for a limited period. While
+              it is paused, the stakeholder page says so and none of the processing
+              described in this section takes place.</p>
+          </div>
+
+          <div class="subsection">
             <h3>Local Storage in Your Browser</h3>
             <p>This application stores technically necessary information in your
               browser's local storage and session storage (no cookies are set by us).
