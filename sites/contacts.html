@@ -108,7 +108,7 @@
             </div>
             <form class="contact-overlay__form" novalidate>
               <label class="contact-overlay__field">
-                <input type="text" name="name" placeholder="Name" aria-label="Contact name" id="name-input"/>
+                <input type="text" name="name" placeholder="Name" aria-label="Contact name" id="name-input" maxlength="80"/>
                 <img src="../assets/icons/person.svg" alt="" aria-hidden="true" />
                 <p class="field-message contact-overlay__message" data-field="name"></p>
               </label>
@@ -216,9 +216,9 @@
       </nav>
     </div>
 
-    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
     
     <script defer src="../scripts/firebaseConfig.js"></script>
     <script defer src="../scripts/db.js"></script>

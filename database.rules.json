@@ -18,14 +18,25 @@
       ".write": "auth != null",
       "$taskId": {
         ".validate": "$taskId.matches(/^[A-Za-z0-9_-]+$/) && newData.hasChildren(['title', 'status', 'category', 'creator'])",
+        "title": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "description": { ".validate": "newData.isString() && newData.val().length <= 2000" },
         "status": { ".validate": "newData.isString() && newData.val().matches(/^(triage|todo|in-progress|await-feedback|done)$/)" },
         "priority": { ".validate": "newData.isString() && newData.val().matches(/^(urgent|medium|low)$/)" },
         "category": { ".validate": "newData.isString() && newData.val().matches(/^(user-story|technical-task|bug)$/)" },
         "creator": {
+          ".validate": "newData.hasChildren(['type', 'name'])",
           "type": { ".validate": "newData.isString() && newData.val().matches(/^(intern|extern)$/)" },
-          "email": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753' || data.parent().parent().child('aiGenerated').val() !== true" }
+          "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "email": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753' || data.parent().parent().child('aiGenerated').val() !== true" },
+          "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "$other": { ".validate": false }
         },
-        "aiGenerated": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'" }
+        "aiGenerated": { ".validate": "newData.val() === data.val() || auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'" },
+        "dueDate": { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "assignedTo": { ".validate": true },
+        "subtasks": { ".validate": true },
+        "$other": { ".validate": false }
       }
     },
     "statusMails": {
@@ -44,6 +55,13 @@
         ".read": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
         ".write": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15"
+      }
+    },
+    "noticeCounter": {
+      "$day": {
+        ".read": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
+        ".write": "auth != null && auth.uid === 'BTzeEafs9QXrDCiVB49RZb8oJ753'",
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
       }
     },
     "requestCounter": {

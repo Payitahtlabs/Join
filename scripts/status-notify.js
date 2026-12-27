@@ -10,6 +10,9 @@ const STATUS_WEBHOOK_URL = 'https://maveralabs.app.n8n.cloud/webhook/join-status
 /** Wait before the single second ring after a failed one, in milliseconds. @type {number} */
 const STATUS_RETRY_DELAY_MS = 2000;
 
+/** Longest wait for an answer of the webhook, in milliseconds. @type {number} */
+const STATUS_TIMEOUT_MS = 8000;
+
 /** Lowest HTTP status that counts as a failed ring. @type {number} */
 const STATUS_SERVER_ERROR_FROM = 500;
 
@@ -33,7 +36,8 @@ async function ringStatusWebhook(taskId) {
         const response = await fetch(STATUS_WEBHOOK_URL, {
             method: 'POST',
             body: new URLSearchParams({ taskId }),
-            keepalive: true
+            keepalive: true,
+            signal: AbortSignal.timeout(STATUS_TIMEOUT_MS)
         });
         return response.status < STATUS_SERVER_ERROR_FROM;
     } catch {

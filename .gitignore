@@ -15,6 +15,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Firebase emulator logs (npm run test:rules)
+firebase-debug.log
+database-debug.log
+
 .vscode/
 
 # Personal Claude notes

@@ -248,12 +248,12 @@ function getEditTaskTemplate(task, id) {
     <div class="edit-fields">
       <div class="left_row">
         <label for="edit-title">Title</label>
-        <div class="left_single_row"><input id="edit-title" type="text" placeholder="Enter a title" aria-describedby="edit-title-error" autocomplete="off" required value="${escapeHtml(task.title || '')}"></div>
+        <div class="left_single_row"><input id="edit-title" type="text" placeholder="Enter a title" aria-describedby="edit-title-error" autocomplete="off" maxlength="120" required value="${escapeHtml(task.title || '')}"></div>
         <small id="edit-title-error" class="error_text">This field is required</small>
       </div>
       <div class="left_row">
         <label for="edit-description">Description</label>
-        <div class="left_single_row description_box"><textarea id="edit-description" placeholder="Enter a Description" autocomplete="off">${escapeHtml(task.description || '')}</textarea></div>
+        <div class="left_single_row description_box"><textarea id="edit-description" placeholder="Enter a Description" autocomplete="off" maxlength="2000">${escapeHtml(task.description || '')}</textarea></div>
       </div>
       <div class="left_row date_field">
         <label for="edit-date">Due date</label>

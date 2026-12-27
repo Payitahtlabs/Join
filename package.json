@@ -4,7 +4,7 @@
   "description": "",
   "main": "script.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:rules": "npx --yes firebase-tools@16 emulators:exec --only database --project demo-join \"node --test tests/rules.test.mjs\"",
     "doc": "jsdoc -c jsdoc.json",
     "doc-andi": "jsdoc -c jsdoc-andi.json"
   },
@@ -21,7 +21,9 @@
   },
   "homepage": "https://github.com/Payitahtlabs/Join#readme",
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "better-docs": "^2.7.3",
+    "firebase": "^13.5.1",
     "jsdoc": "^4.0.5"
   }
 }

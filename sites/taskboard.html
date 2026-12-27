@@ -143,7 +143,7 @@
               <span class="error">*</span>
             </label>
             <div class="left_single_row">
-              <input id="titleInput" aria-describedby="titleError" type="text" placeholder="Enter a title" autocomplete="off" required>
+              <input id="titleInput" aria-describedby="titleError" type="text" placeholder="Enter a title" autocomplete="off" maxlength="120" required>
             </div>
             <small id="titleError" class="error_text">This field is required</small>
           </div>
@@ -151,7 +151,7 @@
           <div class="left_row">
             <label for="descriptionBox">Description</label>
             <div class="left_single_row description_box">
-              <textarea id="descriptionBox" placeholder="Enter a Description" autocomplete="off"></textarea>
+              <textarea id="descriptionBox" placeholder="Enter a Description" autocomplete="off" maxlength="2000"></textarea>
             </div>
           </div>
 
@@ -273,9 +273,9 @@
     </nav>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
 
 
 <script src="../scripts/firebaseConfig.js"></script>
