@@ -1,7 +1,7 @@
 /**
  * @category Board
  * @file taskboard-render.js
- * Board-Rendering, Modal-Management, Suche, Task-Detail
+ * Board rendering, move-to menu, search
  */
 
 /* ==========================================================================

@@ -58,8 +58,8 @@ async function resolveCurrentUserIdForContacts() {
 /**
  * Maps a user profile into a synthetic own-account contact object.
  * @param {string} userId - Firebase user id.
- * @param {{name?: string, email?: string, phone?: string, color?: string, createdAt?: number} | null} userProfile - User profile data.
- * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Own-account contact.
+ * @param {ContactData | null} userProfile - User profile data.
+ * @returns {Contact} Own-account contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -77,7 +77,7 @@ function toOwnAccountContact(userId, userProfile) {
 
 /**
  * Fetches the current user's profile as a contact-like entry.
- * @returns {Promise<{id: string, name: string, email: string, phone: string, createdAt: number} | null>} Own-account contact.
+ * @returns {Promise<Contact | null>} Own-account contact.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -98,9 +98,9 @@ async function fetchOwnAccountContact() {
 
 /**
  * Appends own-account contact when not already present.
- * @param {Array<{id: string}>} contacts - Contact list.
- * @param {{id: string} | null} ownAccountContact - Own-account contact.
- * @returns {Array<{id: string}>} Merged contact list.
+ * @param {Array<Contact>} contacts - Contact list.
+ * @param {Contact | null} ownAccountContact - Own-account contact.
+ * @returns {Array<Contact>} Merged contact list.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -114,7 +114,7 @@ function mergeOwnAccountContact(contacts, ownAccountContact) {
 /**
  * Updates the user profile behind an own-account contact.
  * @param {string} contactId - Own-account contact id.
- * @param {{name?: string, email?: string, phone?: string, color?: string}} contact - Updated contact values.
+ * @param {ContactData} contact - Updated contact values.
  * @returns {Promise<void>} Resolves after update.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -135,7 +135,7 @@ async function updateOwnAccountContact(contactId, contact) {
 /**
  * Fetches own-account contact fields by synthetic contact id.
  * @param {string} contactId - Own-account contact id.
- * @returns {Promise<{id: string, name: string, email: string, phone: string, color: string, createdAt: number} | null>} Contact data.
+ * @returns {Promise<Contact | null>} Contact data.
  * @category Contacts
  * @subcategory Firebase Logic
  */

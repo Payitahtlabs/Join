@@ -15,7 +15,7 @@ function getSignupFields(form) {
 /**
  * Combines all sign-up input and message elements.
  * @param {HTMLFormElement} form - The sign-up form element.
- * @returns {Omit<SignupFields, 'form'>} Collected sign-up fields.
+ * @returns {Object} Input and message elements by name, each null if missing.
  * @category Sign-Up
  * @subcategory UI & Init
  */
@@ -109,7 +109,7 @@ function bindSignupInputField(input, message) {
 /**
  * Validates a filled field as soon as the user leaves it.
  * @param {HTMLInputElement} input - Input to observe.
- * @param {(fields: SignupFields) => boolean} validateField - Field validator.
+ * @param {function(SignupFields): boolean} validateField - Field validator.
  * @param {SignupFields} fields - Collected sign-up form fields.
  * @category Sign-Up
  * @subcategory UI & Init

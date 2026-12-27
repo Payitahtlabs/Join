@@ -2,10 +2,6 @@
  * @category Summary
  */
 
-/**
- * Initialisiert die Summary-Ansicht und lädt die Daten.
- */
-
 const SUMMARY_CACHE_KEY = "join_summary_cache_v1";
 const SUMMARY_CACHE_TTL_MS = 15000;
 let summaryRefreshListenersBound = false;
@@ -71,8 +67,7 @@ function readSummaryCache() {
 
 /**
  * Writes summary payload into localStorage.
- *
- * @param {{ userName: string, tasks: Object, updatedAt?: number }} payload - Summary payload.
+ * @param {{ userName: string, tasks: Object, updatedAt: number }} payload - Summary payload.
  * @returns {void}
  */
 function writeSummaryCache(payload) {
@@ -176,6 +171,13 @@ function renderUserName(name) {
 }
 
 /**
+ * Normalizes a stored task status for comparison.
+ * @param {string} status - Stored status of a task.
+ * @returns {string} Status in lower case without outer spaces.
+ */
+const normalizeStatus = (status) => String(status || "").trim().toLowerCase();
+
+/**
  * Calculates task statistics by status and priority.
  *
  * @param {Object} tasks - The task object containing all tasks.
@@ -183,7 +185,6 @@ function renderUserName(name) {
  */
 function calculateTaskStats(tasks) {
     const taskList = Object.values(tasks || {});
-    const normalizeStatus = (status) => String(status || "").trim().toLowerCase();
     return {
         totalTasks: taskList.length,
         todoCount: taskList.filter((t) => normalizeStatus(t.status) === "todo").length,
@@ -386,10 +387,9 @@ function removeGreetingOverlay(overlay) {
 }
 
 /**
- * Aktualisiert den Namen im Overlay, falls es noch sichtbar ist
- * (z.B. wenn Firebase den echten Namen nach "Guest" liefert).
- *
- * @param {string} name - Der endgültige Benutzername.
+ * Updates the name in the overlay while it is still visible,
+ * e.g. when Firebase delivers the real name after "Guest".
+ * @param {string} name - The final user name.
  * @returns {void}
  */
 function updateMobileGreetingName(name) {

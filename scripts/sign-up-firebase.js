@@ -22,7 +22,8 @@ function buildSignupUserData(fields, userId) {
 
 /**
  * Persists a newly created user profile in Firebase auth and database.
- * @param {{user: {uid: string, updateProfile: (profile: {displayName: string}) => Promise<void>}}} credential - Firebase auth credential.
+ * @param {Object} credential - Firebase auth credential.
+ * @param {firebase.User} credential.user - Newly created Firebase user.
  * @param {SignupFields} fields - Collected sign-up form fields.
  * @returns {Promise<void>} Resolves after profile persistence completes.
  * @category Sign-Up

@@ -1,4 +1,25 @@
 /**
+ * @typedef {Object} Contact
+ * @property {string} id - Contact id.
+ * @property {string} name - Full name.
+ * @property {string} email - Email address.
+ * @property {string} phone - Phone number.
+ * @property {string} [color] - Avatar color as hex value.
+ * @property {number} [createdAt] - Creation time in milliseconds.
+ */
+
+/**
+ * Contact values that may be incomplete, e.g. a raw database entry.
+ * @typedef {Object} ContactData
+ * @property {string} [id] - Contact id.
+ * @property {string} [name] - Full name.
+ * @property {string} [email] - Email address.
+ * @property {string} [phone] - Phone number.
+ * @property {string} [color] - Avatar color as hex value.
+ * @property {number} [createdAt] - Creation time in milliseconds.
+ */
+
+/**
  * Returns whether the database API is available.
  * @returns {boolean} True if the database API is available.
  * @category Contacts
@@ -12,7 +33,7 @@ const LOCAL_CONTACTS_KEY = "join_contacts_local";
 const CONTACTS_CACHE_KEY = "join_contacts_cache_v1";
 /**
  * Reads local contacts map from localStorage.
- * @returns {Record<string, {name?: string, email?: string, phone?: string, createdAt?: number}>} Local contacts map.
+ * @returns {Record<string, ContactData>} Local contacts map.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -29,7 +50,7 @@ function readLocalContactsMap() {
 
 /**
  * Writes local contacts map into localStorage.
- * @param {Record<string, {name?: string, email?: string, phone?: string, createdAt?: number}>} contactsMap - Contacts map to persist.
+ * @param {Record<string, ContactData>} contactsMap - Contacts map to persist.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -43,8 +64,8 @@ function writeLocalContactsMap(contactsMap) {
 
 /**
  * Normalizes one cached contact item.
- * @param {{id: string, name?: string, email?: string, phone?: string, color?: string, createdAt?: number}} item - Cached contact item.
- * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Normalized cached contact.
+ * @param {ContactData} item - Cached contact item.
+ * @returns {Contact} Normalized cached contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -73,7 +94,7 @@ function isValidCachedContact(item) {
 /**
  * Parses serialized contact cache into normalized list data.
  * @param {string} rawValue - Serialized cache string.
- * @returns {Array<{id: string, name: string, email: string, phone: string, createdAt: number}>} Parsed contacts.
+ * @returns {Array<Contact>} Parsed contacts.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -85,7 +106,7 @@ function parseContactsCache(rawValue) {
 
 /**
  * Reads cached contact list from localStorage.
- * @returns {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} Cached contacts.
+ * @returns {Array<Contact>} Cached contacts.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -101,7 +122,7 @@ function readContactsCache() {
 
 /**
  * Writes contact list cache to localStorage.
- * @param {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} contacts - Contact list to cache.
+ * @param {Array<Contact>} contacts - Contact list to cache.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -128,7 +149,7 @@ function createLocalContactId() {
 
 /**
  * Saves a new contact to the database.
- * @param {{name: string, email: string, phone: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @returns {Promise<string>} Id of the new contact.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -150,7 +171,7 @@ async function saveContact(contact) {
 /**
  * Updates an existing contact in the database.
  * @param {string} contactId - Contact id.
- * @param {{name: string, email: string, phone: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @returns {Promise<void>} Resolves after update completes.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -173,7 +194,7 @@ async function updateContact(contactId, contact) {
 /**
  * Updates an existing contact in the local fallback storage.
  * @param {string} contactId - Contact id.
- * @param {{name: string, email: string, phone: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @returns {void}
  * @category Contacts
  * @subcategory Firebase Logic
@@ -211,7 +232,7 @@ async function deleteContact(contactId) {
 /**
  * Fetches a contact by id.
  * @param {string} contactId - Contact id.
- * @returns {Promise<{name?: string, email?: string, phone?: string} | null>} Contact data.
+ * @returns {Promise<ContactData | null>} Contact data.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -232,8 +253,8 @@ async function fetchContact(contactId) {
 
 /**
  * Sorts contacts by name for stable list rendering.
- * @param {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} contacts - Contact list.
- * @returns {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} Sorted contacts.
+ * @param {Array<Contact>} contacts - Contact list.
+ * @returns {Array<Contact>} Sorted contacts.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -248,8 +269,8 @@ function sortContactsByName(contacts) {
 /**
  * Normalizes one contact map entry to render-safe fields.
  * @param {string} id - Contact id.
- * @param {{name?: string, email?: string, phone?: string, color?: string, createdAt?: number}} value - Raw contact value.
- * @returns {{id: string, name: string, email: string, phone: string, color: string, createdAt: number}} Normalized contact.
+ * @param {ContactData} value - Raw contact value.
+ * @returns {Contact} Normalized contact.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -298,7 +319,7 @@ document.addEventListener("DOMContentLoaded", initNameValidation);
 /**
  * Initializes validation for the phone input field.
  * Prevents entry of non-numeric characters (except the plus sign) on all devices.
- * * @category Contacts
+ * @category Contacts
  * @subcategory UI & Validation
  */
 function initPhoneValidation() {
@@ -312,8 +333,8 @@ function initPhoneValidation() {
 document.addEventListener("DOMContentLoaded", initPhoneValidation);
 /**
  * Converts a contact map object into list form.
- * @param {Record<string, {name?: string, email?: string, phone?: string, createdAt?: number}>} contactsMap - Contacts map.
- * @returns {Array<{id: string, name: string, email: string, phone: string, createdAt: number}>} Contact list.
+ * @param {Record<string, ContactData>} contactsMap - Contacts map.
+ * @returns {Array<Contact>} Contact list.
  * @category Contacts
  * @subcategory Data Handling
  */
@@ -325,7 +346,7 @@ function mapContactsObjectToList(contactsMap) {
 
 /**
  * Reads contacts from Firebase or falls back to local storage.
- * @returns {Promise<Record<string, {name?: string, email?: string, phone?: string, createdAt?: number}>>} Contacts map.
+ * @returns {Promise<Record<string, ContactData>>} Contacts map.
  * @category Contacts
  * @subcategory Firebase Logic
  */
@@ -344,7 +365,7 @@ async function readContactsSource() {
 
 /**
  * Fetches all contacts from Firebase.
- * @returns {Promise<Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>>} Contact list.
+ * @returns {Promise<Array<Contact>>} Contact list.
  * @category Contacts
  * @subcategory Firebase Logic
  */

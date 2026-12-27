@@ -93,7 +93,7 @@ function bindLoginInputField(input, message, fields) {
 /**
  * Validates a filled login field as soon as the user leaves it.
  * @param {HTMLInputElement} input - Input to observe.
- * @param {(fields: LoginFields) => boolean} validateField - Field validator.
+ * @param {function(LoginFields): boolean} validateField - Field validator.
  * @param {LoginFields} fields - Collected login form fields.
  * @category Login
  * @subcategory UI & Init
@@ -122,6 +122,7 @@ function clearLoginFeedback(fields) {
  * Handles Firebase login submission.
  * @param {SubmitEvent} event - The form submit event.
  * @param {LoginFields} fields - Collected login form fields.
+ * @returns {Promise<void>} Resolves after the login attempt.
  * @category Login
  * @subcategory Firebase Logic
  */
@@ -344,6 +345,7 @@ function storeGuestSession() {
 
 /**
  * Signs in anonymously and navigates to the summary page for guest access.
+ * @returns {Promise<void>} Resolves after the login attempt.
  * @category Login
  * @subcategory Firebase Logic
  */

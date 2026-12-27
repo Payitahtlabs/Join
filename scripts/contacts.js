@@ -19,7 +19,7 @@ function checkContactField(input, message, isValid, text) {
 
 /**
  * Validates contact form fields and shows errors.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields | null} fields - Contact form fields.
  * @returns {boolean} True if valid.
  * @category Contacts
  * @subcategory Validation
@@ -38,7 +38,7 @@ function validateContactFields(fields) {
 
 /**
  * Binds field events to clear validation messages.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields | null} fields - Contact form fields.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -71,7 +71,7 @@ async function refreshContactsList() {
 
 /**
  * Resets the add-contact form to its default state.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields | null} fields - Contact form fields.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -89,7 +89,7 @@ function prepareAddContactForm(fields) {
 /**
  * Builds a normalized payload from current form values.
  * An existing contact keeps its avatar color; a new one gets the color of its name.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields} fields - Contact form fields.
  * @returns {{name: string, email: string, phone: string, color: string}} Normalized contact payload.
  * @category Contacts
  * @subcategory Data Handling
@@ -171,7 +171,7 @@ function requestContactDelete(contactId) {
 
 /**
  * Submits contact form data and handles follow-up UI state.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields} fields - Contact form fields.
  * @returns {Promise<boolean>} True when submit completed successfully.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -263,7 +263,7 @@ function initContactForm() {
 /**
  * Validates and submits the contact form, then re-enables the submit button.
  * @param {SubmitEvent} event - Submit event of the contact form.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields} fields - Contact form fields.
  * @returns {Promise<void>} Resolves after the submit attempt.
  * @category Contacts
  * @subcategory UI & Init
@@ -285,7 +285,7 @@ async function handleContactFormSubmit(event, fields) {
 
 /**
  * Binds the contact form submit handler.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields | null} fields - Contact form fields.
  * @category Contacts
  * @subcategory UI & Init
  */

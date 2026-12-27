@@ -1,11 +1,17 @@
 /**
  * @category Board
  * @file taskboard_template.js
- * HTML-Templates für Cards, Detail-Ansicht und Edit-Formular
+ * HTML templates for cards, detail view and edit form
  */
 
 /** --- USER BADGE HELPERS --- **/
 
+/**
+ * Renders the initials badge of an assigned contact on a card.
+ * @param {Object} u - Assigned contact with name, color and initials.
+ * @param {number} index - Position in the row; earlier badges lie on top.
+ * @returns {string} HTML string of the badge.
+ */
 function renderCardBadge(u, index) {
     const safeColor = sanitizeColor(u.color);
     return `<div class="user-badge" style="background-color:${safeColor};z-index:${10 - index};">
@@ -13,6 +19,11 @@ function renderCardBadge(u, index) {
   </div>`;
 }
 
+/**
+ * Renders an assigned contact of the detail view with initials and name.
+ * @param {Object} u - Assigned contact with id, name, color and initials.
+ * @returns {string} HTML string of the row.
+ */
 function renderDetailBadge(u) {
     const name = u.name || 'Unknown';
     const displayName = String(u.id || '').startsWith('self_') ? `${name} (You)` : name;
@@ -24,6 +35,13 @@ function renderDetailBadge(u) {
   </div>`;
 }
 
+/**
+ * Renders the assigned contacts of a task, on cards shortened to a "+n" badge.
+ * @param {Array|Object} users - Assigned contacts as stored on the task.
+ * @param {number} [limit=4] - Most badges shown on a card.
+ * @param {boolean} [isDetail=false] - Whether all contacts are listed with their names.
+ * @returns {string} HTML string of the badges.
+ */
 function renderContactBadges(users, limit = 4, isDetail = false) {
     const list = ensureArray(users).filter((u) => u && typeof u === 'object');
     if (isDetail) return list.map(renderDetailBadge).join('');
@@ -63,6 +81,11 @@ function renderSubtaskItems(subtasksRaw, taskId) {
 
 /** --- PROGRESS BAR HTML --- **/
 
+/**
+ * Renders the subtask progress of a card.
+ * @param {Array|Object} subtasksRaw - Subtasks as stored on the task.
+ * @returns {string} HTML string of the progress bar, empty without subtasks.
+ */
 function renderProgressBar(subtasksRaw) {
     const { done, total, percent } = getProgressData(subtasksRaw);
     if (total === 0) return '';

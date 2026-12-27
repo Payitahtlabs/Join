@@ -13,14 +13,16 @@ const db = firebase.database();
 
 /**
  * Resolves once with the first reported auth state or, after the timeout, with the current user.
- * @param {function(firebase.User|null): void} resolve - Receives the user or null.
+ * @param {function((firebase.User|null)): void} resolve - Receives the user or null.
  * @param {number} timeoutMs - Max wait time in milliseconds.
  * @returns {void}
  */
 function observeFirebaseAuthOnce(resolve, timeoutMs) {
   let settled = false;
   let timer = null;
+  /** Stops watching the auth state; replaced as soon as the listener is registered. */
   let unsubscribe = () => {};
+  /** @param {firebase.User|null} user - Reported once, then listener and timer end. */
   const finish = (user) => {
     if (settled) return;
     settled = true;

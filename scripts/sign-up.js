@@ -35,6 +35,7 @@ function initSignupForm() {
  * Handles Firebase sign-up submission.
  * @param {SubmitEvent} event - The form submit event.
  * @param {SignupFields} fields - Collected sign-up form fields.
+ * @returns {Promise<void>} Resolves after the sign-up attempt.
  * @category Sign-Up
  * @subcategory Firebase Logic
  */

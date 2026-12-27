@@ -20,7 +20,7 @@ function normalizeAssignmentIdentity(entry) {
  * Checks whether an assignment entry references a deleted contact.
  * @param {unknown} entry - Assignment entry.
  * @param {string} contactId - Deleted contact id.
- * @param {{name?: string, email?: string, phone?: string} | null} contactData - Deleted contact data.
+ * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {boolean} True when entry matches deleted contact id.
  * @category Contacts
  * @subcategory Validation
@@ -48,9 +48,9 @@ function normalizeAssignedEntries(assignedRaw) {
 
 /**
  * Builds Firebase update paths to remove a deleted contact from task assignments.
- * @param {Record<string, {assignedTo?: unknown}>} tasks - Tasks map.
+ * @param {Record<string, Object>} tasks - Tasks keyed by id.
  * @param {string} contactId - Deleted contact id.
- * @param {{name?: string, email?: string, phone?: string} | null} contactData - Deleted contact data.
+ * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {Record<string, unknown>} Firebase update map.
  * @category Contacts
  * @subcategory Data Handling
@@ -73,7 +73,7 @@ function buildTaskAssignmentCleanupUpdates(tasks, contactId, contactData) {
 /**
  * Removes deleted contact references from tasks.
  * @param {string} contactId - Deleted contact id.
- * @param {{name?: string, email?: string, phone?: string} | null} contactData - Deleted contact data.
+ * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {Promise<void>} Resolves after cleanup updates are written.
  * @category Contacts
  * @subcategory Firebase Logic

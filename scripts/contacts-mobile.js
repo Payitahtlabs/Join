@@ -81,7 +81,7 @@ function setMobileContactActionMenuState(isOpen) {
 
 /**
  * Returns the currently selected contact.
- * @returns {{id: string, name: string, email: string, phone: string, createdAt?: number} | null} Selected contact.
+ * @returns {Contact | null} Selected contact.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -177,7 +177,7 @@ function bindMobileDeleteButton(deleteButton) {
 /**
  * Creates a viewport-change handler for mobile contact layout transitions.
  * @param {MediaQueryList} mediaQuery - Mobile breakpoint media query.
- * @returns {() => void} Viewport change handler.
+ * @returns {function(): void} Viewport change handler.
  * @category Contacts
  * @subcategory UI & Init
  */

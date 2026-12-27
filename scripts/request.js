@@ -256,6 +256,7 @@ function pauseRequestForm(form) {
 
 /**
  * Wires the request form, or locks it while the automation is switched off.
+ * @returns {void}
  * @category Request
  * @subcategory UI & Init
  */

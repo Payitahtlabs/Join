@@ -1,7 +1,7 @@
 /**
  * @category Board
  * @file taskboard-edit.js
- * Edit-Modus, Kontakte, Subtasks, Delete, Status-Updates, Drag & Drop
+ * Edit mode, contacts, subtasks, deleting, status updates, drag and drop
  */
 
 /* ==========================================================================
@@ -305,7 +305,7 @@ function commitPendingEditSubtasks() {
 
 /**
  * Collects the subtasks listed in the edit form.
- * @returns {{title: string, completed: boolean}[]}
+ * @returns {Array<{title: string, completed: boolean}>}
  */
 function getEditSubtasks() {
     return Array.from(document.querySelectorAll('#edit-subtask-list li')).map(li => ({

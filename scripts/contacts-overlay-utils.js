@@ -3,6 +3,17 @@ const CONTACT_KEYBOARD_MIN_HEIGHT = 150;
 
 
 /**
+ * @typedef {Object} ContactFields
+ * @property {HTMLFormElement} form - The contact form.
+ * @property {HTMLInputElement} nameInput - The name input field.
+ * @property {HTMLInputElement} emailInput - The email input field.
+ * @property {HTMLInputElement} phoneInput - The phone input field.
+ * @property {HTMLButtonElement} submitButton - The submit button.
+ * @property {Record<string, HTMLElement>} messages - Error message elements by field name.
+ */
+
+
+/**
  * Returns overlay elements used for add/edit states.
  * @returns {{overlay: HTMLElement, title: HTMLElement | null, subtitle: HTMLElement | null, submitLabel: HTMLElement | null, deleteButton: HTMLButtonElement | null, cancelButton: HTMLButtonElement | null, formMessage: HTMLElement | null, avatar: HTMLElement | null, avatarIcon: HTMLElement | null, avatarText: HTMLElement | null} | null}
  * @category Contacts
@@ -88,7 +99,7 @@ function syncContactOverlayViewport() {
 
 /**
  * Collects contact form fields.
- * @returns {{form: HTMLFormElement, nameInput: HTMLInputElement, emailInput: HTMLInputElement, phoneInput: HTMLInputElement, submitButton: HTMLButtonElement, messages: Record<string, HTMLElement> } | null}
+ * @returns {ContactFields | null} Form fields, or null without a complete form.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -111,7 +122,7 @@ function getContactFields() {
 
 /**
  * Clears validation errors for contact fields.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields | null} fields - Contact form fields.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -139,7 +150,7 @@ function setContactFormMessage(text) {
 
 /**
  * Returns the avatar color of a contact: the stored one, else the color of its name.
- * @param {{name?: string, color?: string} | null} contact - Contact data.
+ * @param {ContactData | null} contact - Contact data.
  * @returns {string} Hex color string.
  * @category Contacts
  * @subcategory UI & Init
@@ -152,7 +163,7 @@ function getContactAvatarColor(contact) {
 /**
  * Updates the avatar for add/edit modes.
  * @param {{avatar: HTMLElement | null, avatarText: HTMLElement | null} | null} elements - Overlay elements.
- * @param {{name?: string, color?: string} | null} contact - Contact data.
+ * @param {ContactData | null} contact - Contact data.
  * @param {boolean} useInitials - Whether to show initials.
  * @category Contacts
  * @subcategory UI & Init
@@ -196,8 +207,8 @@ function setContactOverlayMode(mode, canDelete = true) {
 
 /**
  * Applies contact data to the form fields.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
- * @param {{name?: string, email?: string, phone?: string} | null} contact - Contact data.
+ * @param {ContactFields | null} fields - Contact form fields.
+ * @param {ContactData | null} contact - Contact data.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -211,7 +222,7 @@ function applyContactToForm(fields, contact) {
 
 /**
  * Prepares the contact form for edit mode.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields} fields - Contact form fields.
  * @param {string} contactId - Contact id.
  * @category Contacts
  * @subcategory UI & Init
@@ -226,9 +237,9 @@ function prepareEditContactForm(fields, contactId) {
 
 /**
  * Loads contact data into the edit form and updates avatar state.
- * @param {ReturnType<typeof getContactFields>} fields - Contact form fields.
+ * @param {ContactFields} fields - Contact form fields.
  * @param {string} contactId - Contact id.
- * @param {{name?: string, email?: string, phone?: string} | null} contact - Optional contact data.
+ * @param {ContactData | null} contact - Optional contact data.
  * @returns {Promise<void>} Resolves after form hydration completes.
  * @category Contacts
  * @subcategory UI & Init
@@ -243,7 +254,7 @@ async function hydrateEditContactForm(fields, contactId, contact) {
 /**
  * Opens the overlay in edit mode with contact data.
  * @param {string} contactId - Contact id.
- * @param {{name?: string, email?: string, phone?: string} | null} contact - Contact data.
+ * @param {ContactData | null} contact - Contact data.
  * @returns {Promise<void>} Resolves after opening.
  * @category Contacts
  * @subcategory UI & Init

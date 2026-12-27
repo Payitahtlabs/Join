@@ -1,7 +1,7 @@
 /**
  * Compares two contacts by rendered fields.
- * @param {{id: string, name: string, email: string, phone: string, createdAt?: number}} leftContact - First contact.
- * @param {{id: string, name: string, email: string, phone: string, createdAt?: number}} rightContact - Second contact.
+ * @param {Contact} leftContact - First contact.
+ * @param {Contact} rightContact - Second contact.
  * @returns {boolean} True when contacts are equal by relevant fields.
  * @category Contacts
  * @subcategory Validation
@@ -19,8 +19,8 @@ function areContactsEqualByFields(leftContact, rightContact) {
 
 /**
  * Compares two contact lists by relevant rendered fields.
- * @param {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} left - First list.
- * @param {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} right - Second list.
+ * @param {Array<Contact>} left - First list.
+ * @param {Array<Contact>} right - Second list.
  * @returns {boolean} True when both lists are equivalent for rendering.
  * @category Contacts
  * @subcategory Validation

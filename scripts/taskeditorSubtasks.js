@@ -209,7 +209,7 @@ function finishOpenSubtaskEdits(list) {
 /**
  * Collects all subtasks currently listed in the editor.
  *
- * @returns {{title: string, completed: boolean}[]} Array of subtask objects containing title and completion state.
+ * @returns {Array<{title: string, completed: boolean}>} Array of subtask objects containing title and completion state.
  */
 function getSubtasks() {
     const items = document.querySelectorAll("#subtaskList .subtask_text");

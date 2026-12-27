@@ -1,7 +1,7 @@
 const SELF_CONTACT_ID_PREFIX = "self_";
 /**
  * Checks whether a contact represents the currently logged-in account.
- * @param {{id?: string} | null} contact - Contact candidate.
+ * @param {Contact | null} contact - Contact candidate.
  * @returns {boolean} True when contact id uses the own-account prefix.
  * @category Contacts
  * @subcategory UI & Init
@@ -28,7 +28,7 @@ function createYouBadgeNode() {
 
 /**
  * Creates the contact name node used in list rows.
- * @param {{id?: string, name?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLSpanElement} Name element.
  * @category Contacts
  * @subcategory UI & Init
@@ -107,7 +107,7 @@ function createContactDetailsPlaceholder() {
  * Creates a contact details action button.
  * @param {string} label - Visible action label.
  * @param {"edit" | "delete"} iconName - Icon name.
- * @param {() => void | Promise<void>} onClick - Action callback.
+ * @param {function(): (void|Promise<void>)} onClick - Action callback.
  * @returns {HTMLButtonElement} Action button.
  * @category Contacts
  * @subcategory UI & Init
@@ -124,7 +124,7 @@ function createContactDetailsAction(label, iconName, onClick) {
 
 /**
  * Builds the details action row for a contact.
- * @param {{id: string, name?: string, email?: string, phone?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Action row element.
  * @category Contacts
  * @subcategory UI & Init
@@ -149,7 +149,7 @@ function createContactDetailsActions(contact) {
 
 /**
  * Builds the details profile section with avatar and actions.
- * @param {{id: string, name?: string, email?: string, phone?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Profile section element.
  * @category Contacts
  * @subcategory UI & Init
@@ -169,7 +169,7 @@ function createContactDetailsProfile(contact) {
 
 /**
  * Builds the textual profile info block for details view.
- * @param {{id: string, name?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Profile info element.
  * @category Contacts
  * @subcategory UI & Init
@@ -221,7 +221,7 @@ function createContactDetailsLabel(text, className = "contact-details-label") {
 
 /**
  * Creates the contact information section for details view.
- * @param {{email?: string, phone?: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @returns {HTMLDivElement} Details info section.
  * @category Contacts
  * @subcategory UI & Init
@@ -237,7 +237,7 @@ function createContactDetailsInfo(contact) {
 /**
  * Appends labeled email/phone content to the details info section.
  * @param {HTMLDivElement} info - Target info container.
- * @param {{email?: string, phone?: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -268,7 +268,7 @@ function renderContactDetailsPlaceholder(detailsRef) {
 /**
  * Renders profile and info blocks for the selected contact.
  * @param {HTMLElement} detailsRef - Details container.
- * @param {{id: string, name: string, email: string, phone: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -280,8 +280,9 @@ function renderContactDetailsContent(detailsRef, contact) {
 
 /**
  * Renders selected contact details on the right side.
- * @param {{id: string, name: string, email: string, phone: string} | null} contact - Contact to render.
- * @param {{animate?: boolean}} [options] - Render options.
+ * @param {Contact | null} contact - Contact to render.
+ * @param {Object} [options] - Render options.
+ * @param {boolean} [options.animate] - Whether the details slide in.
  * @category Contacts
  * @subcategory UI & Init
  */

@@ -1,5 +1,16 @@
 
 /**
+ * @typedef {Object} UserProfile
+ * @property {string} id - Firebase user id.
+ * @property {string} name - Display name.
+ * @property {string} email - Email address.
+ * @property {string} [phone] - Phone number.
+ * @property {string} [color] - Avatar color as hex value.
+ * @property {number} [createdAt] - Creation time in milliseconds.
+ */
+
+
+/**
  * Initializes user context helpers and UI hydration.
  * @category User Context
  * @subcategory UI & Init
@@ -7,7 +18,7 @@
 function initUserContext() {
     if (typeof window === 'undefined') return;
     window.userContext = { resolveUserId, getActiveUserProfile };
-    hydrateUserContext(); // direkt aufrufen, DOM ist bei onload bereits bereit
+    hydrateUserContext();
 }
 
 

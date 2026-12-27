@@ -91,7 +91,7 @@ function renderContacts(contactsMap, dropdown) {
  * Sorts assigned contact entries with own account first and remaining contacts alphabetically.
  *
  * @param {Record<string, Object>} contactsMap - Contact records keyed by id.
- * @returns {Array<[string, Object]>} Sorted contact entries.
+ * @returns {Array<Array>} Sorted [id, contact] pairs.
  */
 function getSortedAssignedContactEntries(contactsMap) {
     const entries = Object.entries(contactsMap || {});

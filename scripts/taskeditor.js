@@ -83,7 +83,7 @@ function getActivePriority() {
 /**
  * Retrieves all currently selected assigned contacts from the dropdown.
  *
- * @returns {{id: string, name: string}[]} Array of assigned contact objects containing ID and name.
+ * @returns {Array<{id: string, name: string}>} Array of assigned contact objects containing ID and name.
  */
 function getAssignedContacts() {
     const checked = document.querySelectorAll(
@@ -101,7 +101,7 @@ function getAssignedContacts() {
  * Guests are stored as internal creator "Guest", members with their profile name and email.
  *
  * @param {firebase.User | null} user - Signed-in Firebase user.
- * @returns {Promise<{type: string, name: string, email?: string, uid: string} | null>} Creator entry or null without a user.
+ * @returns {Promise<TaskCreator | null>} Creator entry or null without a user.
  */
 async function buildTaskCreator(user) {
     if (!user) return null;
@@ -190,6 +190,10 @@ function showFirstInvalidField() {
  */
 function setupDateLimit() {
     const dateInput = document.getElementById("dateInput");
+    /**
+     * Sets today as the earliest selectable date.
+     * @returns {void}
+     */
     const updateLimit = () => { dateInput.min = getLocalToday(); };
 
     updateLimit();
@@ -345,13 +349,14 @@ function loadTaskEditorPage() {
     loadContacts();
 }
 
+let taskEditorInitialized = false;
+
 /**
  * Initializes the Task Editor once.
  * Prevents multiple initializations of the editor logic.
  *
  * @returns {void}
  */
-let taskEditorInitialized = false;
 function initTaskEditor() {
     if (taskEditorInitialized) return;
     loadTaskEditorPage();

@@ -54,7 +54,7 @@ function getAvatarColorFromName(name) {
 
 /**
  * Returns the stored avatar color of an entry, or the color derived from its name.
- * @param {{name?: string, color?: string} | null} entry - Contact or user data.
+ * @param {ContactData | null} entry - Contact or user data.
  * @returns {string} Hex color string.
  */
 function getStoredAvatarColor(entry) {

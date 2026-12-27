@@ -4,6 +4,14 @@
  * Decides how the creator and the AI hint of a task appear in the detail view.
  */
 
+/**
+ * @typedef {Object} TaskCreator
+ * @property {string} type - "intern" for board users, "extern" for senders of request mails.
+ * @property {string} name - Display name.
+ * @property {string} [email] - Email address, missing for guests.
+ * @property {string} [uid] - Firebase user id, only for board users.
+ */
+
 const CREATOR_PILL_LABELS = { intern: 'Member', extern: 'Extern' };
 const CREATOR_PILL_ICONS = { intern: 'group', extern: 'language' };
 
@@ -23,7 +31,7 @@ function findContactIdByEmail(email, contacts) {
 
 /**
  * Builds the profile link of an internal creator who is also a contact.
- * @param {Object} creator - Task creator.
+ * @param {TaskCreator} creator - Task creator.
  * @param {Object} contacts - Contacts keyed by id.
  * @returns {{href: string, label: string, icon: string}|null} Link data with icon name, or null without matching contact.
  */
@@ -35,7 +43,7 @@ function buildProfileAction(creator, contacts) {
 
 /**
  * Builds the mail link of an external creator.
- * @param {Object} creator - Task creator.
+ * @param {TaskCreator} creator - Task creator.
  * @returns {{href: string, label: string, icon: string}|null} Link data with icon name, or null without email.
  */
 function buildEmailAction(creator) {
@@ -46,7 +54,7 @@ function buildEmailAction(creator) {
 
 /**
  * Builds the display data of a task creator.
- * @param {Object|null} creator - Task creator from the database.
+ * @param {TaskCreator|null} creator - Task creator from the database.
  * @param {Object} contacts - Contacts keyed by id.
  * @returns {{type: string, pillLabel: string, pillIcon: string, name: string, action: Object|null}|null} View data with icon names, or null without creator.
  */

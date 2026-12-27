@@ -1,7 +1,7 @@
 /**
  * @category Board
  * @file taskboard-core.js
- * Globale Variablen, Cache-Verwaltung, Normalisierung, Hilfsfunktionen
+ * Global variables, cache handling, normalization, helper functions
  */
 
 /* ==========================================================================
@@ -92,7 +92,7 @@ function formatContactDisplayName(contactId, contactName) {
 /**
  * Sorts contact entries: own account first, then alphabetically.
  * @param {Object} allContacts
- * @returns {Array<[string, Object]>}
+ * @returns {Array<Array>} Sorted [id, contact] pairs.
  */
 function getSortedEditContactEntries(allContacts) {
     return Object.entries(allContacts || {}).sort(([leftId, leftContact], [rightId, rightContact]) => {

@@ -16,7 +16,7 @@ function createEmptyContactsListItem() {
 
 /**
  * Groups contacts by display letter for sectioned rendering.
- * @param {Array<{name?: string}>} contacts - Contact list.
+ * @param {Array<ContactData>} contacts - Contact list.
  * @returns {Map<string, Array<object>>} Grouped contact map.
  * @category Contacts
  * @subcategory UI & Init
@@ -33,7 +33,7 @@ function groupContactsByLetter(contacts) {
 
 /**
  * Creates the text block (name + email) for a list row.
- * @param {{id?: string, name?: string, email?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Info block element.
  * @category Contacts
  * @subcategory UI & Init
@@ -70,7 +70,7 @@ function bindContactSelection(box, contactId) {
 
 /**
  * Creates the avatar node for a contact list row.
- * @param {{name?: string, color?: string}} contact - Contact data.
+ * @param {ContactData} contact - Contact data.
  * @returns {HTMLDivElement} Avatar element.
  * @category Contacts
  * @subcategory UI & Init
@@ -86,7 +86,7 @@ function createContactAvatarNode(contact) {
 
 /**
  * Creates one interactive contact box for the list.
- * @param {{id: string, name?: string, email?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Contact box element.
  * @category Contacts
  * @subcategory UI & Init
@@ -107,7 +107,7 @@ function createContactBox(contact) {
 
 /**
  * Wraps a contact box into a list item container.
- * @param {{id: string, name?: string, email?: string}} contact - Contact data.
+ * @param {Contact} contact - Contact data.
  * @returns {HTMLDivElement} Contact list item.
  * @category Contacts
  * @subcategory UI & Init
@@ -122,8 +122,8 @@ function createContactListItem(contact) {
 
 /**
  * Normalizes and sorts incoming contacts for rendering.
- * @param {Array<{id: string, name: string, email: string, phone: string}>} contacts - Contact list input.
- * @returns {Array<{id: string, name: string, email: string, phone: string}>} Sorted contacts.
+ * @param {Array<Contact>} contacts - Contact list input.
+ * @returns {Array<Contact>} Sorted contacts.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -136,7 +136,7 @@ function getSortedContactsInput(contacts) {
  * Appends one grouped section (title + entries) to the list fragment.
  * @param {DocumentFragment} fragment - Target fragment.
  * @param {string} groupLetter - Group heading letter.
- * @param {Array<{id: string, name?: string, email?: string}>} groupContacts - Group contacts.
+ * @param {Array<Contact>} groupContacts - Group contacts.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -171,7 +171,7 @@ function selectContact(contactId) {
 
 /**
  * Renders contacts into the contacts list.
- * @param {Array<{id: string, name: string, email: string, phone: string}>} contacts - Contacts to render.
+ * @param {Array<Contact>} contacts - Contacts to render.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -195,7 +195,7 @@ function renderContacts(contacts) {
 
 /**
  * Applies contacts to the page state and renders list + details.
- * @param {Array<{id: string, name: string, email: string, phone: string, createdAt?: number}>} contacts - Contacts to apply.
+ * @param {Array<Contact>} contacts - Contacts to apply.
  * @category Contacts
  * @subcategory UI & Init
  */
@@ -218,6 +218,8 @@ function applyContactsState(contacts) {
 
 /**
  * Loads contacts from Firebase and renders them into the contacts page.
+ * @param {Object} [options] - Load options.
+ * @param {boolean} [options.preferCache=true] - Whether cached contacts are shown until the fresh ones arrive.
  * @returns {Promise<void>} Resolves after rendering.
  * @category Contacts
  * @subcategory UI & Init
