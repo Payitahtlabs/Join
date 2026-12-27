@@ -3,6 +3,7 @@ const COUNTER_TIME_ZONE = 'Europe/Berlin';
 const COUNTER_WAIT_MS = 1000;
 const COUNTER_PENDING_CLASS = 'counter-pending';
 const LIMIT_REACHED_CLASS = 'limit-reached';
+const AUTOMATION_PAUSED_CLASS = 'automation-paused';
 
 
 /**
@@ -115,7 +116,28 @@ function handlePageShow(event) {
 }
 
 
-document.documentElement.classList.add(COUNTER_PENDING_CLASS);
-setTimeout(revealContent, COUNTER_WAIT_MS);
-window.addEventListener('pageshow', handlePageShow);
-loadRequestCount();
+/**
+ * Hides the content until the counter is known and loads the counter.
+ * @category Stakeholder
+ * @subcategory UI & Init
+ */
+function initRequestCounter() {
+	document.documentElement.classList.add(COUNTER_PENDING_CLASS);
+	setTimeout(revealContent, COUNTER_WAIT_MS);
+	window.addEventListener('pageshow', handlePageShow);
+	loadRequestCount();
+}
+
+
+/**
+ * Starts the counter, or shows the paused version while the automation is switched off.
+ * @category Stakeholder
+ * @subcategory UI & Init
+ */
+function initStakeholderPage() {
+	if (AUTOMATION_ACTIVE) initRequestCounter();
+	else document.documentElement.classList.add(AUTOMATION_PAUSED_CLASS);
+}
+
+
+initStakeholderPage();

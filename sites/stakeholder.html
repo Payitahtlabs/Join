@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../styles/stakeholder.css" />
     <link rel="icon" href="../assets/img/join_logo_dark.svg" />
     <script src="../scripts/firebaseConfig.js"></script>
+    <script src="../scripts/automation-config.js"></script>
     <script src="../scripts/stakeholder.js"></script>
     <title>Create a request - Join</title>
   </head>
@@ -38,8 +39,9 @@
         <div class="stakeholder-content">
           <h2 class="stakeholder-lead" data-state="open">Easily create a ticket by sending a request — no extra steps needed.</h2>
           <p class="stakeholder-notice" data-state="limit">The daily 10-request limit has been reached!</p>
+          <p class="stakeholder-notice" data-state="paused">The request automation is currently paused.</p>
 
-          <img class="stakeholder-image" data-state="open" src="../assets/img/stakeholder.webp" width="999" height="672" alt="" />
+          <img class="stakeholder-image" data-state="open paused" src="../assets/img/stakeholder.webp" width="999" height="672" alt="" />
           <img class="stakeholder-image" data-state="limit" src="../assets/img/stakeholder-limit.webp" width="999" height="680" alt="" loading="lazy" />
 
           <div class="stakeholder-text">
@@ -55,13 +57,18 @@
               Need more? No worries — you can still send requests, but our team will review them manually instead of using AI
               to create tickets.
             </p>
-            <p class="stakeholder-mail">
+            <p data-state="paused">
+              Join is a demo project. Requests are not turned into tickets at the moment, but you can still explore the
+              board.
+            </p>
+            <p class="stakeholder-mail" data-state="open limit">
               Prefer email? Send your request to
               <a href="mailto:requests@mustafa-impis.de">requests@mustafa-impis.de</a>.
             </p>
           </div>
 
-          <a class="btn btn-dark" href="./request.html">Create a request</a>
+          <a class="btn btn-dark" href="./request.html" data-state="open limit">Create a request</a>
+          <a class="btn btn-dark" href="../login.html" data-state="paused">Explore the board</a>
         </div>
       </main>
 

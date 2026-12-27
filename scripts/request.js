@@ -10,6 +10,7 @@ const REQUEST_EMPTY_TEXTS = {
 };
 const REQUEST_EMAIL_TEXT = 'Please enter a valid email address.';
 const REQUEST_OFFLINE_TEXT = `No connection to the server. Try again or email ${REQUEST_MAIL_ADDRESS}.`;
+const REQUEST_PAUSED_TEXT = 'Requests are paused and cannot be sent at the moment.';
 const REQUEST_FAILED_TEXT = `The server could not send your request. Try again or email ${REQUEST_MAIL_ADDRESS}.`;
 
 
@@ -241,13 +242,27 @@ function handleRequestPageShow(event, form) {
 
 
 /**
- * Wires the request form.
+ * Locks the form while the automation is switched off and says why.
+ * @param {HTMLFormElement} form - The request form.
+ * @category Request
+ * @subcategory UI & Init
+ */
+function pauseRequestForm(form) {
+	form.addEventListener('submit', (event) => event.preventDefault());
+	setRequestSending(form, true);
+	setRequestFormMessage(form, REQUEST_PAUSED_TEXT);
+}
+
+
+/**
+ * Wires the request form, or locks it while the automation is switched off.
  * @category Request
  * @subcategory UI & Init
  */
 function initRequestForm() {
 	const form = document.querySelector('.request-form');
 	if (!form) return;
+	if (!AUTOMATION_ACTIVE) return pauseRequestForm(form);
 	REQUEST_FIELD_NAMES.forEach((name) => bindRequestField(form, name));
 	form.addEventListener('submit', handleRequestSubmit);
 	window.addEventListener('pageshow', (event) => handleRequestPageShow(event, form));

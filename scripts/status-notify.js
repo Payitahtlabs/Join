@@ -57,8 +57,8 @@ async function notifyStatusChange(taskId) {
 }
 
 /**
- * Saves the new status of a ticket and notifies the workflow
- * after a real column change of a mail ticket.
+ * Saves the new status of a ticket and, while the automation is switched on,
+ * notifies the workflow after a real column change of a mail ticket.
  * @async
  * @param {string} taskId - Id of the moved ticket.
  * @param {string} newStatus - Target board status.
@@ -70,5 +70,5 @@ async function saveTaskStatus(taskId, newStatus) {
     await firebase.database().ref('tasks/' + taskId).update({ status: newStatus });
     if (boardTaskCache[taskId]) boardTaskCache[taskId].status = newStatus;
     writeBoardCache(boardTaskCache);
-    if (hasChanged && isMailTicket(task)) notifyStatusChange(taskId);
+    if (AUTOMATION_ACTIVE && hasChanged && isMailTicket(task)) notifyStatusChange(taskId);
 }
