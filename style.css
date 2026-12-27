@@ -46,3 +46,7 @@ textarea {
 html.auth-check-pending main > :not(aside) {
     visibility: hidden;
 }
+
+html.auth-page-left body {
+    display: none;
+}

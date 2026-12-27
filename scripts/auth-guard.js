@@ -1,3 +1,6 @@
+const AUTH_GUARD_LOGOUT_AT = sessionStorage.getItem('logoutAt');
+
+
 /**
  * Resolves the login page path used by the auth guard redirect.
  * @returns {string} Relative path to the login page.
@@ -90,4 +93,32 @@ function enforceAuthGuard() {
 }
 
 
+/**
+ * Checks whether this tab holds the marker of a guest or member session.
+ * @returns {boolean} True when a session marker exists.
+ * @category Auth Guard
+ * @subcategory Session
+ */
+function hasAuthGuardSessionMarker() {
+	return isGuestSessionActive() || Boolean(sessionStorage.getItem('userId'));
+}
+
+
+/**
+ * Handles a page the browser restored on back navigation after a logout in this tab:
+ * hides it, then goes to login or reloads for a new session.
+ * @param {PageTransitionEvent} event - Page show event.
+ * @returns {void}
+ * @category Auth Guard
+ * @subcategory Lifecycle
+ */
+function handleAuthGuardPageShow(event) {
+	if (!event.persisted || sessionStorage.getItem('logoutAt') === AUTH_GUARD_LOGOUT_AT) return;
+	document.documentElement.classList.add('auth-page-left');
+	if (hasAuthGuardSessionMarker()) window.location.reload();
+	else window.location.replace(getAuthGuardLoginPath());
+}
+
+
+window.addEventListener('pageshow', handleAuthGuardPageShow);
 enforceAuthGuard();
