@@ -380,7 +380,7 @@ async function updateSubtaskStatus(taskId, index, completed) {
  */
 function onDrop(taskId, newStatus) {
     if (!taskId) return;
-    firebase.database().ref('tasks/' + taskId).update({ status: newStatus }).then(() => renderBoard());
+    saveTaskStatus(taskId, newStatus).then(() => renderBoard());
 }
 
 /**
@@ -391,9 +391,8 @@ function onDrop(taskId, newStatus) {
  */
 function moveTaskToStatus(taskId, newStatus) {
     if (!taskId || !BOARD_STATUSES.includes(newStatus)) return;
-    firebase.database().ref('tasks/' + taskId).update({ status: newStatus })
+    saveTaskStatus(taskId, newStatus)
         .then(() => {
-            if (boardTaskCache[taskId]) boardTaskCache[taskId].status = newStatus;
             closeTaskDetail();
             renderBoard();
         });
