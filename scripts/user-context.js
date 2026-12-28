@@ -225,7 +225,7 @@ function updateHeaderProfile(profile) {
 function updateGreetingName(profile) {
 	const nameElement = document.getElementById('user-name');
 	if (!nameElement) return;
-	nameElement.textContent = profile?.name || 'Guest';
+	nameElement.textContent = profile?.name || '';
 }
 
 
