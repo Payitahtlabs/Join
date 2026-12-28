@@ -140,9 +140,8 @@ async function saveTaskToFirebase(task) {
  */
 function setupCreateTaskButton() {
     const btn = document.querySelector(".footer_actions .create_btn");
-    const form = document.getElementById("taskForm");
 
-    btn.addEventListener("click", e => handleCreateTaskClick(e, form));
+    btn.addEventListener("click", handleCreateTaskClick);
 }
 
 /**
@@ -150,10 +149,9 @@ function setupCreateTaskButton() {
  * Validates the form and triggers saving the task to the database.
  *
  * @param {Event} e - Click event triggered by the create button.
- * @param {HTMLFormElement} form - Task form element that will be validated.
  * @returns {void}
  */
-function handleCreateTaskClick(e, form) {
+function handleCreateTaskClick(e) {
     e.preventDefault();
 
     const valid = validateTaskForm();
@@ -240,7 +238,6 @@ function buildTaskObject() {
  * @returns {void}
  */
 function handleTaskCreatedSuccess() {
-    closeAddTaskModal();
     showToast("Task added to board", { icon: true, slide: true, duration: 0 });
     redirectToBoardAfterDelay();
 }
@@ -267,62 +264,6 @@ function handleTaskSaveError(createButton) {
     createButton.disabled = false;
 }
 
-// MODAL
-
-/**
- * Opens the "Add Task" modal and triggers the opening animation.
- * Clears any pending close timeout and updates the accessibility state.
- *
- * @returns {void}
- */
-function openAddTaskModal() {
-    const modal = document.getElementById("addTaskModal");
-    if (!modal) return;
-
-    if (modal._closeTimeout) {
-        clearTimeout(modal._closeTimeout);
-        modal._closeTimeout = null;
-    }
-
-    modal.classList.remove("hidden");
-    requestAnimationFrame(() => modal.classList.add("is-open"));
-    modal.setAttribute("aria-hidden", "false");
-}
-
-/**
- * Closes the "Add Task" modal with an animation.
- * The modal is hidden after the transition completes
- * and the accessibility state is updated.
- *
- * @returns {void}
- */
-function closeAddTaskModal() {
-    const modal = document.getElementById("addTaskModal");
-    if (!modal) return;
-
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    if (modal._closeTimeout) {
-        clearTimeout(modal._closeTimeout);
-    }
-
-    modal._closeTimeout = setTimeout(() => {
-        modal.classList.add("hidden");
-        modal._closeTimeout = null;
-    }, 600);
-}
-
-/**
- * Initializes modal control listeners.
- * Adds click handlers for the close button and modal backdrop.
- *
- * @returns {void}
- */
-function setupModalControls() {
-    document.querySelector(".modal_close")?.addEventListener("click", closeAddTaskModal);
-    document.querySelector(".modal_backdrop")?.addEventListener("click", closeAddTaskModal);
-}
-
 // INIT
 
 /**
@@ -344,7 +285,6 @@ function loadTaskEditorPage() {
     setupSubtasks();
     setupCreateTaskButton();
     setupClearButton();
-    setupModalControls();
 
     loadContacts();
 }

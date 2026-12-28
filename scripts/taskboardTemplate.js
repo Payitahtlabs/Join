@@ -74,7 +74,7 @@ function renderSubtaskItems(subtasksRaw, taskId) {
         const title = resolveSubtaskTitle(s, i);
         const checked = done ? ' checked' : '';
         return `<label class="subtask-row">
-      <input type="checkbox" class="subtask-check"${checked} onchange="updateSubtaskStatus('${escapeHtml(taskId)}', ${i}, this.checked)"><span>${escapeHtml(title)}</span>
+      <input type="checkbox" class="subtask-check"${checked} onchange="updateSubtaskStatus('${taskId}', ${i}, this.checked)"><span>${escapeHtml(title)}</span>
     </label>`;
     }).join('');
 }

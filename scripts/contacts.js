@@ -159,10 +159,9 @@ function revealSelectedContact() {
 function requestContactDelete(contactId) {
 	if (!contactId) return;
 	showDeleteConfirm(async () => {
-		await deleteContact(contactId).catch(() => {});
+		const isDeleted = await deleteContact(contactId).then(() => true, () => false);
 		await refreshContactsList();
 		closeContactOverlay(true);
-		const isDeleted = !contactsState.some((contact) => contact.id === contactId);
 		if (isDeleted) showContactToast('Contact deleted');
 		else showContactToast('The contact could not be deleted.', TOAST_ERROR_MS);
 	});

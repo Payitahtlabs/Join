@@ -90,7 +90,6 @@ button {
 	left: clamp(24px, 5.35vw, 77px);
 	width: 100px;
 	height: auto;
-	animation: none;
 }
 
 .login-header-actions {
@@ -265,10 +264,6 @@ button {
 
 .is-hidden {
 	visibility: hidden;
-}
-
-.d-none {
-	display: none !important;
 }
 
 .login-actions {

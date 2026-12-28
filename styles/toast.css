@@ -1,6 +1,6 @@
 /* =========================================================
    TOAST
-   Shared by the board and the add task page
+   Shared by every page that shows a message
 ========================================================= */
 .toast {
     position: fixed;

@@ -82,7 +82,6 @@ function toOwnAccountContact(userId, userProfile) {
  * @subcategory Firebase Logic
  */
 async function fetchOwnAccountContact() {
-	if (!hasDb()) return null;
 	const userId = await resolveCurrentUserIdForContacts();
 	if (!userId) return null;
 	try {
@@ -121,7 +120,7 @@ function mergeOwnAccountContact(contacts, ownAccountContact) {
  */
 async function updateOwnAccountContact(contactId, contact) {
 	const userId = extractSelfUserId(contactId);
-	if (!userId || !hasDb()) return;
+	if (!userId) return;
 	const payload = {
 		name: contact?.name || '',
 		email: contact?.email || '',
@@ -129,25 +128,4 @@ async function updateOwnAccountContact(contactId, contact) {
 	};
 	if (contact?.color) payload.color = contact.color;
 	await db.ref(`users/${userId}`).update(payload);
-}
-
-
-/**
- * Fetches own-account contact fields by synthetic contact id.
- * @param {string} contactId - Own-account contact id.
- * @returns {Promise<Contact | null>} Contact data.
- * @category Contacts
- * @subcategory Firebase Logic
- */
-async function fetchOwnAccountContactById(contactId) {
-	const userId = extractSelfUserId(contactId);
-	if (!userId || !hasDb()) return null;
-	try {
-		const snapshot = await db.ref(`users/${userId}`).get();
-		const userProfile = snapshot.val();
-		if (!userProfile) return null;
-		return toOwnAccountContact(userId, userProfile);
-	} catch (error) {
-		return null;
-	}
 }

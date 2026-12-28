@@ -62,16 +62,6 @@ function setupCategoryDropdown() {
 }
 
 /**
- * Opens the category dropdown.
- *
- * @param {HTMLElement} dropdown - Dropdown element that should be opened.
- * @returns {void}
- */
-function openCategoryDropdown(dropdown) {
-    setDropdownOpen(dropdown.closest(".select_native"), dropdown, true);
-}
-
-/**
  * Selects a category from the dropdown and updates the input field.
  * After selection, the dropdown is closed.
  *

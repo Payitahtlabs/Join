@@ -14,17 +14,7 @@
     "templates": {
         "better-docs": {
             "name": "Join Project",
-            "hideGenerator": true,
-            "navigation": [
-                {
-                    "label": "Board",
-                    "href": "category-Board.html"
-                },
-                {
-                    "label": "Summary",
-                    "href": "category-Summary.html"
-                }
-            ]
+            "hideGenerator": true
         }
     }
 }

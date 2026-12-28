@@ -23,39 +23,6 @@ function initUserContext() {
 
 
 /**
- * Returns whether a guest session is currently active.
- * @returns {boolean} True when guest login is active in session or local storage.
- * @category User Context
- * @subcategory Session
- */
-function isGuestSessionActive() {
-	return sessionStorage.getItem('guestLogin') === '1' || localStorage.getItem('guestLogin') === '1';
-}
-
-
-/**
- * Checks whether Firebase auth is available.
- * @returns {boolean} True when Firebase auth can be accessed.
- * @category User Context
- * @subcategory Validation
- */
-function hasFirebaseAuth() {
-	return typeof firebase !== 'undefined' && typeof firebase.auth === 'function';
-}
-
-
-/**
- * Checks whether a Firebase database reference is available.
- * @returns {boolean} True when the database reference supports `.ref()`.
- * @category User Context
- * @subcategory Validation
- */
-function hasDatabaseRef() {
-	return typeof db !== 'undefined' && db && typeof db.ref === 'function';
-}
-
-
-/**
  * Stores the active user id in session storage.
  * @param {string | null | undefined} userId - User id to persist.
  * @returns {void}
@@ -196,7 +163,7 @@ async function getActiveUserProfile() {
  * @subcategory Firebase Logic
  */
 async function fetchUserProfile(userId) {
-	if (!userId || !hasDatabaseRef()) return null;
+	if (!userId) return null;
 	const snapshot = await db.ref(`users/${userId}`).get();
 	const data = snapshot.val();
 	if (data) return { id: userId, ...data };

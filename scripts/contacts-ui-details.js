@@ -92,20 +92,6 @@ function animateContactDetails(detailsRef) {
 
 
 /**
- * Creates the default placeholder for the empty details view.
- * @returns {HTMLParagraphElement} Placeholder element.
- * @category Contacts
- * @subcategory UI & Init
- */
-function createContactDetailsPlaceholder() {
-  const placeholder = document.createElement("p");
-  placeholder.className = "contact-details-placeholder";
-  placeholder.textContent = "Select a contact to view details.";
-  return placeholder;
-}
-
-
-/**
  * Creates a contact details action button.
  * @param {string} label - Visible action label.
  * @param {"edit" | "delete"} iconName - Icon name.
@@ -252,18 +238,6 @@ function appendContactDetailsInfoContent(info, contact) {
   info.appendChild(createContactDetailsEmailNode(emailValue));
   info.appendChild(createContactDetailsLabel("Phone"));
   info.appendChild(phone);
-}
-
-
-/**
- * Renders the placeholder content into the details container.
- * @param {HTMLElement} detailsRef - Details container.
- * @category Contacts
- * @subcategory UI & Init
- */
-function renderContactDetailsPlaceholder(detailsRef) {
-  detailsRef.appendChild(createContactDetailsPlaceholder());
-  scheduleContactDetailsSectionScrollabilitySync();
 }
 
 

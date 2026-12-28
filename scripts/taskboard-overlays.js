@@ -24,7 +24,6 @@ function openAddTaskModalBoard(status = DEFAULT_BOARD_STATUS) {
     window.currentSelectedStatus = status;
     const modal = document.getElementById('addTaskModal');
     if (!modal) return;
-    modal._returnFocusTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modal.classList.remove('hidden');
     requestAnimationFrame(() => modal.classList.add('is-open'));
     modal.setAttribute('aria-hidden', 'false');
@@ -90,14 +89,7 @@ function closeAddTaskModal() {
  */
 function releaseAddTaskModalFocus(modal) {
     const activeElement = document.activeElement;
-    if (!activeElement || !modal.contains(activeElement)) return;
-    if (typeof activeElement.blur === 'function') activeElement.blur();
-    if (!modal.contains(document.activeElement)) return;
-    const fallbackTarget =
-        (modal._returnFocusTarget instanceof HTMLElement && document.contains(modal._returnFocusTarget)
-            ? modal._returnFocusTarget : null) ||
-        document.querySelector('.add-task');
-    if (fallbackTarget instanceof HTMLElement) fallbackTarget.focus();
+    if (activeElement && modal.contains(activeElement)) activeElement.blur();
 }
 
 /* ==========================================================================
@@ -117,7 +109,7 @@ async function fetchTaskWithContacts(taskId) {
     ]);
     const task = taskSnap.val();
     if (!task) return null;
-    return normalizeTask(taskId, task, allContacts);
+    return normalizeTask(task, allContacts);
 }
 
 /**

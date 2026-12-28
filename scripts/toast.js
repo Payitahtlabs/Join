@@ -1,7 +1,7 @@
 /**
  * @category Shared
  * @file toast.js
- * Short messages after saving or deleting a task
+ * Short messages after saving, deleting or sending
  */
 
 const TOAST_SUCCESS_DESKTOP_MS = 900;

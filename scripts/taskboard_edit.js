@@ -386,5 +386,5 @@ function onDrop(taskId, newStatus) {
  */
 function moveTaskToStatus(taskId, newStatus) {
     if (!taskId || !BOARD_STATUSES.includes(newStatus)) return;
-    changeTaskStatus(taskId, newStatus).then(closeTaskDetail);
+    changeTaskStatus(taskId, newStatus);
 }

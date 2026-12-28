@@ -79,17 +79,6 @@ function resolveSubtaskTitle(s, i) {
 }
 
 /**
- * Formats contact names for UI display and marks own account.
- * @param {string} contactId
- * @param {string} contactName
- * @returns {string}
- */
-function formatContactDisplayName(contactId, contactName) {
-    if (String(contactId || '').startsWith('self_')) return `${contactName} (You)`;
-    return contactName;
-}
-
-/**
  * Sorts contact entries: own account first, then alphabetically.
  * @param {Object} allContacts
  * @returns {Array<Array>} Sorted [id, contact] pairs.

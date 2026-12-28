@@ -236,39 +236,33 @@ function prepareEditContactForm(fields, contactId) {
 
 
 /**
- * Loads contact data into the edit form and updates avatar state.
+ * Fills the edit form with contact data and updates avatar state.
  * @param {ContactFields} fields - Contact form fields.
- * @param {string} contactId - Contact id.
- * @param {ContactData | null} contact - Optional contact data.
- * @returns {Promise<void>} Resolves after form hydration completes.
+ * @param {ContactData} contact - Contact data.
+ * @returns {void}
  * @category Contacts
  * @subcategory UI & Init
  */
-async function hydrateEditContactForm(fields, contactId, contact) {
-	const data = contact || (await fetchContact(contactId));
-	applyContactToForm(fields, data);
-	updateContactAvatar(getContactOverlayElements(), data, true);
+function hydrateEditContactForm(fields, contact) {
+	applyContactToForm(fields, contact);
+	updateContactAvatar(getContactOverlayElements(), contact, true);
 }
 
 
 /**
  * Opens the overlay in edit mode with contact data.
  * @param {string} contactId - Contact id.
- * @param {ContactData | null} contact - Contact data.
- * @returns {Promise<void>} Resolves after opening.
+ * @param {ContactData} contact - Contact data.
+ * @returns {void}
  * @category Contacts
  * @subcategory UI & Init
  */
-async function openEditContactOverlay(contactId, contact) {
+function openEditContactOverlay(contactId, contact) {
 	setContactOverlayMode('edit', !isSelfContactId(contactId));
 	const fields = getContactFields();
 	if (fields) {
 		prepareEditContactForm(fields, contactId);
-		await hydrateEditContactForm(fields, contactId, contact);
+		hydrateEditContactForm(fields, contact);
 	}
 	openContactOverlay();
 }
-
-window.contactsOverlay = {
-	openEditContactOverlay,
-};

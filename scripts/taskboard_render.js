@@ -10,12 +10,11 @@
 
 /**
  * Normalizes a single task object with resolved contacts and subtasks.
- * @param {string} taskId
  * @param {Object} task
  * @param {Object} allContacts
  * @returns {Object}
  */
-function normalizeTask(taskId, task, allContacts) {
+function normalizeTask(task, allContacts) {
     return {
         ...task,
         assignedTo: buildAssignedContacts(task, allContacts),
@@ -34,7 +33,7 @@ function buildColumnsFromTasks(tasks, allContacts) {
     const columns = createEmptyColumns();
     const nextCache = {};
     Object.entries(tasks).forEach(([taskId, task]) => {
-        const normalized = normalizeTask(taskId, task, allContacts);
+        const normalized = normalizeTask(task, allContacts);
         nextCache[taskId] = normalized;
         if (columns[task.status] !== undefined) columns[task.status] += getCardTemplate(normalized, taskId);
     });
@@ -260,16 +259,11 @@ function taskMatchesTerm(task, term) {
  * @returns {Promise<void>}
  */
 async function filterTasks(term) {
-    const noResultsEl = document.getElementById('board-no-results');
-    const searchTermEl = document.getElementById('board-search-term');
     const filteredColumns = createEmptyColumns();
     Object.entries(boardTaskCache).forEach(([taskId, task]) => {
         if (taskMatchesTerm(task, term) && filteredColumns[task.status] !== undefined) {
             filteredColumns[task.status] += getCardTemplate(task, taskId);
         }
     });
-    const noResults = term.length > 0 && Object.values(filteredColumns).every(html => html === '');
-    if (noResultsEl) noResultsEl.classList.toggle('hidden', !noResults);
-    if (searchTermEl) searchTermEl.textContent = term;
     renderColumnHTML(filteredColumns);
 }

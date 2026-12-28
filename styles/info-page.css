@@ -96,7 +96,6 @@
     line-height: 1.2;
 }
 
-.info-content h2 + h3,
 .info-content h2 + .subsection > h3:first-child {
     margin-top: 0;
 }

@@ -20,13 +20,11 @@ function normalizeAssignmentIdentity(entry) {
  * Checks whether an assignment entry references a deleted contact.
  * @param {unknown} entry - Assignment entry.
  * @param {string} contactId - Deleted contact id.
- * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {boolean} True when entry matches deleted contact id.
  * @category Contacts
  * @subcategory Validation
  */
-function assignmentMatchesDeletedContact(entry, contactId, contactData) {
-	void contactData;
+function assignmentMatchesDeletedContact(entry, contactId) {
 	const normalized = normalizeAssignmentIdentity(entry);
 	return normalized.id && normalized.id === contactId;
 }
@@ -50,18 +48,17 @@ function normalizeAssignedEntries(assignedRaw) {
  * Builds Firebase update paths to remove a deleted contact from task assignments.
  * @param {Record<string, Object>} tasks - Tasks keyed by id.
  * @param {string} contactId - Deleted contact id.
- * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {Record<string, unknown>} Firebase update map.
  * @category Contacts
  * @subcategory Data Handling
  */
-function buildTaskAssignmentCleanupUpdates(tasks, contactId, contactData) {
+function buildTaskAssignmentCleanupUpdates(tasks, contactId) {
 	const updates = {};
 	Object.entries(tasks || {}).forEach(([taskId, task]) => {
 		const assignedEntries = normalizeAssignedEntries(task?.assignedTo);
 		if (!assignedEntries.length) return;
 		const filteredEntries = assignedEntries.filter(
-			(entry) => !assignmentMatchesDeletedContact(entry, contactId, contactData)
+			(entry) => !assignmentMatchesDeletedContact(entry, contactId)
 		);
 		if (filteredEntries.length === assignedEntries.length) return;
 		updates[`tasks/${taskId}/assignedTo`] = filteredEntries;
@@ -73,13 +70,12 @@ function buildTaskAssignmentCleanupUpdates(tasks, contactId, contactData) {
 /**
  * Removes deleted contact references from tasks.
  * @param {string} contactId - Deleted contact id.
- * @param {ContactData | null} contactData - Deleted contact data.
  * @returns {Promise<void>} Resolves after cleanup updates are written.
  * @category Contacts
  * @subcategory Firebase Logic
  */
-async function cleanupDeletedContactAssignments(contactId, contactData) {
-	if (!hasDb() || !contactId) return;
+async function cleanupDeletedContactAssignments(contactId) {
+	if (!contactId) return;
 	let tasks = {};
 	try {
 		const tasksSnapshot = await db.ref('tasks').get();
@@ -88,7 +84,7 @@ async function cleanupDeletedContactAssignments(contactId, contactData) {
 		return;
 	}
 
-	const updates = buildTaskAssignmentCleanupUpdates(tasks, contactId, contactData);
+	const updates = buildTaskAssignmentCleanupUpdates(tasks, contactId);
 	if (!Object.keys(updates).length) return;
 	await db.ref().update(updates);
 }

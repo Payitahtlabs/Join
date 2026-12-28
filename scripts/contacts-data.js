@@ -19,48 +19,7 @@
  * @property {number} [createdAt] - Creation time in milliseconds.
  */
 
-/**
- * Returns whether the database API is available.
- * @returns {boolean} True if the database API is available.
- * @category Contacts
- * @subcategory Firebase Logic
- */
-function hasDb() {
-  return typeof db !== "undefined" && db && typeof db.ref === "function";
-}
-
-const LOCAL_CONTACTS_KEY = "join_contacts_local";
 const CONTACTS_CACHE_KEY = "join_contacts_cache_v1";
-/**
- * Reads local contacts map from localStorage.
- * @returns {Record<string, ContactData>} Local contacts map.
- * @category Contacts
- * @subcategory Data Handling
- */
-function readLocalContactsMap() {
-  try {
-    const raw = localStorage.getItem(LOCAL_CONTACTS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (error) {
-    return {};
-  }
-}
-
-/**
- * Writes local contacts map into localStorage.
- * @param {Record<string, ContactData>} contactsMap - Contacts map to persist.
- * @category Contacts
- * @subcategory Data Handling
- */
-function writeLocalContactsMap(contactsMap) {
-  try {
-    localStorage.setItem(LOCAL_CONTACTS_KEY, JSON.stringify(contactsMap || {}));
-  } catch (error) {
-    return;
-  }
-}
 
 /**
  * Normalizes one cached contact item.
@@ -138,16 +97,6 @@ function writeContactsCache(contacts) {
 }
 
 /**
- * Generates a local contact id.
- * @returns {string} Local contact id.
- * @category Contacts
- * @subcategory Data Handling
- */
-function createLocalContactId() {
-  return `local_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
-}
-
-/**
  * Saves a new contact to the database.
  * @param {ContactData} contact - Contact data.
  * @returns {Promise<string>} Id of the new contact.
@@ -156,12 +105,7 @@ function createLocalContactId() {
  * @subcategory Firebase Logic
  */
 async function saveContact(contact) {
-  if (hasDb()) return (await db.ref("contacts").push(contact)).key;
-  const contactId = createLocalContactId();
-  const contactsMap = readLocalContactsMap();
-  contactsMap[contactId] = contact;
-  writeLocalContactsMap(contactsMap);
-  return contactId;
+  return (await db.ref("contacts").push(contact)).key;
 }
 
 /**
@@ -179,23 +123,7 @@ async function updateContact(contactId, contact) {
     await updateOwnAccountContact(contactId, contact);
     return;
   }
-  if (hasDb()) return db.ref(`contacts/${contactId}`).update(contact);
-  updateLocalContact(contactId, contact);
-}
-
-/**
- * Updates an existing contact in the local fallback storage.
- * @param {string} contactId - Contact id.
- * @param {ContactData} contact - Contact data.
- * @returns {void}
- * @category Contacts
- * @subcategory Firebase Logic
- */
-function updateLocalContact(contactId, contact) {
-  const contactsMap = readLocalContactsMap();
-  if (!contactsMap[contactId]) return;
-  contactsMap[contactId] = { ...contactsMap[contactId], ...contact };
-  writeLocalContactsMap(contactsMap);
+  await db.ref(`contacts/${contactId}`).update(contact);
 }
 
 /**
@@ -209,36 +137,8 @@ function updateLocalContact(contactId, contact) {
 async function deleteContact(contactId) {
   if (!contactId) return;
   if (isSelfContactId(contactId)) return;
-  const contactData = await fetchContact(contactId);
-  if (hasDb()) {
-    await cleanupDeletedContactAssignments(contactId, contactData);
-    return db.ref(`contacts/${contactId}`).remove();
-  }
-  const contactsMap = readLocalContactsMap();
-  delete contactsMap[contactId];
-  writeLocalContactsMap(contactsMap);
-}
-
-/**
- * Fetches a contact by id.
- * @param {string} contactId - Contact id.
- * @returns {Promise<ContactData | null>} Contact data.
- * @category Contacts
- * @subcategory Firebase Logic
- */
-async function fetchContact(contactId) {
-  if (!contactId) return null;
-  if (isSelfContactId(contactId)) {
-    return fetchOwnAccountContactById(contactId);
-  }
-  if (hasDb()) {
-    try {
-      const snapshot = await db.ref(`contacts/${contactId}`).get();
-      return snapshot.val();
-    } catch (error) {}
-  }
-  const contactsMap = readLocalContactsMap();
-  return contactsMap[contactId] || null;
+  await cleanupDeletedContactAssignments(contactId);
+  await db.ref(`contacts/${contactId}`).remove();
 }
 
 /**
@@ -335,21 +235,21 @@ function mapContactsObjectToList(contactsMap) {
 }
 
 /**
- * Reads contacts from Firebase or falls back to local storage.
+ * Reads contacts from Firebase; without an answer the map is empty.
  * @returns {Promise<Record<string, ContactData>>} Contacts map.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function readContactsSource() {
-  if (!hasDb()) return readLocalContactsMap();
+  const contactsRef = db.ref("contacts");
   try {
     if (typeof window.waitForFirebaseAuthReady === "function") {
       await window.waitForFirebaseAuthReady();
     }
-    const snapshot = await db.ref("contacts").get();
+    const snapshot = await contactsRef.get();
     return snapshot.val() || {};
   } catch (error) {
-    return readLocalContactsMap();
+    return {};
   }
 }
 

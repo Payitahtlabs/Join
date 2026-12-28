@@ -164,8 +164,6 @@ body { background-color: var(--bg-color); }
 
 .add-task:active { background-color: #091931; box-shadow: none; }
 
-#board-no-results { text-align: center; padding: 40px; font-size: 18px; color: #a0a0a0; }
-
 /* ==========================================================================
    3. BOARD SPALTEN
    ========================================================================== */

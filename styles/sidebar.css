@@ -36,7 +36,6 @@ header h2 {
     margin: 0;
     padding: 36px 0 36px 348px;
     font-size: 20px;
-    font-weight: 600;
     color: #000000;
     font-weight: 400;
     vertical-align: middle;
@@ -215,10 +214,6 @@ aside > img {
 
 .active-links.active {
     background-color: #091931;
-}
-
-.active-links .active a:hover {
-    color: inherit;
 }
 
 .center {
