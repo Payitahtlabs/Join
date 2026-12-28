@@ -252,8 +252,10 @@ function handleFailedLogin(fields, error) {
  * @subcategory UI & Init
  */
 function setLoginFieldErrorState(fields, hasError) {
-	fields.emailInput.classList.toggle('input-error', hasError);
-	fields.passwordInput.classList.toggle('input-error', hasError);
+	[fields.emailInput, fields.passwordInput].forEach((input) => {
+		input.classList.toggle('input-error', hasError);
+		input.setAttribute('aria-invalid', String(hasError));
+	});
 }
 
 

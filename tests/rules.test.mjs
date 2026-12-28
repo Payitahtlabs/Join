@@ -48,7 +48,7 @@ const MAIL_TICKET = {
 };
 
 const SEED = {
-    tasks: { manual1: MANUAL_TICKET, mail1: MAIL_TICKET },
+    tasks: { manual1: MANUAL_TICKET, mail1: MAIL_TICKET, listed1: { ...MANUAL_TICKET, subtasks: [{ title: 'Step', completed: false }], assignedTo: [ASSIGNEE, { id: 'contact2', name: 'Bea Example' }] } },
     contacts: { contact1: { name: 'Anna Example', email: 'anna@example.com' } },
     users: { [MEMBER_UID]: { name: 'Member One', email: 'member@example.com' } },
     requestCounter: { [DAY]: 10 },
@@ -136,6 +136,7 @@ const CASES = [
     ['guest creates a full contact', 'guest', 'set', 'contacts/new1', CONTACT, true],
     ['guest edits a contact', 'guest', 'update', 'contacts/contact1', { name: 'Anna B', email: '', phone: '', color: '#abc' }, true],
     ['guest deletes a contact', 'guest', 'remove', 'contacts/contact1', null, true],
+    ['guest deletes a contact together with its assignments', 'guest', 'update', '', { 'contacts/contact1': null, 'tasks/listed1/assignedTo': [{ id: 'contact2', name: 'Bea Example' }] }, true],
     ['contact name with 80 characters is accepted', 'guest', 'update', 'contacts/contact1', { name: 'a'.repeat(MAX_NAME_LENGTH) }, true],
     ['contact name with 81 characters is rejected', 'guest', 'update', 'contacts/contact1', { name: 'a'.repeat(MAX_NAME_LENGTH + 1) }, false],
     ['contact without name is rejected', 'guest', 'set', 'contacts/new1', { email: 'bea@example.com' }, false],
@@ -167,6 +168,8 @@ const CASES = [
     ['subtask title with 120 characters is accepted', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'a'.repeat(MAX_TITLE_LENGTH), completed: false }, true],
     ['subtask title with 121 characters is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'a'.repeat(MAX_TITLE_LENGTH + 1), completed: false }, false],
     ['subtask without title is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { completed: true }, false],
+    ['guest ticks only the state of a subtask', 'guest', 'set', 'tasks/listed1/subtasks/0/completed', true, true],
+    ['state of a missing subtask is rejected', 'guest', 'set', 'tasks/listed1/subtasks/5/completed', true, false],
     ['subtask as plain text is rejected', 'guest', 'set', 'tasks/manual1/subtasks', ['Step'], false],
     ['subtasks as plain text are rejected', 'guest', 'set', 'tasks/manual1/subtasks', 'x'.repeat(500), false],
     ['subtask state as text is rejected', 'guest', 'set', 'tasks/manual1/subtasks/0', { title: 'Step', completed: 'yes' }, false],

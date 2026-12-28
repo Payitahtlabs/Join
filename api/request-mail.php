@@ -23,7 +23,7 @@ header("Access-Control-Allow-Headers: Content-Type");
 
 $siteEmail = "requests@mustafa-impis.de";
 $maxLengths = ['name' => 80, 'email' => 254, 'subject' => 120, 'message' => 5000];
-$emailPattern = '/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/Du';
+$emailPattern = '/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/Du';
 
 /**
  * Returns a trimmed text field of the payload, or an empty string.

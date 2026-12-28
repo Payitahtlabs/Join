@@ -1,24 +1,44 @@
 const CONTACT_TOAST_MS = 800;
+const CONTACT_FIELD_NAMES = ['name', 'email', 'phone'];
 
 
 /**
- * Shows the error of one contact field when its value is not valid.
- * @param {HTMLInputElement} input - Field input.
- * @param {HTMLElement} message - Error element of the field.
- * @param {boolean} isValid - Whether the field value is valid.
- * @param {string} text - Error text to show.
- * @returns {boolean} The given validity.
+ * Returns the error text of one contact field, or an empty string when its value is valid.
+ * The phone number of the own account is optional.
+ * @param {ContactFields} fields - Contact form fields.
+ * @param {'name' | 'email' | 'phone'} name - Name of the field.
+ * @returns {string} Error text or an empty string.
  * @category Contacts
  * @subcategory Validation
  */
-function checkContactField(input, message, isValid, text) {
-	if (!isValid) setFieldError(input, message, text);
-	return isValid;
+function getContactFieldError(fields, name) {
+	const value = fields[`${name}Input`].value.trim();
+	if (name === 'name') return value ? '' : 'Please enter a name.';
+	if (name === 'email') return isEmailValid(value) ? '' : 'Please enter a valid email.';
+	const isOptional = isSelfContactId(fields.form.dataset.contactId);
+	return value || isOptional ? '' : 'Please enter a phone number.';
 }
 
 
 /**
- * Validates contact form fields and shows errors.
+ * Validates one contact field and shows or clears its error.
+ * @param {ContactFields} fields - Contact form fields.
+ * @param {'name' | 'email' | 'phone'} name - Name of the field.
+ * @returns {boolean} True if the field is valid.
+ * @category Contacts
+ * @subcategory Validation
+ */
+function validateContactField(fields, name) {
+	const error = getContactFieldError(fields, name);
+	const input = fields[`${name}Input`];
+	if (error) setFieldError(input, fields.messages[name], error);
+	else clearFieldError(input, fields.messages[name]);
+	return !error;
+}
+
+
+/**
+ * Validates contact form fields, shows errors and focuses the first invalid field.
  * @param {ContactFields | null} fields - Contact form fields.
  * @returns {boolean} True if valid.
  * @category Contacts
@@ -26,46 +46,39 @@ function checkContactField(input, message, isValid, text) {
  */
 function validateContactFields(fields) {
 	if (!fields) return false;
-	const { nameInput, emailInput, phoneInput, messages } = fields;
-	const results = [
-		checkContactField(nameInput, messages.name, Boolean(nameInput.value.trim()), 'Please enter a name.'),
-		checkContactField(emailInput, messages.email, isEmailValid(emailInput.value.trim()), 'Please enter a valid email.'),
-		checkContactField(phoneInput, messages.phone, Boolean(phoneInput.value.trim()), 'Please enter a phone number.'),
-	];
-	return results.every(Boolean);
+	const invalidNames = CONTACT_FIELD_NAMES.filter((name) => !validateContactField(fields, name));
+	if (invalidNames.length) fields[`${invalidNames[0]}Input`].focus();
+	return invalidNames.length === 0;
 }
 
 
 /**
- * Binds field events to clear validation messages.
+ * Clears the error of a field while typing and validates a filled field when the user leaves it.
  * @param {ContactFields | null} fields - Contact form fields.
  * @category Contacts
  * @subcategory UI & Init
  */
 function bindContactFieldEvents(fields) {
 	if (!fields) return;
-	fields.nameInput.addEventListener('input', () => {
-		clearFieldError(fields.nameInput, fields.messages.name);
-	});
-	fields.emailInput.addEventListener('input', () => {
-		clearFieldError(fields.emailInput, fields.messages.email);
-	});
-	fields.phoneInput.addEventListener('input', () => {
-		clearFieldError(fields.phoneInput, fields.messages.phone);
+	CONTACT_FIELD_NAMES.forEach((name) => {
+		const input = fields[`${name}Input`];
+		input.addEventListener('input', () => clearFieldError(input, fields.messages[name]));
+		input.addEventListener('blur', () => {
+			if (input.value.trim()) validateContactField(fields, name);
+		});
 	});
 }
 
 
 /**
  * Refreshes the contact list using external renderer if available.
- * @returns {Promise<void>} Resolves after refresh completes.
+ * @returns {Promise<boolean>} True when the fresh contacts were loaded.
  * @category Contacts
  * @subcategory UI & Init
  */
 async function refreshContactsList() {
-	if (typeof window.loadContacts === 'function') {
-		await window.loadContacts({ preferCache: false });
-	}
+	if (typeof window.loadContacts !== 'function') return false;
+	return window.loadContacts({ preferCache: false });
 }
 
 
@@ -151,7 +164,20 @@ function revealSelectedContact() {
 
 
 /**
+ * Reports a failed delete inside the open overlay, otherwise next to the details.
+ * @category Contacts
+ * @subcategory UI & Init
+ */
+function reportContactDeleteFailure() {
+	const text = 'The contact could not be deleted.';
+	if (document.getElementById('contact-overlay')?.open) setContactFormMessage(text);
+	else showContactToast(text, TOAST_ERROR_MS);
+}
+
+
+/**
  * Asks for confirmation, then deletes the contact and reports the result.
+ * After a failed delete nothing changes and the overlay stays open.
  * @param {string} contactId - Contact id.
  * @category Contacts
  * @subcategory Firebase Logic
@@ -160,10 +186,10 @@ function requestContactDelete(contactId) {
 	if (!contactId) return;
 	showDeleteConfirm(async () => {
 		const isDeleted = await deleteContact(contactId).then(() => true, () => false);
-		await refreshContactsList();
+		if (!isDeleted) return reportContactDeleteFailure();
+		const isRefreshed = await refreshContactsList();
 		closeContactOverlay(true);
-		if (isDeleted) showContactToast('Contact deleted');
-		else showContactToast('The contact could not be deleted.', TOAST_ERROR_MS);
+		if (isRefreshed) showContactToast('Contact deleted');
 	});
 }
 
@@ -181,10 +207,10 @@ async function submitContactForm(fields) {
 	const savedId = await persistContactForm(mode, fields.form.dataset.contactId, payload);
 	if (!savedId) return false;
 	if (mode !== 'edit') selectedContactId = savedId;
-	await refreshContactsList();
+	const isRefreshed = await refreshContactsList();
 	fields.form.reset();
 	closeContactOverlay(true);
-	if (mode !== 'edit') showContactToast('Contact successfully created');
+	if (mode !== 'edit' && isRefreshed) showContactToast('Contact successfully created');
 	revealSelectedContact();
 	return true;
 }

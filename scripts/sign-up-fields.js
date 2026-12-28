@@ -144,6 +144,7 @@ function bindPrivacyField(fields) {
 function bindSignupFieldEvents(fields) {
 	initMessageVisibility(fields);
 	bindSignupInputField(fields.nameInput, fields.nameMessage);
+	fields.nameInput.addEventListener('input', () => stripInputCharacters(fields.nameInput, NAME_DISALLOWED_PATTERN));
 	bindSignupInputField(fields.emailInput, fields.emailMessage);
 	bindSignupInputField(fields.passwordInput, fields.passwordMessage);
 	bindSignupInputField(fields.confirmInput, fields.confirmMessage);

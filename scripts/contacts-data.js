@@ -127,18 +127,18 @@ async function updateContact(contactId, contact) {
 }
 
 /**
- * Deletes a contact from the database.
+ * Deletes a contact and its task assignments in one write, so that either both are gone or nothing changes.
  * @param {string} contactId - Contact id.
  * @returns {Promise<void>} Resolves after delete completes.
- * @throws {Error} If the database rejects the delete.
+ * @throws {Error} If the tasks cannot be read or the database rejects the write.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function deleteContact(contactId) {
-  if (!contactId) return;
-  if (isSelfContactId(contactId)) return;
-  await cleanupDeletedContactAssignments(contactId);
-  await db.ref(`contacts/${contactId}`).remove();
+  if (!contactId || isSelfContactId(contactId)) return;
+  const updates = await readContactAssignmentCleanup(contactId);
+  updates[`contacts/${contactId}`] = null;
+  await db.ref().update(updates);
 }
 
 /**
@@ -176,22 +176,6 @@ function toNormalizedContact(id, value) {
 }
 
 /**
- * Removes disallowed characters from an input and keeps the cursor position.
- * @param {HTMLInputElement} input - Input element to clean.
- * @param {RegExp} disallowed - Global pattern matching the characters to remove.
- * @returns {void}
- * @category Contacts
- * @subcategory UI & Validation
- */
-function stripInputCharacters(input, disallowed) {
-  const cursorPosition = input.selectionStart;
-  const newValue = input.value.replace(disallowed, "");
-  if (input.value === newValue) return;
-  input.value = newValue;
-  input.setSelectionRange(cursorPosition, cursorPosition);
-}
-
-/**
  * Initializes validation for the name input field.
  * Prevents entry of numbers and special characters; letters of any language, spaces, hyphens, apostrophes and dots stay.
  * @category Contacts
@@ -202,7 +186,7 @@ function initNameValidation() {
     document.getElementById("name-input") ||
     document.querySelector('input[name="name"]');
   if (!nameInput) return;
-  nameInput.addEventListener("input", (e) => stripInputCharacters(e.target, /[^\p{L}\p{M} '.\-]/gu));
+  nameInput.addEventListener("input", (e) => stripInputCharacters(e.target, NAME_DISALLOWED_PATTERN));
 }
 document.addEventListener("DOMContentLoaded", initNameValidation);
 
@@ -235,27 +219,24 @@ function mapContactsObjectToList(contactsMap) {
 }
 
 /**
- * Reads contacts from Firebase; without an answer the map is empty.
+ * Reads contacts from Firebase.
  * @returns {Promise<Record<string, ContactData>>} Contacts map.
+ * @throws {Error} If the contacts cannot be read.
  * @category Contacts
  * @subcategory Firebase Logic
  */
 async function readContactsSource() {
-  const contactsRef = db.ref("contacts");
-  try {
-    if (typeof window.waitForFirebaseAuthReady === "function") {
-      await window.waitForFirebaseAuthReady();
-    }
-    const snapshot = await contactsRef.get();
-    return snapshot.val() || {};
-  } catch (error) {
-    return {};
+  if (typeof window.waitForFirebaseAuthReady === "function") {
+    await window.waitForFirebaseAuthReady();
   }
+  const snapshot = await db.ref("contacts").get();
+  return snapshot.val() || {};
 }
 
 /**
- * Fetches all contacts from Firebase.
+ * Fetches all contacts from Firebase and stores them in the cache.
  * @returns {Promise<Array<Contact>>} Contact list.
+ * @throws {Error} If the contacts cannot be read; the cache stays as it is.
  * @category Contacts
  * @subcategory Firebase Logic
  */

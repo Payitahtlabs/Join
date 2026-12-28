@@ -1,12 +1,31 @@
 /**
- * Validates email address format: one @, no empty domain part, ending of two or more characters.
+ * Validates email address format: one @, no empty domain part, ending of two or more letters.
  * @param {string} value - Email address to validate.
  * @returns {boolean} True if the email format is valid.
  * @category Shared
  * @subcategory Validation
  */
 function isEmailValid(value) {
-	return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test((value || '').trim());
+	return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test((value || '').trim());
+}
+
+
+const NAME_DISALLOWED_PATTERN = /[^\p{L}\p{M} '.\-]/gu;
+
+
+/**
+ * Removes disallowed characters from an input and keeps the cursor position.
+ * @param {HTMLInputElement} input - Input element to clean.
+ * @param {RegExp} disallowed - Global pattern matching the characters to remove.
+ * @category Shared
+ * @subcategory Validation
+ */
+function stripInputCharacters(input, disallowed) {
+	const newValue = input.value.replace(disallowed, '');
+	if (input.value === newValue) return;
+	const cursorPosition = input.selectionStart - (input.value.length - newValue.length);
+	input.value = newValue;
+	input.setSelectionRange(cursorPosition, cursorPosition);
 }
 
 
@@ -21,6 +40,7 @@ function isEmailValid(value) {
 function setFieldError(input, message, text) {
 	if (!input || !message) return;
 	input.classList.add('input-error');
+	input.setAttribute('aria-invalid', 'true');
 	message.textContent = text;
 	message.style.visibility = 'visible';
 }
@@ -36,6 +56,7 @@ function setFieldError(input, message, text) {
 function clearFieldError(input, message) {
 	if (!input || !message) return;
 	input.classList.remove('input-error');
+	input.setAttribute('aria-invalid', 'false');
 	message.textContent = '';
 	message.style.visibility = 'hidden';
 }

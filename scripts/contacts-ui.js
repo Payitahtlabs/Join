@@ -94,6 +94,7 @@ function createContactAvatarNode(contact) {
 function createContactBox(contact) {
   const box = document.createElement("div");
   box.className = "contact-box";
+  box.dataset.contactId = contact.id;
   box.setAttribute("role", "button");
   box.setAttribute("tabindex", "0");
   box.setAttribute("aria-label", `Open ${contact.name || "contact"}`);
@@ -152,7 +153,7 @@ function appendContactGroup(fragment, groupLetter, groupContacts) {
 
 
 /**
- * Selects a contact and updates list + details.
+ * Selects a contact, marks its row and updates the details.
  * @param {string} contactId - Contact id.
  * @category Contacts
  * @subcategory UI & Init
@@ -160,7 +161,9 @@ function appendContactGroup(fragment, groupLetter, groupContacts) {
 function selectContact(contactId) {
   selectedContactId = contactId;
   setMobileContactActionMenuState(false);
-  renderContacts(contactsState);
+  document.querySelectorAll(".contact-box").forEach((box) =>
+    box.classList.toggle("is-selected", box.dataset.contactId === contactId),
+  );
   const contact = contactsState.find((item) => item.id === contactId) || null;
   renderContactDetails(contact, { animate: !isMobileContactsLayout() });
   if (contact && isMobileContactsLayout()) {
@@ -218,25 +221,24 @@ function applyContactsState(contacts) {
 
 /**
  * Loads contacts from Firebase and renders them into the contacts page.
+ * When loading fails, the shown list stays and a message appears.
  * @param {Object} [options] - Load options.
  * @param {boolean} [options.preferCache=true] - Whether cached contacts are shown until the fresh ones arrive.
- * @returns {Promise<void>} Resolves after rendering.
+ * @returns {Promise<boolean>} True when the fresh contacts were loaded.
  * @category Contacts
  * @subcategory UI & Init
  */
 async function loadContacts(options = {}) {
   const preferCache = options?.preferCache !== false;
   const cachedContacts = preferCache ? readContactsCache() : [];
-  if (cachedContacts.length) {
-    applyContactsState(cachedContacts);
+  if (cachedContacts.length) applyContactsState(cachedContacts);
+  const freshContacts = await fetchContacts().catch(() => null);
+  if (!freshContacts) {
+    showContactToast("Contacts could not be loaded", TOAST_ERROR_MS);
+    return false;
   }
-
-  const freshContacts = await fetchContacts();
-  if (
-    !cachedContacts.length ||
-    !areContactListsEqual(cachedContacts, freshContacts)
-  ) {
-    applyContactsState(freshContacts);
-  }
+  const isChanged = !cachedContacts.length || !areContactListsEqual(cachedContacts, freshContacts);
+  if (isChanged) applyContactsState(freshContacts);
+  return true;
 }
 

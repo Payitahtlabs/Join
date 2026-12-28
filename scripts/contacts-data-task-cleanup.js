@@ -68,23 +68,14 @@ function buildTaskAssignmentCleanupUpdates(tasks, contactId) {
 
 
 /**
- * Removes deleted contact references from tasks.
- * @param {string} contactId - Deleted contact id.
- * @returns {Promise<void>} Resolves after cleanup updates are written.
+ * Collects the task updates that remove a contact from all assignments.
+ * @param {string} contactId - Id of the contact to remove.
+ * @returns {Promise<Record<string, Array<Object>>>} Update map keyed by database path.
+ * @throws {Error} If the tasks cannot be read.
  * @category Contacts
  * @subcategory Firebase Logic
  */
-async function cleanupDeletedContactAssignments(contactId) {
-	if (!contactId) return;
-	let tasks = {};
-	try {
-		const tasksSnapshot = await db.ref('tasks').get();
-		tasks = tasksSnapshot.val() || {};
-	} catch (error) {
-		return;
-	}
-
-	const updates = buildTaskAssignmentCleanupUpdates(tasks, contactId);
-	if (!Object.keys(updates).length) return;
-	await db.ref().update(updates);
+async function readContactAssignmentCleanup(contactId) {
+	const tasksSnapshot = await db.ref('tasks').get();
+	return buildTaskAssignmentCleanupUpdates(tasksSnapshot.val() || {}, contactId);
 }

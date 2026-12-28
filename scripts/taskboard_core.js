@@ -368,8 +368,7 @@ function restoreCardFocus() {
 }
 
 /**
- * Writes the completed state of one subtask; subtasks stored as plain text become objects.
- * A subtask that no longer exists is left alone.
+ * Writes only the completed state of one subtask, so that quick clicks arrive in their order.
  * @async
  * @param {string} taskId
  * @param {number} index - Position of the subtask in the task.
@@ -377,9 +376,5 @@ function restoreCardFocus() {
  * @returns {Promise<void>}
  */
 async function saveSubtaskStatus(taskId, index, completed) {
-    const subtaskRef = firebase.database().ref(`tasks/${taskId}/subtasks/${index}`);
-    const oldSubtask = (await subtaskRef.once('value')).val();
-    if (oldSubtask === null) return;
-    const updatedSubtask = typeof oldSubtask === 'string' ? { title: oldSubtask, completed } : { ...oldSubtask, completed };
-    await subtaskRef.set(updatedSubtask);
+    await firebase.database().ref(`tasks/${taskId}/subtasks/${index}/completed`).set(completed);
 }

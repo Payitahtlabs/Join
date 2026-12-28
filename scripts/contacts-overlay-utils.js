@@ -92,7 +92,7 @@ function syncContactOverlayViewport() {
 	if (!overlay || !viewport) return;
 	overlay.style.setProperty('--contact-viewport-top', `${viewport.offsetTop}px`);
 	overlay.style.setProperty('--contact-viewport-height', `${viewport.height}px`);
-	const coveredHeight = document.documentElement.clientHeight - viewport.height;
+	const coveredHeight = document.documentElement.clientHeight - viewport.height * viewport.scale;
 	overlay.classList.toggle('is-keyboard-open', coveredHeight > CONTACT_KEYBOARD_MIN_HEIGHT);
 }
 
