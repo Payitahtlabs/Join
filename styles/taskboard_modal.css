@@ -66,7 +66,6 @@
 #addTaskModal .selector_dropdown {
     position: absolute;
     z-index: 40;
-    position-visibility: anchors-visible;
 }
 
 /* ==========================================================================

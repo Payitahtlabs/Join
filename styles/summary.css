@@ -334,7 +334,7 @@
 .greeting-section {
     display: flex;
     flex-direction: column;
-    flex: 0 1 auto;
+    flex: 1 1 0;
     gap: calc(3 * var(--summary-u));
     min-width: 0;
 }
@@ -348,7 +348,7 @@
 }
 
 .user-name {
-    font-size: calc(64 * var(--summary-u));
+    font-size: calc(64 * var(--summary-u) * var(--name-fit, 1));
     font-weight: 700;
     line-height: 1.2;
     color: var(--summary-name);
