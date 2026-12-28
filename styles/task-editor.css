@@ -65,7 +65,7 @@ body {
 .task_footer {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
 
     max-width: 977px;
     margin-top: calc(24px + var(--addtask-fit) * 16 / 134);

@@ -303,6 +303,13 @@
     color: #000000;
 }
 
+.number--gradient {
+    background: linear-gradient(180deg, #8933fc, #29abe2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
 .label {
     font-size: max(14px, calc(20 * var(--summary-u)));
     line-height: 1.2;

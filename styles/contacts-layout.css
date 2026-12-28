@@ -238,6 +238,7 @@
 }
 
 .contact-btn:focus-visible,
+.contact-box:focus-visible,
 .contact-overlay__btn:focus-visible,
 .contact-overlay__close:focus-visible,
 .contact-details-action:focus-visible,
@@ -246,6 +247,10 @@
 .mobile-contact-detail-menu__item:focus-visible {
   outline: 2px solid #29abe2;
   outline-offset: 2px;
+}
+
+.contact-box:focus-visible {
+  z-index: 1;
 }
 
 .contact-action-label {

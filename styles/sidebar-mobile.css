@@ -153,10 +153,6 @@
         padding-inline: 8px;
     }
 
-    .logout-footer-nav .sidebar-navigation-item a {
-        font-size: 14px;
-    }
-
     .logout-footer-nav .sidebar-navigation-item:first-child {
         padding-inline: 12px;
     }
@@ -169,6 +165,12 @@
 @media (max-width: 992px) and (prefers-reduced-motion: reduce) {
     #profile-menu {
         transition: none;
+    }
+}
+
+@media (max-width: 359px) {
+    .logout-footer-nav .sidebar-navigation-item a {
+        font-size: 14px;
     }
 }
 

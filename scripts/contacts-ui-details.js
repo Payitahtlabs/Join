@@ -36,7 +36,10 @@ function createYouBadgeNode() {
 function createContactNameNode(contact) {
   const name = document.createElement("span");
   name.className = "contact-name";
-  name.textContent = contact.name || "Unknown Contact";
+  const text = document.createElement("span");
+  text.className = "contact-name__text";
+  text.textContent = contact.name || "Unknown Contact";
+  name.appendChild(text);
   if (isOwnAccountContact(contact)) name.appendChild(createYouBadgeNode());
   return name;
 }

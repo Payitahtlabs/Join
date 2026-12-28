@@ -27,16 +27,16 @@
 }
 
 .mobile-greeting-overlay h2 {
-    font-size: clamp(28px, 8vw, 48px);
+    font-size: clamp(28px, 8.41vw, 48px);
     font-weight: 400;
     color: var(--dark-blue);
-    margin: 0 0 12px 0;
+    margin: 0 0 3px 0;
 }
 
 .mobile-greeting-overlay .user-name {
-    font-size: clamp(32px, 10vw, 56px);
+    font-size: clamp(32px, 10.98vw, 56px);
     font-weight: 700;
-    color: var(--light-blue);
+    color: var(--summary-name);
 }
 
 @keyframes greetingFadeOut {
