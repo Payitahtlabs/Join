@@ -11,13 +11,11 @@
 
 
 /**
- * Initializes user context helpers and UI hydration.
+ * Fills the user-dependent parts of the page once it has loaded.
  * @category User Context
  * @subcategory UI & Init
  */
 function initUserContext() {
-    if (typeof window === 'undefined') return;
-    window.userContext = { resolveUserId, getActiveUserProfile };
     hydrateUserContext();
 }
 
@@ -59,17 +57,6 @@ function getCurrentAuthUser() {
 
 
 /**
- * Returns the current Firebase auth user id.
- * @returns {string | null} Current auth user id or null.
- * @category User Context
- * @subcategory Firebase Logic
- */
-function getCurrentAuthUserId() {
-	return getCurrentAuthUser()?.uid || null;
-}
-
-
-/**
  * Returns the current Firebase auth user email.
  * @returns {string} Auth email or an empty string.
  * @category User Context
@@ -93,7 +80,7 @@ function deriveNameFromAuth() {
 
 
 /**
- * Resolves the active user id from guest/session/auth context.
+ * Resolves the active user id, preferring the signed-in account over the id stored in this tab.
  * @async
  * @returns {Promise<string | null>} Active user id or null for guests/unauthenticated users.
  * @category User Context
@@ -101,12 +88,9 @@ function deriveNameFromAuth() {
  */
 async function resolveUserId() {
 	if (isGuestSessionActive()) return null;
-	const storedId = getStoredUserId();
-	if (storedId) return storedId;
-	const authUserId = getCurrentAuthUserId();
+	const authUserId = await waitForAuthUserId();
 	if (authUserId) return cacheAndReturnUserId(authUserId);
-	if (!hasFirebaseAuth()) return null;
-	return waitForAuthUserId();
+	return getStoredUserId();
 }
 
 
@@ -124,18 +108,16 @@ function cacheAndReturnUserId(userId) {
 
 
 /**
- * Waits for Firebase auth state and resolves the user id.
- * @returns {Promise<string | null>} Resolved auth user id or null.
+ * Waits for the restored Firebase auth state and returns the id of a signed-in member.
+ * @async
+ * @returns {Promise<string | null>} Member user id, or null for guests and when nobody is signed in.
  * @category User Context
  * @subcategory Firebase Logic
  */
-function waitForAuthUserId() {
-	return new Promise((resolve) => {
-		firebase.auth().onAuthStateChanged((user) => {
-			setStoredUserId(user?.uid);
-			resolve(user?.uid || null);
-		});
-	});
+async function waitForAuthUserId() {
+	if (typeof window.waitForFirebaseAuthReady !== 'function') return null;
+	const user = await window.waitForFirebaseAuthReady();
+	return user && !user.isAnonymous ? user.uid : null;
 }
 
 
@@ -316,3 +298,4 @@ async function hydrateUserContext() {
 }
 
 
+window.userContext = { resolveUserId, getActiveUserProfile };

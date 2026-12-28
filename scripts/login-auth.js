@@ -223,6 +223,7 @@ async function signInWithCredentials(fields) {
  * @subcategory Firebase Logic
  */
 function handleSuccessfulLogin(credential) {
+	clearUserCaches();
 	sessionStorage.setItem('userId', credential.user.uid);
 	sessionStorage.removeItem('guestLogin');
 	localStorage.removeItem('guestLogin');
@@ -338,6 +339,7 @@ function initGuestLogin() {
  * @subcategory Firebase Logic
  */
 function storeGuestSession() {
+	clearUserCaches();
 	sessionStorage.setItem('guestLogin', '1');
 	localStorage.setItem('guestLogin', '1');
 	sessionStorage.removeItem('userId');
@@ -387,6 +389,7 @@ function getGuestLoginErrorMessage(error) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+	clearUserCaches();
 	initGuestLogin();
 	initLoginForm();
 	initPasswordToggles();

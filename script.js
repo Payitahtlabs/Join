@@ -166,6 +166,16 @@ function hasFirebaseAuth() {
 const USER_CACHE_KEYS = ['join_summary_cache_v1', 'join_board_cache_v1', 'join_contacts_cache_v1', 'join_contacts_local'];
 
 /**
+ * Removes cached app data from the browser, so one session never shows or keeps data of another.
+ * @category Shared
+ * @subcategory Firebase Logic
+ */
+function clearUserCaches() {
+	USER_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
+}
+
+
+/**
  * Clears session markers and cached app data for the current user,
  * so nothing from this session stays in the browser after logout.
  * Stores the logout time for pages the browser restores on back navigation.
@@ -178,7 +188,7 @@ function clearUserSession() {
 	localStorage.removeItem('guestLogin');
 	sessionStorage.removeItem('showGreeting');
 	sessionStorage.setItem('logoutAt', String(Date.now()));
-	USER_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
+	clearUserCaches();
 }
 
 
