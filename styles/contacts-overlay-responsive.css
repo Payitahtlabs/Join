@@ -10,8 +10,7 @@
 }
 
 /* ─────────────────────────────────────────────
-   ≤ 992px: Mobile — Panel wird einspaltiger
-   Overlay-Kasten, von unten einfahrend
+   ≤ 992px: Mobile
 ───────────────────────────────────────────── */
 @media (max-width: 992px) {
 
@@ -58,7 +57,7 @@
     background: #177da8;
   }
 
-  /* Linker Block (dunkles Header-Panel) */
+  /* Left block */
   .contact-overlay__panel-left {
     min-height: var(--contact-head-height);
     padding-block:
@@ -83,7 +82,7 @@
     margin-top: calc(4px + var(--contact-overlay-grow) * 0.0083);
   }
 
-  /* Rechter Block (Formular) */
+  /* Right block */
   .contact-overlay__panel-right {
     grid-area: 2 / 1;
     padding: 0 var(--contact-overlay-inset) 16px;
@@ -140,8 +139,6 @@
 
 /* ─────────────────────────────────────────────
    ≤ 576px: Mobile
-   body-scroll sperren, Panel füllt verfügbare
-   Höhe zwischen Header und Footer-Nav
 ───────────────────────────────────────────── */
 @media (max-width: 576px) {
   body.contact-overlay-open {

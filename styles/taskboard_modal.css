@@ -1,6 +1,5 @@
 /* ==========================================================================
-   TASK BOARD — task-board-modal.css
-   Inhalt: Add Task Modal, Priorität im Edit-Overlay, Dropdown
+   TASK BOARD — taskboard_modal.css
    ========================================================================== */
 
 /* ==========================================================================
@@ -62,7 +61,7 @@
 #addTaskModal .editor_divider { width: 1px; height: 424px; background: #686868; flex-shrink: 0; align-self: flex-start; }
 
 /* ==========================================================================
-   3. DROPDOWN IM DIALOG
+   3. DROPDOWN IN DIALOG
    ========================================================================== */
 #addTaskModal .selector_dropdown {
     position: absolute;

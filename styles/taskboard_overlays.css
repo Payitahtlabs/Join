@@ -1,10 +1,9 @@
 /* ==========================================================================
-   TASK BOARD — task-board-overlays.css
-   Inhalt: Overlays, Modals, Detail-Ansicht, Edit-Overlay
+   TASK BOARD — taskboard_overlays.css
    ========================================================================== */
 
 /* ==========================================================================
-   1. OVERLAY & MODAL — Sichtbarkeitssteuerung
+   1. OVERLAY & MODAL
    ========================================================================== */
 .overlay,
 #addTaskModal { display: none; }
@@ -29,7 +28,7 @@
 }
 
 /* ==========================================================================
-   2. CLOSE BUTTONS (gemeinsam)
+   2. CLOSE BUTTONS
    ========================================================================== */
 .close-btn {
     position: absolute;
@@ -247,7 +246,7 @@
 .creator-action:active .creator-action-icon { color: var(--white); }
 
 /* ==========================================================================
-   3b. DETAIL ICONS (file = shape, color = currentColor)
+   3b. DETAIL ICONS
    ========================================================================== */
 .icon {
     display: inline-block;

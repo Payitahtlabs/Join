@@ -50,7 +50,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Kontakt-Styling */
 .contact-item {
   border-bottom: none;
 }
@@ -170,7 +169,6 @@ body main {
   left: auto;
 }
 
-/* Mobile: fixed top/bottom statt height-Berechnung */
 @media (max-width: 992px) {
   body main {
     position: fixed;

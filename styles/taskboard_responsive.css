@@ -10,7 +10,7 @@
     position: relative;
 }
 
-/* --- MOVE-TO BUTTON (touch devices, they have no drag & drop) --- */
+/* --- MOVE-TO BUTTON --- */
 .card-move-to {
     display: none;
     position: absolute;

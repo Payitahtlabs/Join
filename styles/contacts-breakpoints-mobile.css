@@ -6,8 +6,6 @@
     overflow: hidden;
   }
 
-  /* body main wird in contacts-core.css per @media (max-width: 992px) gehandelt */
-
   body main {
     --contacts-grow: clamp(0px, 100vw - 320px, 108px);
     --contacts-inset: calc(12px + var(--contacts-grow) * 0.241);

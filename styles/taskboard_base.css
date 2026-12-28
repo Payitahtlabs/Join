@@ -1,6 +1,5 @@
 /* ==========================================================================
-   TASK BOARD — task-board-base.css
-   Inhalt: Globals, Layout, Spalten, Cards
+   TASK BOARD — taskboard_base.css
    ========================================================================== */
 
 /* ==========================================================================
@@ -30,7 +29,6 @@ input:focus-visible {
     outline-offset: 2px;
 }
 
-/* Gemeinsames Scrollbar-Styling */
 .overlay-card::-webkit-scrollbar,
 #addTaskModal .editor_wrapper::-webkit-scrollbar { width: 4px; }
 
@@ -165,7 +163,7 @@ body { background-color: var(--bg-color); }
 .add-task:active { background-color: #091931; box-shadow: none; }
 
 /* ==========================================================================
-   3. BOARD SPALTEN
+   3. BOARD COLUMNS
    ========================================================================== */
 .board {
     flex: 1;

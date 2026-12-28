@@ -1,6 +1,5 @@
 /* =========================================================
    DELETE CONFIRMATION
-   Shared by the board and the contacts page
 ========================================================= */
 .confirm-dialog {
     max-width: calc(100vw - 32px);
