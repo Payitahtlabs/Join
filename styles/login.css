@@ -316,6 +316,18 @@ button {
 	outline-offset: 2px;
 }
 
+@media (pointer: coarse) {
+	.login-footer a {
+		position: relative;
+	}
+
+	.login-footer a::before {
+		content: "";
+		position: absolute;
+		inset: -5px 0;
+	}
+}
+
 @media (hover: hover) {
 	.card-back:hover {
 		background-color: #eeeeee;

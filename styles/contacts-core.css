@@ -56,6 +56,10 @@ body {
   border-bottom: none;
 }
 
+p.contact-item {
+  padding: 15px calc(var(--contacts-inset) + var(--contacts-row-padding));
+}
+
 .contact-name {
   display: block;
   font-size: 20px;

@@ -27,6 +27,10 @@
     cursor: pointer;
 }
 
+.selector_input input[readonly] {
+    caret-color: transparent;
+}
+
 .selector_input input::placeholder {
     color: #000000;
     opacity: 1;

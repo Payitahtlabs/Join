@@ -23,6 +23,7 @@
 	align-items: center;
 	justify-content: center;
 	background: var(--bg);
+	pointer-events: none;
 }
 
 .welcome-splash img {

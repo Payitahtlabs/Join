@@ -166,6 +166,12 @@
     }
 }
 
+@media (max-width: 992px) and (prefers-reduced-motion: reduce) {
+    #profile-menu {
+        transition: none;
+    }
+}
+
 @media (max-width: 317px) {
     .sidebar-navigation-item a {
         font-size: 14px;
