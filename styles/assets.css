@@ -22,7 +22,7 @@
 .btn:disabled,
 .btn[disabled] {
 	opacity: 0.8;
-	cursor: not-allowed;
+	cursor: default;
 	box-shadow: none;
 }
 
