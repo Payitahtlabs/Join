@@ -90,11 +90,12 @@ switch ($_SERVER['REQUEST_METHOD']) {
             rejectRequest(400, 'Invalid email address');
         }
 
-        if (preg_match('/[\r\n]/', $fields['name'] . $fields['subject'])) {
+        if (preg_match('/[\r\n\x{2028}\x{2029}]/u', $fields['name'] . $fields['subject'])) {
             rejectRequest(400, 'Line breaks are not allowed in name and subject');
         }
 
-        if ($email === $siteEmail || str_contains($email, '"')) {
+        $ownDomain = strstr($siteEmail, '@');
+        if (str_ends_with($email, $ownDomain) || preg_match('/[,;:<>()"\'\\\\]/', $email)) {
             rejectRequest(400, 'This address cannot send requests');
         }
 

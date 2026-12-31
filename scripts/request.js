@@ -9,6 +9,9 @@ const REQUEST_EMPTY_TEXTS = {
 	message: 'Please enter your request.',
 };
 const REQUEST_EMAIL_TEXT = 'Please enter a valid email address.';
+const REQUEST_BLOCKED_EMAIL_TEXT = 'This address is not accepted here.';
+const REQUEST_OWN_DOMAIN = REQUEST_MAIL_ADDRESS.slice(REQUEST_MAIL_ADDRESS.indexOf('@'));
+const REQUEST_UNSAFE_EMAIL_PATTERN = /[,;:<>()"'\\]/;
 const REQUEST_SERVER_EMAIL_ERROR = 'Invalid email address';
 const REQUEST_OFFLINE_TEXT = `No connection to the server. Try again or email ${REQUEST_MAIL_ADDRESS}.`;
 const REQUEST_PAUSED_TEXT = 'Requests are paused and cannot be sent at the moment.';
@@ -45,6 +48,19 @@ function getRequestField(form, name) {
 
 
 /**
+ * Tells whether the automation would drop a request from this address.
+ * @param {string} value - Trimmed email address.
+ * @returns {boolean} True for addresses of the request mailbox's domain and addresses with separator characters.
+ * @category Request
+ * @subcategory Validation
+ */
+function isEmailBlocked(value) {
+	const email = value.toLowerCase();
+	return email.endsWith(REQUEST_OWN_DOMAIN) || REQUEST_UNSAFE_EMAIL_PATTERN.test(email);
+}
+
+
+/**
  * Returns the error text for a value, or an empty string when it is valid.
  * @param {string} name - Name of the control.
  * @param {string} value - Trimmed value of the control.
@@ -55,6 +71,7 @@ function getRequestField(form, name) {
 function getRequestError(name, value) {
 	if (!value) return REQUEST_EMPTY_TEXTS[name];
 	if (name === 'email' && !isEmailValid(value)) return REQUEST_EMAIL_TEXT;
+	if (name === 'email' && isEmailBlocked(value)) return REQUEST_BLOCKED_EMAIL_TEXT;
 	return '';
 }
 
