@@ -34,6 +34,9 @@ collector, a stakeholder landing page and the automation behind it.
 If something fails, the mail goes to the folder "zu bearbeiten" and
 the sender is told that the team will get back to them. Above the
 daily limit the sender receives a notice and no ticket is created.
+Direct mails from automated senders (no-reply addresses, auto
+replies) go to "zu bearbeiten" without an answer, which prevents
+mail loops.
 
 ## Try the Demo
 
