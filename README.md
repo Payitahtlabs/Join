@@ -22,8 +22,9 @@ collector, a stakeholder landing page and the automation behind it.
 2. The n8n workflow "Join – Mail to Ticket" picks up the mail and
    checks the daily limit of 10 tickets.
 3. Google Gemini reads subject and text and returns a title,
-   a category (User Story, Technical Task or Bug), a priority and a
-   deadline if the mail names one.
+   a category (User Story, Technical Task or Bug), a priority, a
+   deadline if the mail names one, and subtasks if the mail names
+   separate steps.
 4. The workflow creates the ticket in "Triage" with the sender as
    external creator and the note "This ticket was AI-generated.",
    sends a confirmation and moves the mail to the folder "erledigt".
@@ -41,9 +42,10 @@ daily limit the sender receives a notice and no ticket is created.
    how many of today's 10 requests are used.
 2. Send a request through the form, or email
    `requests@mustafa-impis.de`. Use an address you own and mention a
-   deadline or words like "urgent" to see what the AI makes of it.
+   deadline, a few steps or words like "urgent" to see what the AI
+   makes of it.
 3. Within a minute you receive a confirmation mail with the
-   detected title, category, priority and deadline.
+   detected title, category, priority, deadline and subtasks.
 4. Back on the start page, choose **Member log in** and then
    **Guest Log in**.
 5. Open **Board**. Your ticket is in "Triage". Click it to see the
