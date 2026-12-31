@@ -200,6 +200,15 @@
     .creator-label    { grid-area: label; }
     .creator-name     { grid-area: name; min-width: 0; }
     .creator-action   { grid-area: action; }
+
+    .detail-creator:has(.creator-mail) {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "pill ." "label name" "action action";
+        align-items: end;
+        column-gap: 10px;
+    }
+    .creator-mail         { grid-area: action; }
+    .creator-mail::before { content: none; }
 }
 
 /* ─────────────────────────────────────────────

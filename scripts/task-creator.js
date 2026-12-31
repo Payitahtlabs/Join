@@ -33,23 +33,23 @@ function findContactIdByEmail(email, contacts) {
  * Builds the profile link of an internal creator who is also a contact.
  * @param {TaskCreator} creator - Task creator.
  * @param {Object} contacts - Contacts keyed by id.
- * @returns {{href: string, label: string, icon: string}|null} Link data with icon name, or null without matching contact.
+ * @returns {{href: string, label: string, icon: string, kind: string}|null} Link data with icon name, or null without matching contact.
  */
 function buildProfileAction(creator, contacts) {
     const contactId = findContactIdByEmail(creator.email, contacts);
     if (!contactId) return null;
-    return { href: `contacts.html?contact=${encodeURIComponent(contactId)}`, label: 'Profil', icon: 'person-outline' };
+    return { href: `contacts.html?contact=${encodeURIComponent(contactId)}`, label: 'Profil', icon: 'person-outline', kind: 'profile' };
 }
 
 /**
- * Builds the mail link of an external creator.
+ * Builds the mail link of an external creator, labelled with the address.
  * @param {TaskCreator} creator - Task creator.
- * @returns {{href: string, label: string, icon: string}|null} Link data with icon name, or null without email.
+ * @returns {{href: string, label: string, icon: string, kind: string}|null} Link data with icon name, or null without email.
  */
 function buildEmailAction(creator) {
     const email = String(creator.email || '').trim();
     if (!email) return null;
-    return { href: `mailto:${encodeURIComponent(email)}`, label: 'E-mail', icon: 'attach-email' };
+    return { href: `mailto:${encodeURIComponent(email)}`, label: email, icon: 'attach-email', kind: 'email' };
 }
 
 /**
@@ -71,6 +71,16 @@ function buildCreatorView(creator, contacts) {
 }
 
 /**
+ * Renders the link next to the creator: profile link, or mail link on its own line.
+ * @param {{href: string, label: string, icon: string, kind: string}|null} action - Link data, or null without link.
+ * @returns {string} HTML string, empty without link.
+ */
+function renderCreatorAction(action) {
+    if (!action) return '';
+    return action.kind === 'email' ? getCreatorMailTemplate(action) : getCreatorActionTemplate(action);
+}
+
+/**
  * Renders the creator row of the task detail.
  * @param {Object} task - Task with optional creator.
  * @param {Object} contacts - Contacts keyed by id.
@@ -79,8 +89,7 @@ function buildCreatorView(creator, contacts) {
 function renderCreatorRow(task, contacts) {
     const view = buildCreatorView(task.creator, contacts);
     if (!view) return '';
-    const actionHtml = view.action ? getCreatorActionTemplate(view.action) : '';
-    return getCreatorRowTemplate(view, actionHtml);
+    return getCreatorRowTemplate(view, renderCreatorAction(view.action));
 }
 
 /**

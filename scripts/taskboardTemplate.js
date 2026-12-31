@@ -199,11 +199,20 @@ function getCreatorRowTemplate(view, actionHtml) {
 
 /**
  * Generates the HTML for the profile or mail link of the creator.
- * @param {{href: string, label: string, icon: string}} action - Link data with icon name.
+ * @param {{href: string, label: string, icon: string, kind: string}} action - Link data with icon name and link kind.
  * @returns {string} HTML string of the link.
  */
 function getCreatorActionTemplate(action) {
-    return `<a class="creator-action" href="${escapeHtml(action.href)}"><span class="icon icon--${action.icon} creator-action-icon" aria-hidden="true"></span><span>${escapeHtml(action.label)}</span></a>`;
+    return `<a class="creator-action creator-action--${action.kind}" href="${escapeHtml(action.href)}"><span class="icon icon--${action.icon} creator-action-icon" aria-hidden="true"></span><span class="creator-action-label">${escapeHtml(action.label)}</span></a>`;
+}
+
+/**
+ * Generates the HTML for the mail link of an external creator on its own line.
+ * @param {{href: string, label: string, icon: string, kind: string}} action - Link data with icon name and link kind.
+ * @returns {string} HTML string of the line with the link.
+ */
+function getCreatorMailTemplate(action) {
+    return `<div class="creator-mail">${getCreatorActionTemplate(action)}</div>`;
 }
 
 /**
